@@ -16,22 +16,22 @@ export const MAX_ILVL = 999;
 // imp: { stat: [valueAtLevel1, growthPerLevel] }
 export const BASES = {
   weapon: [
-    { name: 'Rivet Cannon', imp: { addPhys: [3, 0.2] } },
-    { name: 'Arc Coil', imp: { addLightning: [3, 0.2] } },
-    { name: 'Slag Thrower', imp: { addFire: [3, 0.2] } },
+    { name: 'Ash Spear', imp: { addPhys: [3, 0.2] } },
+    { name: 'Storm Sceptre', imp: { addLightning: [3, 0.2] } },
+    { name: 'Pyre Brand', imp: { addFire: [3, 0.2] } },
   ],
-  helm: [{ name: "Welder's Mask", imp: { armour: [20, 0.22] } }],
-  body: [{ name: 'Boilerplate', imp: { armour: [36, 0.22] } }, { name: "Engineer's Coat", imp: { life: [18, 0.14] } }],
-  gloves: [{ name: 'Riveted Gauntlets', imp: { armour: [12, 0.22] } }],
-  boots: [{ name: 'Tread Boots', imp: { moveSpeed: [6, 0] } }],
-  ring: [{ name: 'Cog Ring', imp: { mana: [12, 0.08] } }, { name: 'Copper Band', imp: { life: [10, 0.1] } }],
-  amulet: [{ name: 'Pendulum Charm', imp: { incDamage: [6, 0.03] } }],
+  helm: [{ name: 'Corinthian Helm', imp: { armour: [20, 0.22] } }],
+  body: [{ name: 'Bronze Cuirass', imp: { armour: [36, 0.22] } }, { name: 'Linothorax', imp: { life: [18, 0.14] } }],
+  gloves: [{ name: 'Bronze Gauntlets', imp: { armour: [12, 0.22] } }],
+  boots: [{ name: 'Laced Sandals', imp: { moveSpeed: [6, 0] } }],
+  ring: [{ name: 'Signet Ring', imp: { mana: [12, 0.08] } }, { name: 'Copper Band', imp: { life: [10, 0.1] } }],
+  amulet: [{ name: 'Votive Charm', imp: { incDamage: [6, 0.03] } }],
 };
 
 const ALL_UNIQUES = [...UNIQUES, ...LEAGUE_UNIQUES];
 
-const RARE_A = ['Grim', 'Brass', 'Hollow', 'Storm', 'Cinder', 'Iron', 'Dread', 'Gilded', 'Rust', 'Ember', 'Null', 'Wrath'];
-const RARE_B = ['Spindle', 'Maw', 'Coil', 'Ward', 'Thorn', 'Engine', 'Clasp', 'Shell', 'Gyre', 'Brand', 'Latch', 'Whorl'];
+const RARE_A = ['Grim', 'Bronze', 'Hollow', 'Storm', 'Cinder', 'Iron', 'Dread', 'Gilded', 'Ash', 'Ember', 'Styx', 'Wrath'];
+const RARE_B = ['Spindle', 'Maw', 'Coil', 'Ward', 'Thorn', 'Oath', 'Clasp', 'Shell', 'Gyre', 'Brand', 'Fang', 'Whorl'];
 const MAX_NAME = 48;
 
 export const rareName = (rng = Math.random) => `${pick(RARE_A, rng)} ${pick(RARE_B, rng)}`;

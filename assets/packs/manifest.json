@@ -1,0 +1,140 @@
+{
+  "acheron": {
+    "floorLum": 0.105,
+    "wallLum": 0.122,
+    "floorAvg": "#1c1b19",
+    "wallAvg": "#201f1f"
+  },
+  "arcadia": {
+    "floorLum": 0.382,
+    "wallLum": 0.332,
+    "floorAvg": "#915c0c",
+    "wallAvg": "#685232"
+  },
+  "arcane": {
+    "floorLum": 0.377,
+    "wallLum": 0.342,
+    "floorAvg": "#5c5aa5",
+    "wallAvg": "#5a4f9c"
+  },
+  "asphodel": {
+    "floorLum": 0.498,
+    "wallLum": 0.603,
+    "floorAvg": "#7f8077",
+    "wallAvg": "#9c9a91"
+  },
+  "caucasus": {
+    "floorLum": 0.33,
+    "wallLum": 0.345,
+    "floorAvg": "#50545d",
+    "wallAvg": "#535961"
+  },
+  "cloudgate": {
+    "floorLum": 0.923,
+    "wallLum": 0.87,
+    "floorAvg": "#efebe7",
+    "wallAvg": "#e3ded2"
+  },
+  "ember": {
+    "floorLum": 0.198,
+    "wallLum": 0.153,
+    "floorAvg": "#492c32",
+    "wallAvg": "#3b202c"
+  },
+  "erebos": {
+    "floorLum": 0.101,
+    "wallLum": 0.237,
+    "floorAvg": "#191a1b",
+    "wallAvg": "#3c3d3c"
+  },
+  "etna": {
+    "floorLum": 0.178,
+    "wallLum": 0.144,
+    "floorAvg": "#3f2a1c",
+    "wallAvg": "#33221b"
+  },
+  "forge": {
+    "floorLum": 0.116,
+    "wallLum": 0.19,
+    "floorAvg": "#241c15",
+    "wallAvg": "#402e1a"
+  },
+  "foundry": {
+    "floorLum": 0.276,
+    "wallLum": 0.201,
+    "floorAvg": "#594429",
+    "wallAvg": "#3d3224"
+  },
+  "kadmeia": {
+    "floorLum": 0.51,
+    "wallLum": 0.557,
+    "floorAvg": "#b17766",
+    "wallAvg": "#af886d"
+  },
+  "labyrinth": {
+    "floorLum": 0.53,
+    "wallLum": 0.527,
+    "floorAvg": "#c97956",
+    "wallAvg": "#ba7b60"
+  },
+  "lerna": {
+    "floorLum": 0.246,
+    "wallLum": 0.247,
+    "floorAvg": "#454117",
+    "wallAvg": "#3b4326"
+  },
+  "loom": {
+    "floorLum": 0.724,
+    "wallLum": 0.244,
+    "floorAvg": "#dbb57c",
+    "wallAvg": "#593a19"
+  },
+  "nyx": {
+    "floorLum": 0.056,
+    "wallLum": 0.123,
+    "floorAvg": "#100c20",
+    "wallAvg": "#211e2a"
+  },
+  "phlegethon": {
+    "floorLum": 0.12,
+    "wallLum": 0.125,
+    "floorAvg": "#36181b",
+    "wallAvg": "#2f1b24"
+  },
+  "suncourt": {
+    "floorLum": 0.856,
+    "wallLum": 0.813,
+    "floorAvg": "#e4d9c7",
+    "wallAvg": "#dacebc"
+  },
+  "tartarus": {
+    "floorLum": 0.229,
+    "wallLum": 0.289,
+    "floorAvg": "#3a3d28",
+    "wallAvg": "#385133"
+  },
+  "throne": {
+    "floorLum": 0.83,
+    "wallLum": 0.409,
+    "floorAvg": "#dcd2cb",
+    "wallAvg": "#73646e"
+  },
+  "trophies": {
+    "floorLum": 0.278,
+    "wallLum": 0.272,
+    "floorAvg": "#7e3c15",
+    "wallAvg": "#6a3e1c"
+  },
+  "verdigris": {
+    "floorLum": 0.536,
+    "wallLum": 0.439,
+    "floorAvg": "#5f9967",
+    "wallAvg": "#448053"
+  },
+  "void": {
+    "floorLum": 0.586,
+    "wallLum": 0.321,
+    "floorAvg": "#b98e77",
+    "wallAvg": "#525252"
+  }
+}

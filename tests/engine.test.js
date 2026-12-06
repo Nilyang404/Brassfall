@@ -6,7 +6,7 @@ import { computeSheet, sourceWeight, sumMods } from '../src/systems/stats.js';
 import { describeSources } from '../src/data/text.js';
 import { SKILLS, SKILL_IDS } from '../src/data/skills.js';
 import { recompute, sheetSources } from '../src/game/state.js';
-import { bootGame, runFor } from './helpers/sim.js';
+import { bootGame, fightFor } from './helpers/sim.js';
 
 test('tag-scoped sources apply only to matching skills', () => {
   const src = [{ mods: { moreDamage: 50 }, tag: ['projectile', 'area'] }];
@@ -61,11 +61,9 @@ test('every skill has an executor and can be used in a real fight', () => {
     const p = g.player;
     p.slots = { lmb: id, rmb: null, q: null, e: null, r: null };
     recompute(p);
-    let dealt = false;
-    const before = g.enemies.reduce((n, e) => n + e.life, 0);
-    assert.doesNotThrow(() => runFor(g, 12), `skill ${id}`);
-    dealt = g.kills > 0 || g.enemies.reduce((n, e) => n + e.life, 0) < before;
-    if (Object.keys(SKILLS[id].base).length) assert.ok(dealt, `${id} dealt damage (kills ${g.kills})`);
+    let fight = null;
+    assert.doesNotThrow(() => { fight = fightFor(g, 12); }, `skill ${id}`);
+    if (Object.keys(SKILLS[id].base).length) assert.ok(fight.dealt, `${id} dealt damage (kills ${fight.kills})`);
     else assert.ok(p.buffs.length > 0 || (p.cds[id] || 0) > 0, `${id} applied its buff`);
     assert.ok(Number.isFinite(p.life) && Number.isFinite(p.x) && Number.isFinite(p.mana), `${id} left sane state`);
     input.keys.clear(); input.mouse.lmb = false; input.mouse.rmb = false;
@@ -79,8 +77,10 @@ test('conditions update the sheet during play', () => {
   const base = p.sheet.inc.phys;
   // inject a kill-scaling source through a buff, then fight
   p.buffs = [{ id: 'test', t: 999, mods: { mods: { incPhys: 10 }, per: 'recentKills', max: 5 } }];
-  runFor(g, 15);
-  assert.ok(g.kills > 0);
+  // the nearest monster can be the zone's guardian, which a level-1 character needs a while to fell
+  let kills = 0;
+  for (let round = 0; round < 4 && kills === 0; round++) kills += fightFor(g, 15).kills;
+  assert.ok(kills > 0, 'something died within a minute');
   assert.ok(p.counts.recentKills >= 0);
   // the live sheet must match a fresh computation from the tracked context
   const fresh = computeSheet(sheetSources(p), p.level, { conds: p.conds, counts: p.counts });

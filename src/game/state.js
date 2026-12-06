@@ -9,10 +9,14 @@ import { SKINS } from '../data/skins.js';
 import { sanitizeFilter } from '../systems/lootFilter.js';
 import { CLASSES, DEFAULT_CLASS, classSources } from '../data/classes.js';
 import { sanitizeAscension } from '../systems/ascend.js';
+import { emptyLoom, sanitizeLoom } from '../systems/loom.js';
+import { CAMPAIGN, HUB } from '../data/zones.js';
 
-const SAVE_KEY = 'brassfall-save-v2';
-const LEGACY_KEYS = ['brassfall-save-v1'];
-const SAVE_VERSION = 2;
+const SAVE_KEY = 'theomachia-save-v1';
+const LEGACY_KEYS = []; // saves from before the retelling used other classes and skills and are not read
+const SAVE_VERSION = 3;
+
+export const newStory = () => ({ reached: 0, cleared: 0, at: CAMPAIGN[0].id });
 
 /** A fresh level-1 character of the given class (unknown or missing ids fall back to the default). */
 export function newPlayer(classId = DEFAULT_CLASS) {
@@ -33,6 +37,7 @@ export function newPlayer(classId = DEFAULT_CLASS) {
     currency: {}, stash: emptyStash(),
     filter: sanitizeFilter(null), filterSeq: 0, sheetSeq: 0,
     classId: cls.id, ascendancy: null, ascNodes: [], ascPoints: 0, ascDepths: [],
+    story: newStory(), loom: emptyLoom(), chillT: 0, castType: null,
     // context for conditional modifiers (see game/conditions.js)
     conds: {}, counts: {}, ctxKey: '', ctxT: 0, killTimes: [], lastHurt: -99, buffs: [], cds: {},
     dead: false, sheet: null, skillSheets: {}, manaCap: 1,
@@ -77,7 +82,7 @@ export function recompute(p) {
 export function serializeGame(g) {
   const p = g.player;
   return {
-    v: SAVE_VERSION, depth: g.depth, level: p.level, xp: p.xp, slots: p.slots, supports: p.supports,
+    v: SAVE_VERSION, story: p.story, loom: p.loom, level: p.level, xp: p.xp, slots: p.slots, supports: p.supports,
     heralds: p.heralds, skin: p.skin, equip: p.equip, inv: p.inv, passives: p.passives,
     currency: p.currency, stash: p.stash, filter: p.filter,
     classId: p.classId, ascendancy: p.ascendancy, ascNodes: p.ascNodes, ascDepths: p.ascDepths,
@@ -113,12 +118,21 @@ const int = (v, lo, hi, dflt) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo,
 const known = (table, id) => typeof id === 'string' && Object.hasOwn(table, id);
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 
-/** Version 1 saves predate currency, the stash and affix tiers; items are re-tiered by sanitizeItem. */
 function migrate(d) {
-  if (!isObj(d)) return null;
-  if (d.v === SAVE_VERSION) return d;
-  if (d.v === 1) return { ...d, v: SAVE_VERSION, currency: {}, stash: [] };
-  return null;
+  return isObj(d) && d.v === SAVE_VERSION ? d : null;
+}
+
+/** Campaign progress from untrusted data. A thread or arena is never resumed: you wake at the Loom. */
+function loadStory(raw, loomOpened) {
+  const out = newStory();
+  if (!isObj(raw)) return out;
+  out.cleared = int(raw.cleared, 0, CAMPAIGN.length, 0);
+  out.reached = int(raw.reached, 0, CAMPAIGN.length - 1, 0);
+  const open = Math.min(CAMPAIGN.length - 1, Math.max(out.reached, out.cleared));
+  const i = CAMPAIGN.findIndex(z => z.id === raw.at);
+  if (raw.at === HUB.id && loomOpened) out.at = HUB.id;
+  else out.at = CAMPAIGN[i >= 0 && i <= open ? i : open].id;
+  return out;
 }
 
 function loadCurrency(raw) {
@@ -139,11 +153,10 @@ function loadStash(raw) {
   });
 }
 
-/** Build a player from untrusted save data, validating every field. Returns { player, depth } or null. */
+/** Build a player from untrusted save data, validating every field. Returns { player, zone } or null. */
 export function parseSave(raw) {
   const d = migrate(raw);
   if (!d) return null;
-  // saves from before classes existed have no classId and become the default class
   const p = newPlayer(known(CLASSES, d.classId) ? d.classId : DEFAULT_CLASS);
   Object.assign(p, sanitizeAscension(p.classId, d));
   p.level = int(d.level, 1, 200, 1);
@@ -182,10 +195,13 @@ export function parseSave(raw) {
   recompute(p);
   p.life = p.sheet.maxLife;
   p.mana = p.manaCap;
-  return { player: p, depth: int(d.depth, 1, 999, 1) };
+  p.loom = sanitizeLoom(d.loom);
+  if (p.loom.opened && int(isObj(d.story) ? d.story.cleared : 0, 0, 99, 0) < CAMPAIGN.length) p.loom = { ...p.loom, opened: false };
+  p.story = loadStory(d.story, p.loom.opened);
+  return { player: p, zone: p.story.at };
 }
 
-/** Load the newest save found, falling back to (and migrating) older versions. */
+/** Load the saved game, if there is a readable one. */
 export function loadGame() {
   for (const key of [SAVE_KEY, ...LEGACY_KEYS]) {
     const save = parseSave(readKey(key));

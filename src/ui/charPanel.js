@@ -184,7 +184,7 @@ export function renderCharPanel(root, g, close) {
 
   root.replaceChildren(
     h('button', { class: 'close', onclick: close }, '×'),
-    h('h2', {}, 'CHARACTER', h('small', {}, `Level ${p.level} Exile`)),
+    h('h2', {}, 'CHARACTER', h('small', {}, `Level ${p.level} Oathsworn`)),
     h('div', { class: 'tabs' }, TABS.map(([id, label]) => h('button', { class: `tab${ui.tab === id ? ' on' : ''}`, onclick: () => setTab(id) }, label))),
     h('div', { class: `status ${ui.msg ? ui.msg.kind : ''}` }, ui.msg ? ui.msg.text : ''),
     h('div', { class: `char-grid tab-${ui.tab}` },

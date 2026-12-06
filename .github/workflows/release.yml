@@ -31,17 +31,17 @@ jobs:
       - run: npm test
       - run: node tools/build-release.mjs
       - name: Zip the bundle
-        run: cd dist && zip -r "../brassfall-demo-${GITHUB_REF_NAME}.zip" .
+        run: cd dist && zip -r "../theomachia-demo-${GITHUB_REF_NAME}.zip" .
       - name: Create or update the GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          zip="brassfall-demo-${GITHUB_REF_NAME}.zip"
+          zip="theomachia-demo-${GITHUB_REF_NAME}.zip"
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "$zip" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" "$zip" --title "Brassfall demo ${GITHUB_REF_NAME}" --notes-file docs/RELEASE_NOTES.md --prerelease
+            gh release create "$GITHUB_REF_NAME" "$zip" --title "THEOMACHIA demo ${GITHUB_REF_NAME}" --notes-file docs/RELEASE_NOTES.md --prerelease
           fi
       - uses: actions/upload-pages-artifact@v3
         with:

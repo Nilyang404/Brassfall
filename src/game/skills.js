@@ -16,6 +16,9 @@ export const CYCLONE_R = 88;
 const BUFFER_TIME = 0.22;
 const LUNGE_SPEED = 1300;
 const MINE_TRIGGER = 75;
+const PROJ_LIFE = 0.85;
+const HOUND = { speed: 300, reach: 46, bite: 0.55, leash: 620 };
+const FOLLOW_DIST = 85;
 
 /** Roll a hit of a skill against a target, including target-conditional multipliers. */
 function skillHit(g, id, e) {
@@ -107,18 +110,20 @@ function tryCast(g, id) {
   if (!spend(g, Math.round(def.cost * sheet.costMult), sheet)) return;
   p.lockT = def.castTime / sheet.speed;
   p.castAnim = 0.12;
+  p.castType = def.type;
   if (def.cd) p.cds[id] = def.cd / sheet.cdr;
   EXECUTE[def.type](g, id);
   for (let i = 1; i <= sheet.repeat; i++) schedule(g, 0.14 * i, () => { if (!p.dead) EXECUTE[def.type](g, id, true); });
 }
 
+/** Fire a skill's straight-flying projectiles (arrows, thrown spears, a thrust's reach) in a fan. */
 function fireRivets(g, skill, x, y, aim, sheet) {
-  const n = 1 + sheet.projectiles;
-  const spread = Math.min(0.13, 0.8 / n);
+  const def = SKILLS[skill], n = (def.proj || 1) + sheet.projectiles;
+  const spread = Math.min(def.proj ? 0.17 : 0.13, 0.8 / n);
   const sp = 920 * sheet.projSpeed;
   for (let i = 0; i < n; i++) {
     const a = aim + (i - (n - 1) / 2) * spread;
-    g.proj.push({ kind: 'rivet', skill, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 7, life: 0.85, pierce: sheet.pierce + (SKILLS[skill].pierce || 0), chain: sheet.chain, hit: [] });
+    g.proj.push({ kind: 'rivet', skill, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 7, life: def.projLife || PROJ_LIFE, pierce: sheet.pierce + (def.pierce || 0), chain: sheet.chain, hit: [] });
   }
 }
 
@@ -132,7 +137,7 @@ const EXECUTE = {
   },
 
   boomerang(g, id) {
-    const p = g.player, sheet = p.skillSheets[id], aim = aimAngle(g), n = 1 + sheet.projectiles;
+    const p = g.player, sheet = p.skillSheets[id], aim = aimAngle(g), n = (SKILLS[id].proj || 1) + sheet.projectiles;
     for (let i = 0; i < n; i++) {
       const a = aim + (i - (n - 1) / 2) * 0.3, sp = 620 * sheet.projSpeed;
       g.proj.push({ kind: 'saw', skill: id, x: p.x + Math.cos(aim) * 20, y: p.y + Math.sin(aim) * 20, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 17 * radiusOf(sheet.area), life: 3, t: 0, bounces: 2 + sheet.chain, hitT: new Map(), rot: 0 });
@@ -180,7 +185,7 @@ const EXECUTE = {
   sentry(g, id) {
     const p = g.player, sheet = p.skillSheets[id], skin = skinOf(p.skin), t = aimPoint(g, 360);
     const spot = openPointNear(g.level, t.x, t.y) || { x: p.x, y: p.y };
-    g.sentries.push({ x: spot.x, y: spot.y, t: 16 * sheet.duration, atk: 0.3, ang: aimAngle(g), skill: id });
+    g.sentries.push({ x: spot.x, y: spot.y, t: 16 * sheet.duration, atk: 0.3, ang: aimAngle(g), skill: id, mode: SKILLS[id].minion || 'post', walk: 0 });
     while (g.sentries.length > sheet.maxSentries) g.sentries.shift();
     addFx(g, { kind: 'ring', dur: 0.4, x: spot.x, y: spot.y, r0: 6, r1: 46, color: skin.primary, width: 3, style: skin.ring, rot: 0, spin: 4 });
     sfx(skin.sound || 'clank');
@@ -202,6 +207,11 @@ const EXECUTE = {
     const cx = p.x + Math.cos(aim) * R * 0.55, cy = p.y + Math.sin(aim) * R * 0.55;
     addFx(g, { kind: 'flash', dur: 0.2, x: cx, y: cy, r: R * 0.9, color: skin.primary });
     addFx(g, { kind: 'ring', dur: 0.36, x: cx, y: cy, r0: R * 0.15, r1: R * 0.62, color: skin.primary, width: 5, style: 'jag', rot: aim, spin: 0 });
+    if (def.light) { // quick strikes: no rubble, barely a tremor
+      if (landed) shake(g, 0.06);
+      sfx('thump', { vol: 0.5 });
+      return;
+    }
     addFx(g, { kind: 'spikes', dur: 0.5, x: cx, y: cy, r: R * 0.5, n: 8, color: skin.primary, accent: skin.accent, metal: skin.metal, pistons: !!skin.pistons, seed: Math.random() * 1000 });
     burst(g.ps, cx, cy, { n: 4, kind: 'smoke', speed: [60, 160], life: [0.4, 0.8], size: [22, 36], drag: 3 });
     burst(g.ps, cx, cy, { n: 6, kind: skin.debris, color: skin.metal, speed: [120, 360], life: [0.5, 1], size: [5, 9], drag: 3 });
@@ -242,14 +252,14 @@ const EXECUTE = {
 
   nova(g, id) {
     const p = g.player, def = SKILLS[id], sheet = p.skillSheets[id], skin = skinOf(p.skin);
-    const R = 210 * radiusOf(sheet.area);
+    const R = 210 * radiusOf(sheet.area), sparks = def.tags.includes('lightning');
     let bolts = 0;
     for (const e of g.enemies) {
       if (e.dead) continue;
       const dx = e.x - p.x, dy = e.y - p.y;
       if (Math.hypot(dx, dy) > R + e.r) continue;
-      if (bolts++ < 8) boltFx(g, p.x, p.y, e.x, e.y, skin.accent, 2.5);
-      if (Math.random() * 100 < def.shock) e.shock = 4;
+      if (sparks && bolts++ < 8) boltFx(g, p.x, p.y, e.x, e.y, skin.accent, 2.5);
+      if (Math.random() * 100 < (def.shock || 0)) e.shock = 4;
       strike(g, id, e, dx, dy, 280, true);
     }
     addFx(g, { kind: 'flash', dur: 0.2, x: p.x, y: p.y, r: R * 0.7, color: skin.accent });
@@ -257,7 +267,7 @@ const EXECUTE = {
     addFx(g, { kind: 'ring', dur: 0.3, x: p.x, y: p.y, r0: 10, r1: R * 0.6, color: skin.primary, width: 3, style: 'smooth', rot: 0, spin: 0 });
     burst(g.ps, p.x, p.y, { n: 14, kind: 'spark', colors: [skin.accent, '#ffffff'], speed: [R * 2, R * 4], life: [0.15, 0.35], size: [3, 6], drag: 4 });
     shake(g, 0.16);
-    sfx('zap'); sfx('boom', { vol: 0.5 });
+    sfx(sparks ? 'zap' : 'thump'); sfx('boom', { vol: 0.5 });
   },
 
   orb(g, id) {
@@ -317,7 +327,7 @@ const CHANNEL = {
       da = Math.atan2(Math.sin(da), Math.cos(da));
       if (Math.abs(da) > def.arc + e.r / Math.max(d, 1)) continue;
       const hit = skillHit(g, id, e);
-      hitEnemy(g, e, hit, { sheet: { ...sheet, igniteChance: Math.min(100, sheet.igniteChance + def.ignite) }, quiet: true });
+      hitEnemy(g, e, hit, { sheet: { ...sheet, igniteChance: Math.min(100, sheet.igniteChance + (def.ignite || 0)) }, quiet: true });
     }
     const mx = p.x + Math.cos(aim) * 30, my = p.y + Math.sin(aim) * 30;
     burst(g.ps, mx, my, { n: 7, kind: 'glow', colors: [skin.secondary, skin.primary, '#fff2b3'], speed: [R * 1.6, R * 3], life: [0.22, 0.4], size: [9, 20], drag: 1.6, angle: aim, spread: def.arc * 1.7, z: 34 });
@@ -335,6 +345,7 @@ function channel(g, id, dt) {
   if (!spend(g, Math.max(1, Math.round(def.cost * sheet.costMult)), sheet)) return false;
   p.tickT = def.castTime / sheet.speed;
   p.castAnim = 0.06;
+  p.castType = def.type;
   CHANNEL[def.type](g, id, sheet, skinOf(p.skin));
   return true;
 }
@@ -435,24 +446,57 @@ function detonate(g, m) {
   blast(g, m.skill, m.x, m.y, R, 280);
 }
 
-/** Sentries and mines. */
+function nearestAwake(g, x, y, range) {
+  let target = null, bd = range * range;
+  for (const e of g.enemies) {
+    if (e.dead || !e.awake) continue;
+    const d = (e.x - x) ** 2 + (e.y - y) ** 2;
+    if (d < bd && hasLOS(g.level, x, y, e.x, e.y)) { bd = d; target = e; }
+  }
+  return target;
+}
+
+function walkTo(g, s, x, y, speed, dt) {
+  const dx = x - s.x, dy = y - s.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d, speed * dt);
+  if (!solid(g.level, s.x + (dx / d) * v, s.y + (dy / d) * v)) { s.x += (dx / d) * v; s.y += (dy / d) * v; }
+  s.walk += v * 0.08;
+  s.moving = v > 0.5;
+}
+
+/** A hound runs its quarry down and bites; it comes back to heel when nothing is near. */
+function updateHound(g, s, sheet, dt) {
+  const p = g.player, target = nearestAwake(g, s.x, s.y, HOUND.leash);
+  if (!target) { if (Math.hypot(p.x - s.x, p.y - s.y) > FOLLOW_DIST) walkTo(g, s, p.x, p.y, HOUND.speed, dt); else s.moving = false; return; }
+  s.ang = Math.atan2(target.y - s.y, target.x - s.x);
+  if (Math.hypot(target.x - s.x, target.y - s.y) > HOUND.reach + target.r) { walkTo(g, s, target.x, target.y, HOUND.speed, dt); return; }
+  s.moving = false;
+  if (s.atk > 0) return;
+  s.atk = HOUND.bite / clamp(sheet.speed, 0.3, 5);
+  s.biteT = 0.2;
+  strike(g, s.skill, target, Math.cos(s.ang), Math.sin(s.ang), 60);
+}
+
+/** Posted and following constructs throw the skill's projectiles at whatever they can see. */
+function updateShooter(g, s, sheet, dt) {
+  const p = g.player;
+  if (s.mode === 'follow' && Math.hypot(p.x - s.x, p.y - s.y) > FOLLOW_DIST) walkTo(g, s, p.x, p.y, 230, dt); else s.moving = false;
+  if (s.atk > 0) return;
+  const target = nearestAwake(g, s.x, s.y, 480);
+  if (!target) { s.atk = 0.15; return; }
+  s.ang = Math.atan2(target.y - s.y, target.x - s.x);
+  s.atk = 0.5 / clamp(sheet.speed, 0.3, 5);
+  s.biteT = 0.2;
+  fireRivets(g, s.skill, s.x + Math.cos(s.ang) * 14, s.y + Math.sin(s.ang) * 14, s.ang, sheet);
+  sfx('shoot', { vol: 0.5 });
+}
+
+/** Summoned allies (shades, hounds) and traps. */
 export function updateSentries(g, dt) {
   for (let i = g.sentries.length - 1; i >= 0; i--) {
-    const s = g.sentries[i], sheet = g.player.skillSheets[s.skill || 'sentry'];
-    s.t -= dt; s.atk -= dt;
-    if (s.t <= 0) { g.sentries.splice(i, 1); continue; }
-    if (s.atk > 0) continue;
-    let target = null, bd = 480 * 480;
-    for (const e of g.enemies) {
-      if (e.dead || !e.awake) continue;
-      const d = (e.x - s.x) ** 2 + (e.y - s.y) ** 2;
-      if (d < bd && hasLOS(g.level, s.x, s.y, e.x, e.y)) { bd = d; target = e; }
-    }
-    if (!target) { s.atk = 0.15; continue; }
-    s.ang = Math.atan2(target.y - s.y, target.x - s.x);
-    s.atk = 0.5 / clamp(sheet.speed, 0.3, 5);
-    fireRivets(g, s.skill || 'sentry', s.x + Math.cos(s.ang) * 14, s.y + Math.sin(s.ang) * 14, s.ang, sheet);
-    sfx('shoot', { vol: 0.5 });
+    const s = g.sentries[i], sheet = g.player.skillSheets[s.skill];
+    s.t -= dt; s.atk -= dt; s.biteT = (s.biteT || 0) - dt;
+    if (s.t <= 0 || !sheet) { g.sentries.splice(i, 1); continue; }
+    if (s.mode === 'chase') updateHound(g, s, sheet, dt); else updateShooter(g, s, sheet, dt);
   }
   if (!g.mines) g.mines = [];
   for (let i = g.mines.length - 1; i >= 0; i--) {

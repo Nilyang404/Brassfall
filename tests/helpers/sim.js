@@ -24,7 +24,8 @@ export function botStep(g) {
     if (d < bd) { bd = d; best = e; }
   }
   if (!best) return;
-  if (bd > 200) {
+  // too far to fight, or standing inside the target where forward attacks pass over it: step beside it
+  if (bd > 200 || bd < 30) {
     const sp = openPointNear(g.level, best.x + 50, best.y + 25);
     if (sp) { p.x = sp.x; p.y = sp.y; }
   }
@@ -35,5 +36,30 @@ export function botStep(g) {
 
 export function runFor(g, seconds, step = botStep) {
   for (let i = 0; i < seconds * 60; i++) { step(g); update(g, 1 / 60); input.pressed.clear(); }
+}
+
+const totalLife = g => g.enemies.reduce((n, e) => n + (e.dead ? 0 : e.life), 0);
+
+/**
+ * Like runFor, but reports what the fight achieved in a way that survives zone changes: a strong
+ * bot can clear a zone and walk through its exit portal, which resets g.kills and g.enemies.
+ * Returns { kills (across zones), moved (left the starting zone), dealt (any damage was done) }.
+ */
+export function fightFor(g, seconds, step = botStep) {
+  const zone = g.zone, lifeBefore = totalLife(g);
+  let kills = 0, last = g.kills;
+  for (let i = 0; i < seconds * 60; i++) {
+    step(g); update(g, 1 / 60); input.pressed.clear();
+    if (g.kills < last) last = 0; // entered a new zone
+    kills += g.kills - last;
+    last = g.kills;
+  }
+  const moved = g.zone !== zone;
+  return { kills, moved, dealt: kills > 0 || moved || totalLife(g) < lifeBefore };
+}
+
+/** Release everything the bot holds down, so the next test starts with idle input. */
+export function releaseInput() {
+  input.keys.clear(); input.pressed.clear(); input.mouse.lmb = false; input.mouse.rmb = false;
 }
 

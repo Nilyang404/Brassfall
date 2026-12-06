@@ -1,34 +1,33 @@
-## Brassfall — playable demo v0.2.0
+## THEOMACHIA 冥河之誓 — playable demo v0.3.0
 
-A browser action RPG about descending through the corpse of a clockwork god. This is an early demo: everything works end to end, but balance is a first pass.
+A browser action RPG in a dark retelling of Greek myth: from the ruins of Kadmeia, down through Hades, up to the Thunder Throne. Formerly *Brassfall* — this release replaces the setting, the cast and the structure of the game. This is an early demo: everything works end to end, but balance is a first pass.
 
-### New in v0.2.0
+### New in v0.3.0
 
-- **Painted world**: four hand-painted texture packs (Brass Foundry, Emberforge, Verdigris Sanctum, Arcane Vault) that rotate by depth, switchable under G → World textures
-- **New character models**: the hero, all five monsters and the boss were rebuilt with jointed limbs, painted materials and even ink outlines
-- **Painted interface**: icons for every skill, herald, item slot, currency and flask; class portraits; a title backdrop; brass-and-iron panel chrome
-- **Balance and feel**: monster and boss scaling retuned from simulation, area skills no longer outclass single-target ones, input buffering, dash cancels recovery, flasks heal a burst instantly
+- **New name and setting**: every class, skill, item, currency and encounter has been renamed and re-themed
+- **A campaign**: 17 authored zones in three acts (Hellas, Hades, Olympus), each with its own layout, painted textures and monster packs, and a world map (L) to travel between them
+- **17 bosses** with phased, scripted fights — the Hydra, the Minotaur, Medusa, Charon, Cerberus, Hades, Hermes, Ares, Apollo & Artemis, Zeus and more
+- **Endgame**: the Loom of the Moirai — rollable threads in ten tiers that reopen zones with modifiers, weaving, shards, four pinnacle bosses (Typhon, Kronos, the Moirai, Nyx) and Khaos behind them
+- **6 classes, 18 ascendancies, 24 skills**: Hoplite, Huntress, Mystes, Agonist, Rhapsode, Hierophant
+- **52 new models**: 6 heroes and 46 monsters and bosses, rebuilt in code with jointed limbs, layered materials and per-state animation
+- **Two new damage types**: cold (Chill) and Styx (Wither); the gods resist everything but the oath
+- **8 monster behaviours**, including casters, boulder-throwing brutes and vanishing assassins
+
+**Saves from earlier versions are not carried over.**
 
 ### How to play
 
 - **In the browser:** open the GitHub Pages link for this repository (if Pages is enabled).
 - **Offline:** download the zip below, unzip it, then double-click `play.bat` on Windows (needs Node.js 18+) or run `node server.js` and open `http://localhost:5173`. Opening `index.html` straight from disk will not work.
 
-Controls: WASD move · mouse aim · LMB/RMB/Q/E/R skills · Space dash · 1/2 flasks · F interact · C character, stash and crafting · P passives and ascendancy · G skills, skins and textures · M mute.
-
-### What is in the demo
-
-- 4 classes (Gearwright, Galvanist, Slagborn, Springheel), each with 2 ascendancies
-- 14 skills, 26 support gems, 3 on-kill heralds, 4 skill skins
-- A 103-node passive tree with 13 keystones
-- Item affixes with tiers, 13 crafting currencies, a 4-tab stash, 27 uniques plus 7 league-exclusive ones
-- 7 optional league encounters, 2–5 rolled per depth
-- Endless depths with a boss on each; progress saves in the browser
+Controls: WASD move · mouse aim · LMB/RMB/Q/E/R skills · Space dash · 1/2 flasks · F interact · C character, stash and crafting · P passives and ascendancy · G skills, skins and textures · L world map and the Loom · M mute.
 
 ### Known limitations
 
-- Character models are assembled from primitives rather than sculpted, and have no skinned animation
-- Textures, icons and portraits were generated with a local image model; item icons are per slot, not per item
-- Balance has only been tuned by simulation up to depth 6
+- Boss signature mechanics are built from a shared pattern library, not bespoke scripts
+- Ascendancies use existing stats and have no models of their own; summoned allies reuse monster bodies
+- Balance past Act II has only been checked by a simple bot
+- Models are assembled from primitives in code and have no skinned animation
+- Textures, icons and portraits were generated with a local image model
 - Sound and music are synthesised and have not been mixed by ear
 - Desktop browsers with a mouse and keyboard only

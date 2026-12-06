@@ -1,22 +1,18 @@
-// `gain` brightens [floor, wall] so dark paintings still read under the game's lighting.
-// World texture packs: hand-painted floor and wall textures generated offline (see
-// tools/texture-prompts.md). 'procedural' draws everything in code; 'auto' rotates the
-// painted packs by depth.
-const STORE_KEY = 'brassfall-texture-pack';
-const ROTATION = ['foundry', 'ember', 'verdigris', 'arcane'];
+// World texture packs: every zone has its own painted floor and wall (assets/packs/<id>/,
+// generated offline — see tools/texture-prompts.md). Packs load on demand the first time a
+// zone needs them; 'procedural' draws everything in code instead.
+const STORE_KEY = 'theomachia-texture-mode';
+const TARGET_LUMA = [0.36, 0.42]; // [floor, wall] brightness the lighting is tuned for
+const MAX_GAIN = 2.6, MIN_GAIN = 0.6; // dark paintings are lifted, washed-out ones pulled down
 
 export const PACKS = {
-  auto: { name: 'By depth', desc: 'A different painted pack on each depth.' },
-  foundry: { name: 'Brass Foundry', desc: 'Riveted brass over dark slate with teal patina.', glow: '#ffa23a', inlay: '#ffd58a', gain: [1.5, 2.0], swatch: ['#c9963c', '#4a3a36', '#1f6f6a'] },
-  ember: { name: 'Emberforge', desc: 'Basalt slabs split by molten seams.', glow: '#ff6a1f', inlay: '#ffb060', gain: [1.7, 2.0], swatch: ['#4a3a5c', '#ff7a1f', '#2a1f3a'] },
-  verdigris: { name: 'Verdigris Sanctum', desc: 'Jade stone, oxidised copper and gold.', glow: '#5fffd0', inlay: '#f0d070', gain: [1.15, 1.25], swatch: ['#6fbf8a', '#3fd0c0', '#d0a850'] },
-  arcane: { name: 'Arcane Vault', desc: 'Violet stone inlaid with glowing runes.', glow: '#5fd8ff', inlay: '#c0d8ff', gain: [1.45, 1.6], swatch: ['#6a4ab8', '#4fd0f0', '#b8b8d8'] },
-  procedural: { name: 'Procedural', desc: 'The original code-drawn plates, tinted per depth.' },
+  auto: { name: 'Painted', desc: 'Each zone uses its own hand-painted floor and walls.' },
+  procedural: { name: 'Procedural', desc: 'Plain code-drawn plates, tinted per zone.' },
 };
 export const PACK_IDS = Object.keys(PACKS);
 
-const images = new Map(); // packId → { floor, wall }
-let loading = null;
+const images = new Map(); // packId → { floor, wall, gain } | null when the files are missing
+const pending = new Map();
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -27,19 +23,32 @@ function loadImage(url) {
   });
 }
 
-/** Load every painted pack once. Resolves even if some fail; those packs fall back to procedural. */
-export function loadPacks() {
-  if (!loading) {
-    loading = Promise.all(ROTATION.map(async id => {
-      try {
-        const [floor, wall] = await Promise.all([loadImage(`assets/packs/${id}/floor.jpg`), loadImage(`assets/packs/${id}/wall.jpg`)]);
-        images.set(id, { floor, wall });
-      } catch (err) {
-        images.delete(id); // missing assets are not fatal: that pack simply stays procedural
-      }
-    }));
+/** Mean perceptual brightness (0–1) of an image, sampled at 16×16. */
+function luma(img) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 16;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0, 16, 16);
+  const d = ctx.getImageData(0, 0, 16, 16).data;
+  let sum = 0;
+  for (let i = 0; i < d.length; i += 4) sum += d[i] * 0.2126 + d[i + 1] * 0.7152 + d[i + 2] * 0.0722;
+  return sum / (255 * 256);
+}
+
+const gainFor = (img, target) => Math.min(MAX_GAIN, Math.max(MIN_GAIN, target / Math.max(0.05, luma(img))));
+
+/** Load one pack's images (once). Resolves to true when the pack is usable. */
+export function loadPack(id) {
+  if (images.has(id)) return Promise.resolve(!!images.get(id));
+  if (!pending.has(id)) {
+    pending.set(id, Promise.all([loadImage(`assets/packs/${id}/floor.jpg`), loadImage(`assets/packs/${id}/wall.jpg`)])
+      .then(([floor, wall]) => {
+        images.set(id, { floor, wall, gain: [gainFor(floor, TARGET_LUMA[0]), gainFor(wall, TARGET_LUMA[1])] });
+        return true;
+      })
+      .catch(() => { images.set(id, null); return false; })); // missing art is not fatal: the zone stays procedural
   }
-  return loading;
+  return pending.get(id);
 }
 
 export function selectedPack() {
@@ -56,9 +65,9 @@ export function selectPack(id) {
   try { localStorage.setItem(STORE_KEY, id); } catch (err) { /* selection just won't persist */ }
 }
 
-/** The painted pack to draw a depth with, or null for procedural. */
-export function resolvePack(id, depth) {
-  const packId = id === 'auto' ? ROTATION[(Math.max(1, depth) - 1) % ROTATION.length] : id;
-  const img = images.get(packId);
-  return img ? { id: packId, ...PACKS[packId], ...img } : null;
+/** The painted pack for a zone ({ pack, glow, inlay }), or null to draw it procedurally. */
+export function resolvePack(mode, zone) {
+  if (mode === 'procedural' || !zone) return null;
+  const img = images.get(zone.pack);
+  return img ? { id: zone.pack, glow: zone.glow, inlay: zone.inlay, ...img } : null;
 }

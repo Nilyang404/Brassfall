@@ -1,5 +1,5 @@
-// Sporewatch: a siphon is draining rot from the floor and the rot walks in to stop it.
-// Hold the lanes until the siphon finishes; kills yield oil, and oil raises arc coils on pads.
+// Miasma Vigil: a lustral urn is drawing rot from the floor and the rot walks in to stop it.
+// Hold the lanes until the urn has its fill; kills yield oil, and oil lights braziers on pads.
 import { TAU, lerp, pick } from '../../core/util.js';
 import { sfx } from '../../core/audio.js';
 import { LIFE_GROWTH } from '../../data/enemies.js';
@@ -13,7 +13,7 @@ import { addProp, begin, finish, killProp, liveMobs, payout, playerNear, pressed
 const D = LEAGUES.contagion;
 const RAYS = 16;
 
-/** Straight walkable lanes out of the siphon: the longest rays, kept apart from each other. */
+/** Straight walkable lanes out of the urn: the longest rays, kept apart from each other. */
 function findLanes(L, x, y) {
   const rays = [];
   for (let i = 0; i < RAYS; i++) {
@@ -41,7 +41,7 @@ export function init(g, m) {
 }
 
 function start(g, m) {
-  begin(g, m, `${D.name} — the rot is coming. Guard the siphon; [F] on a pad raises a coil.`);
+  begin(g, m, `${D.name} — the rot is coming. Guard the urn; [F] on a pad lights a brazier.`);
   m.pump.active = true;
   const base = m.lanes[0].a;
   for (let i = 0; i < D.pads; i++) {
@@ -66,7 +66,7 @@ function raise(g, m, pad) {
   const prop = addProp(g, m, { kind: 'tower', x: pad.x, y: pad.y, r: 0, h: 46, color: D.color, active: true });
   m.towers.push({ prop, cd: 0.2 });
   addFx(g, { kind: 'ring', dur: 0.5, x: pad.x, y: pad.y, r0: 8, r1: D.towerRange, color: D.color, width: 3, style: 'cog', rot: 0, spin: 2 });
-  floatText(g, pad.x, pad.y - 40, 'COIL RAISED', D.color, 15);
+  floatText(g, pad.x, pad.y - 40, 'BRAZIER LIT', D.color, 15);
   sfx('thump');
 }
 
@@ -113,12 +113,12 @@ export function update(g, m, dt) {
     spawnWalker(g, m, rollType(g, D.pool), Math.random() < 0.08 ? 'magic' : 'normal');
   }
   m.bruteT -= dt;
-  if (m.bruteT <= 0) { m.bruteT = D.bruteEvery; spawnWalker(g, m, 'brute', 'magic'); }
+  if (m.bruteT <= 0) { m.bruteT = D.bruteEvery; spawnWalker(g, m, rollType(g, [['@brute', 1]]), 'magic'); }
 
   const pad = m.pads.find(p => playerNear(g, p.x, p.y, D.padUse));
   for (const p of m.pads) {
     p.active = m.oil >= m.cost;
-    p.label = `[F] Raise coil (${m.cost} oil)`;
+    p.label = `[F] Light brazier (${m.cost} oil)`;
   }
   if (pad && pressedF()) {
     if (m.oil >= m.cost) raise(g, m, pad);
@@ -129,15 +129,15 @@ export function update(g, m, dt) {
 
   const hp = Math.max(0, Math.round(m.hp));
   m.pump.progress = Math.max(0, m.hp / 100);
-  m.pump.label = `Siphon ${hp}% · ${secs(D.duration - m.t)}`;
+  m.pump.label = `Urn ${hp}% · ${secs(D.duration - m.t)}`;
   m.hud.progress = k;
-  m.hud.hint = `Oil ${m.oil} · Siphon ${hp}%`;
+  m.hud.hint = `Oil ${m.oil} · Urn ${hp}%`;
   if (m.hp <= 0) {
     explode(g, m.x, m.y, 130, HOSTILE, 1.3);
-    finish(g, m, 'failed', `${D.name} — the siphon is torn apart.`);
+    finish(g, m, 'failed', `${D.name} — the urn is shattered.`);
   } else if (m.t >= D.duration) {
     payout(g, m, m.x, m.y, Math.max(0.2, m.hp / 100) * Math.min(1, 0.5 + m.kills / 40));
-    finish(g, m, 'done', `${D.name} — the siphon runs dry with ${hp}% of its casing intact.`);
+    finish(g, m, 'done', `${D.name} — the urn drinks its fill with ${hp}% of its clay intact.`);
   }
 }
 

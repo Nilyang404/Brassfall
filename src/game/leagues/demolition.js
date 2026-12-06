@@ -1,5 +1,5 @@
-// The Long Fuse: a chain of charges is laid along a line of markers. Light it and the
-// blasts walk down the line, unearthing monsters and buried caches that crumble if ignored.
+// The Pyre Line: a chain of pyres is laid along a line of markers. Light it and the
+// bursts walk down the line, unearthing monsters and buried caches that crumble if ignored.
 import { rand } from '../../core/util.js';
 import { sfx } from '../../core/audio.js';
 import { DMG_GROWTH, LIFE_GROWTH } from '../../data/enemies.js';
@@ -83,7 +83,7 @@ function settle(g, m) {
 export function update(g, m, dt) {
   if (m.hud.state === 'idle') {
     if (playerNear(g, m.x, m.y, D.useR) && pressedF()) {
-      begin(g, m, `${D.name} — the fuse is lit. Stand clear of the blasts!`);
+      begin(g, m, `${D.name} — the first pyre catches. Stand clear of the bursts!`);
       m.plunger.active = false; m.plunger.label = '';
       arm(g, m, D.fuseFirst);
     }
@@ -107,6 +107,6 @@ export function update(g, m, dt) {
     else if (m.next >= total) chest.label = `[F] Pry open · ${secs(m.phaseT)}`;
   }
   m.hud.progress = (m.next / total) * 0.5 + (m.unearthed ? (m.opened / m.unearthed) * 0.5 : 0);
-  m.hud.hint = m.next < total ? `Charges ${m.next}/${total}` : `Caches ${m.opened}/${m.unearthed} · ${secs(m.phaseT)}`;
+  m.hud.hint = m.next < total ? `Pyres ${m.next}/${total}` : `Caches ${m.opened}/${m.unearthed} · ${secs(m.phaseT)}`;
   if (m.next >= total && (m.chests.length === 0 || m.phaseT <= 0)) settle(g, m);
 }

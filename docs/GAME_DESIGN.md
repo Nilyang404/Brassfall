@@ -1,18 +1,20 @@
-# BRASSFALL — Game Design
+# THEOMACHIA 冥河之誓 — Game Design
 
-A browser ARPG about descending through the corpse of a clockwork god. Original setting, genre-classic structure: kill packs, loot gear, stack modifiers until the screen detonates.
+A browser ARPG set in a dark retelling of Greek myth. The gods let Kadmeia burn; you swore on the Styx to climb from its ruins, through Hades, to the Thunder Throne — and learned what the throne was holding shut. Genre-classic structure: kill packs, loot gear, stack modifiers until the screen detonates.
+
+The narrative, zone, monster and boss briefs live in `DesignDoc/` (not in the repository); `DesignDoc/data/*.mjs` is the source of truth this document summarises.
 
 ## Pillars
 
 1. **Every kill is an event.** Hit-stop, screen shake, knockback, debris, persistent scorch marks. Kills chain into more kills.
 2. **Builds are assembled, not chosen.** A class sets your start, not your limits. Any skill, any supports, any heralds, any passives, any gear.
-3. **Spectacle is a system.** Skill skins re-theme every effect in the game; the flagship *Automaton* skin turns each explosion into an unfolding brass mechanism.
+3. **A climb, then a loom.** Seventeen authored zones in three acts end at Zeus; after him the Loom reopens the world as rollable threads leading to five pinnacle fights.
 
 ## Core loop
 
-`Enter depth → clear packs → kill the Warden → take the portal → deeper (monster level +1)`
+`Enter zone → clear packs and optional encounters → kill the boss or guardian → take the portal → next zone`
 
-A depth takes 3–5 minutes. Death respawns you at the depth entrance; nothing is lost. Progress auto-saves to localStorage.
+A zone takes 3–6 minutes. Death respawns you at the zone entrance; nothing is lost. Any cleared zone can be revisited from the world map (L). Progress auto-saves to localStorage.
 
 ## Controls
 
@@ -21,111 +23,91 @@ A depth takes 3–5 minutes. Death respawns you at the depth entrance; nothing i
 | WASD | Move |
 | Mouse | Aim |
 | LMB / RMB / Q / E / R | Skill slots (hold to repeat) |
-| Space | Piston Dash (i-frames) |
+| Space | Dash (i-frames) |
 | 1 / 2 | Life / Mana flask (recharge on kills) |
-| C, P, G | Character & inventory, Passive tree, Skills & skins |
+| F | Interact (encounters, the Loom) |
+| C, P, G, L | Character & inventory, Passive tree, Skills & skins, World map & Loom |
 | M | Mute |
 
 ## Character model
 
-All power comes from **modifiers** — flat (`+12 life`), increased (additive %), and more (multiplicative %). Passives, items, supports and heralds are all just bundles of modifiers summed by one pure function (`src/systems/stats.js`), so anything can interact with anything.
+All power comes from **modifiers** — flat, increased (additive %) and more (multiplicative %). Passives, items, supports and heralds are bundles of modifiers summed by one pure function (`src/systems/stats.js`), so anything can interact with anything.
 
-Damage types: **physical**, **fire** (can Ignite: burning DoT), **lightning** (can Shock: +25% damage taken). Conversion-style stats ("gain X% of physical as extra fire") let one skill scale several ways.
+Damage types and their ailments:
 
-Defence: life, armour (vs physical, stronger against small hits), elemental resistance (cap 75%), dash i-frames, leech, life on kill.
+| Type | Ailment |
+|---|---|
+| Physical | — (mitigated by armour) |
+| Fire | **Ignite**: burning damage over time |
+| Lightning | **Shock**: +25% damage taken |
+| Cold | **Chill**: enemies move 30% slower (bosses 15%) and attack slower; a chilled player moves 25% slower for 2s |
+| Styx | **Wither**: 30% of the hit per second for 4s, and +10% damage taken |
 
-## Skills
+`divine` enemies (the Olympians and their courts) resist every type except Styx by 25% — the oath is the one weapon the gods did not make.
 
-| Skill | Tags | Identity |
+Defence: life, armour, elemental resistance (cap 75%), dash i-frames, leech, life on kill.
+
+## Classes
+
+Six classes (`src/data/classes.js`), each with an innate bundle, a starting loadout and three ascendancies of six nodes:
+
+| Class | Fantasy | Ascendancies |
 |---|---|---|
-| Rivet Volley | projectile, physical | Fast bolts. Scales with projectiles/pierce/chain. |
-| Sawblade | projectile, physical | Piercing blade that ricochets off walls and returns. |
-| Tesla Arc | lightning, chain | Instant arc that jumps between enemies. |
-| Slag Mortar | area, fire | Lobbed shell, big delayed blast. |
-| Flywheel | area, physical, channel | Spin-to-win around the player while moving. |
-| Clockwork Sentry | construct, projectile | Deployable turrets that inherit your supports. |
-| Piston Dash | movement | Fixed on Space. |
+| Hoplite | Shield, spear, raised dead | Spartiate, Myrmidon, Titanblood |
+| Huntress | Bow, snares, hounds | Arcadian Stalker, Amazon, Sunpiercer |
+| Mystes | Stolen fire, moon and crossroads magic | Hekatean, Pyrphoros, Pythia |
+| Agonist | Fists, discus, leaps | Pankratiast, Laureate, Argonaut |
+| Rhapsode | Songs, dirges, shade choirs | Orphic, Sirenvoice, Bacchant |
+| Hierophant | Sacrifice, censer, Stygian vows | Stygian Oathkeeper, Hand of Nemesis, Hecatomb |
 
-**Supports** socket into a skill (2 sockets, 3 at level 8, 4 at level 16) and each copy can serve one skill: Multishot, Chain, Pierce, Magnify, Swift, Overpressure, Echo, Combustion, Galvanize, Siphon.
+Ascendancy points come from the first kill of the trial bosses at levels 5, 10, 15, 19, 26 and 30.
 
-**Heralds** reserve 25% mana each and trigger on kill:
+**Skills** are data (`src/data/skills.js`): a `type` picks an executor and tags decide which supports and scoped modifiers apply. Twenty-four skills, four per class; 28 supports; 3 heralds. **Passive tree**: 103 nodes, 13 keystones. **Uniques**: 27 plus 7 league-exclusive. Thirteen crafting currencies, a four-tab stash.
 
-- **Herald of the Mainspring** — the corpse detonates for a share of its max life. Explosions kill, kills explode.
-- **Herald of Storms** — lightning strikes nearby enemies.
-- **Herald of Cinders** — a fire wave ignites the pack; burning deaths re-trigger heralds.
+## World
 
-## Skill skins
+Zones are data (`src/data/zones.js`): `{ id, name, act, level, layout, pack, packs, boss | guardian, intro, ascend?, finale? }`. A `layout` names a generator profile (ruins, open, marsh, maze, ledge, halls, arena, pit, hub) and a `pack` names the painted floor/wall textures in `assets/packs/<id>/`.
 
-A skin is a palette + debris shape + shockwave geometry + sound, applied to every skill and herald.
+| Act | Zones (level) |
+|---|---|
+| I — Hellas | Ruins of Kadmeia (1), Wilds of Arcadia (3), Marsh of Lerna (5 · Hydra), Labyrinth of Knossos (7 · Minotaur), The Gorgon's Fane (8 · Medusa), Caucasus Crag (10 · the Eagle) |
+| II — Hades | Shore of Acheron (12 · Charon), Asphodel Meadows (13), Fields of Punishment (15 · Cerberus), Court of Erebos (17 · the Erinyes), Throne of the Unseen (19 · Hades), Gates of Tartarus (20) |
+| III — Olympus | Gate of Clouds (22 · Hermes), Forge of Hephaestus (24), Field of Trophies (26 · Ares), Court of Sun and Moon (28 · Apollo & Artemis), The Thunder Throne (30 · Zeus) |
 
-- **Automaton** — brass cog shockwaves counter-rotating, eight pistons punching outward, cyan arc-light core, gear shrapnel, a cog burned into the floor.
-- **Voidforged** — jagged violet rings and glass shards.
-- **Celestial** — star-pointed rings and glowing star debris.
-- **Verdigris** — toxic green pressure waves.
-
-## Passive tree
-
-Six spokes from the centre — Brutality, Cinder, Storm, Precision, Bulwark, Herald — each ending in a keystone that bends the rules (Glass Engine, Conflagration, Overload, Clockwork Tempo, Iron Constitution, Chain Reaction). Connector nodes link neighbouring spokes. One point per level, free respec.
-
-## Items
-
-Eight slots (weapon, helm, body, gloves, boots, 2 rings, amulet). Rarities: normal, magic (1–2 affixes), rare (3–5), unique (fixed, build-defining). Affix values scale with item level = monster level. Seven uniques in the demo, e.g. *Mainspring Heart* (50% more herald damage), *Twinbarrel Grips* (+2 projectiles), *Cinderplate* (35% physical as extra fire).
+Zones without a boss end on a named guardian (a rare with 2.2× life).
 
 ## Enemies
 
-| Enemy | Behaviour |
-|---|---|
-| Scrap Crawler | Melee swarm |
-| Rivet Gunner | Kites and shoots |
-| Piston Brute | Telegraphed charge |
-| Furnace Wisp | Suicide bomber |
-| Arc Conduit | Telegraphed ground strikes |
-| Mainspring Warden (boss) | Spiral barrage, triple slam, summons, charge; enrages at 35% |
+Twenty-nine monsters across the three acts plus two encounter-only ones, driven by eight behaviours (`src/game/ai.js`): melee, ranged (volleys), charger, swooper, bomber, caster (telegraphed ground strikes), brute (boulder throw and heavy slam) and assassin (vanish and ambush). Magic and rare monsters roll modifiers.
 
-Magic and rare monsters roll modifiers: Fast, Tough, Deadly, Volatile.
+Seventeen bosses are scripted as data (`src/data/bosses.js`): life thresholds split a fight into phases, and each phase is a list of moves drawn from one pattern library (`src/game/bosses.js`) — chase, volley, spiral, nova, slam, rain, beam, charge, summon, blink. Bosses enrage in their last phase. Signature mechanics from the design briefs are approximated with these patterns rather than bespoke code.
+
+## Endgame — the Loom of the Moirai
+
+Killing Zeus opens the Loom (`src/data/loom.js`, `src/systems/loom.js`, `src/game/progress.js`):
+
+- A **thread** is a rollable map item `{ tier 1–10, zone, 0–3 modifiers }`. Walking it reopens that campaign zone at level 30 + tier with the modifiers applied; each modifier adds item rarity.
+- Finishing a thread returns one of the same tier (40% chance of one higher); monsters in level 30+ zones also drop them. Three threads of a tier **weave** into one of the next.
+- Threads of the right tiers drop **shards**; four shards open a pinnacle boss: Typhon (tiers 3–5), Kronos (5–7), the Moirai (6–8), Nyx (7–10).
+- Each first pinnacle kill gives a token. All four tokens open **Khaos** (level 40).
+
+## Encounters
+
+Every zone rolls 2–5 optional encounters from seven, chosen deterministically from the level seed: Ember Rite, The Hour of Kronos, The Unseaming, The Crawling Seam, The Proving Spire, The Pyre Line, Miasma Vigil. Each pays its own currency plus items and has a small chance at its own unique. Their monster pools are role tokens (`@swarm`, `@ranged`, `@brute`, `@flyer`, `@caster`) resolved to the current act's monsters. Code: `src/game/leagues/`, tuning in `src/data/leagues.js`.
 
 ## Scaling
 
-Per monster level: life ×1.15, damage ×1.10. Skill base damage ×1.12 per character level. Gear and passives are meant to outrun the curve — this is a power fantasy.
+Per monster level: life ×1.15, damage ×1.075 (the design brief says 1.10; it was lowered after simulated playthroughs). Skill base damage ×1.12 per character level. `xpToNext = 48 · level · 1.13^(level−1)`, tuned to arrive at Zeus near level 30.
 
 ## Tech
 
-Vanilla ES modules with no build step. Rendering is Three.js (the only dependency, loaded through an import map): a tilted top-down perspective camera, shadow-casting key light, a torch on the player, pooled dynamic lights for effects, bloom, and a 2D overlay canvas for labels. Models, textures, VFX, sound and music are all procedural — there are no asset files. Game logic never touches the DOM, so the whole loop runs headlessly in `node --test` (see `tests/helpers/sim.js`).
+Vanilla ES modules with no build step. Rendering is Three.js (vendored): a tilted top-down perspective camera, toon shading with ink hulls, a torch on the player, pooled dynamic lights, and a 2D overlay canvas for labels. Every model is built in code from `src/render3d/modelkit.js` — 6 heroes and 46 monsters and bosses under `src/render3d/models/` (see `tools/MODELLING.md`). Textures, portraits and icons are painted images generated locally (`tools/texture-prompts.md`). Game logic never touches the DOM, so the whole loop runs headlessly in `node --test`.
 
-## Items and crafting (current rules)
+Checks: `npm test`, `node tools/zone-smoke.mjs` (every zone generates and its end fight can be won), `node tools/model-smoke.mjs` (every model builds and animates in every state), `node tools/balance.mjs run <classId>` (a bot plays the campaign).
 
-Affixes are prefixes or suffixes with item-level-gated tiers (magic up to 1+1, rare 3–6). Thirteen currencies craft at the bench in the character panel: six basic ones dropped by monsters and one per league mechanic with a distinctive effect. A four-tab stash and a currency ledger persist with the save. Each league also has an exclusive unique.
+## Known gaps
 
-## Roadmap
-
-Per-skill skin slots, map modifiers, ascendancy-style specialisations, more bosses and tilesets, authored character models and animation, balance passes for leagues and crafting.
-
-## League mechanics
-
-Every depth rolls **2–5 optional encounters** from seven, chosen deterministically from the level seed. Each sits in its own room (never the entrance or the Warden's hall), is listed on the HUD, and pays out its own league currency plus items, scaled by depth and by how well you did. A strong result has a small chance at that league's unique. Dying or walking far away fails an active encounter; nothing else is lost. At most ~70 league monsters are alive at once.
-
-| Id | Name | Loop | Reward scales with |
-|---|---|---|---|
-| `rite` | **Ember Rite** | Kindle the altar [F]: a ring seals you in with a first wave. Everything slain inside (drag other packs in!) is banked as ash, then every ash rises again tougher for a final wave. | Ash banked (Rite Tithe) |
-| `stasis` | **The Stillhour** | Stop the great clock [F]: the room freezes for 9s and an army in stone appears. Crack shells (30% of a statue's life) to free them; when time resumes the unfreed crumble and the freed attack. | Statues slain / total (Stasis Splinters) |
-| `rift` | **The Unseaming** | Touch the tear: a circle widens across the floor, spilling monsters from its edge. It closes after 7s — each kill winds the timer back up (hard cap 28s). | Kills before it snaps shut (Rift Slivers) |
-| `undercroft` | **The Crawling Seam** | Pry the seam [F]: a fissure crawls toward a buried pit, disgorging monsters. It only advances while you keep up and its swarm is thin; fall behind for 7s and it seals. Kill the pit wardens, open the coffer. | Share of the seam's spawn you killed (Undercroft Ichor) |
-| `gauntlet` | **The Proving Spire** | Hold the circle through up to five escalating timed waves. After each wave: [F] stakes the pot on the next, walking out claims it. Leaving mid-wave (2.5s grace), running out of time or dying forfeits everything. | Waves cleared (Gauntlet Marks) |
-| `demolition` | **The Long Fuse** | Light the fuse [F]: telegraphed blasts walk down a line of charges, hurting anything nearby and unearthing monsters and buried caches. Caches crumble 30s after the last blast. | Caches pried open (Relic Dust) |
-| `contagion` | **Sporewatch** | Prime the siphon [F] and defend it for 40s from rot that walks in along up to three lanes and gnaws on it. Kills give oil; spend oil on pads [F] to raise arc coils that zap walkers. | Siphon integrity and kills (Spore Oil) |
-
-Code: `src/game/leagues/` (one file per mechanic, `common.js` for shared helpers, `index.js` for selection and dispatch), tuning in `src/data/leagues.js`. Mechanics only maintain data — `g.leagues` for the HUD and `g.props` for the renderer — and tag their monsters with `league`, `tint`, and optionally `frozen`, `invuln` or `march` (a scripted walk target honoured by `enemies.js`).
-
-## Build system (batch 1)
-
-The build model borrows its engineering from open-source build planners — one modifier database fed by class, ascendancy, passive tree, items, supports and buffs — while every name and number is original to Brassfall.
-
-**Modifier engine** (`src/systems/stats.js`). A source is a plain `{stat: value}` bundle or a scoped one: `tag` (applies only to skills with that tag), `cond` (only while a condition such as low life or "killed recently" holds) and `per` (scales with a counter such as recent kills, active heralds, sentries or armed mines, with a cap). Conditions are tracked live in `src/game/conditions.js` and the sheet is rebuilt only when one changes.
-
-**Skills** are data (`src/data/skills.js`): a `type` picks an executor and tags decide which supports and scoped modifiers apply. Fourteen skills: Rivet Volley, Sawblade, Tesla Arc, Slag Mortar, Flywheel, Clockwork Sentry, Hammerfall, Piston Lunge, Flame Jet, Cinder Rain, Storm Coil, Arc Sphere, Shrapnel Mine, Overclock. Twenty-six supports.
-
-**Classes** (`src/data/classes.js`): Gearwright (constructs), Galvanist (lightning and crit), Slagborn (fire and area), Springheel (melee and movement). Each has an innate bundle, a starting loadout and two ascendancies of six nodes with two mutually exclusive capstones. Ascendancy points come from first-time boss kills at depths 2, 4, 6, 8, 10 and 12.
-
-**Passive tree**: 103 nodes, 13 keystones, twelve themed regions. **Uniques**: 27 plus 7 league-exclusive. **Affixes**: 50 families, including tag-scoped damage.
-
-Next batches: more skills per archetype, class-specific tree starts, a second tier of ascendancy nodes, unique-only mechanics that need new combat hooks, and balance.
+- Ascendancy ★ mechanics from the design brief are expressed with existing stats, not new combat hooks; ascendancies have no models of their own.
+- Summoned allies reuse monster bodies (spartoi, hellhound, shade).
+- Late-campaign balance has been checked by a simple bot only; it needs human play.
+- Encounter props still use the older mechanism-style visuals.

@@ -11,12 +11,28 @@ import { recompute } from './state.js';
 import { dropItem, dropMonsterCurrency } from './drops.js';
 import { onEnemyKilled } from './leagues/index.js';
 import { noteHurt, noteKill } from './conditions.js';
-import { awardAscendancy } from '../systems/ascend.js';
+import { onZoneCleared, rollThreadDrop } from './progress.js';
 
 export function schedule(g, delay, fn) { g.timers.push({ t: delay, fn }); }
 
 const fmt = v => (v >= 10000 ? `${(v / 1000).toFixed(1)}k` : String(Math.max(1, Math.round(v))));
-const flatHit = (type, dmg) => ({ phys: 0, fire: 0, lightning: 0, [type]: dmg, total: dmg, crit: false });
+const flatHit = (type, dmg) => ({ phys: 0, fire: 0, lightning: 0, cold: 0, styx: 0, [type]: dmg, total: dmg, crit: false });
+
+const CHILL_TIME = 3, WITHER_TIME = 4, WITHER_RATE = 0.3, WITHER_TAKEN = 1.1, DIVINE_RESIST = 0.25;
+const HIT_COLOR = { phys: '#ffffff', fire: '#ffa25a', lightning: '#8fe0ff', cold: '#bfe4ff', styx: '#5fe0c8' };
+
+/** The damage type that makes up most of a hit. */
+function mainType(hit) {
+  let best = 'phys';
+  for (const t of Object.keys(HIT_COLOR)) if (hit[t] > hit[best]) best = t;
+  return best;
+}
+
+/** Styx damage Withers: a stacking-by-strength rot, and the victim takes more damage. */
+export function applyWither(e, dps, dur = WITHER_TIME) {
+  if (!e.wither || dps >= e.wither.dps) e.wither = { dps, t: dur };
+  else e.wither.t = Math.max(e.wither.t, dur * 0.5);
+}
 
 export function applyBurn(e, dps, dur) {
   if (!e.burn || dps >= e.burn.dps) e.burn = { dps, t: dur };
@@ -30,8 +46,12 @@ export function applyBurn(e, dps, dur) {
 export function hitEnemy(g, e, hit, o = {}) {
   if (e.dead || e.invuln || hit.total <= 0) return;
   const p = g.player;
-  const dmg = hit.total * (e.shock > 0 ? p.sheet.shockEffect : 1);
+  // the gods shrug off everything but the river they swore by
+  const raw = e.divine ? hit.total - (hit.total - (hit.styx || 0)) * DIVINE_RESIST : hit.total;
+  const dmg = raw * (e.shock > 0 ? p.sheet.shockEffect : 1) * (e.wither ? WITHER_TAKEN : 1);
   e.life -= dmg;
+  if (hit.cold > 0) e.chill = CHILL_TIME;
+  if (hit.styx > 0) applyWither(e, hit.styx * WITHER_RATE);
   e.flash = 0.1;
   e.awake = true;
   if (o.sheet) {
@@ -50,8 +70,7 @@ export function hitEnemy(g, e, hit, o = {}) {
     hitSpark(g, e.x, e.y, p.skin, hit.crit);
     sfx(hit.crit ? 'crit' : 'hit');
   }
-  const color = hit.crit ? '#ffe169' : hit.fire > hit.phys && hit.fire >= hit.lightning ? '#ffa25a'
-    : hit.lightning > hit.phys ? '#8fe0ff' : '#ffffff';
+  const color = hit.crit ? '#ffe169' : HIT_COLOR[mainType(hit)];
   floatText(g, e.x, e.y - e.r, fmt(dmg) + (hit.crit ? '!' : ''), color, hit.crit ? 22 : 14);
   if (hit.crit && !o.quiet) hitstop(g, 0.03);
   const culled = o.sheet && e.def.ai !== 'boss' && e.life > 0 && (e.life / e.maxLife) * 100 < o.sheet.cull;
@@ -73,7 +92,7 @@ export function killEnemy(g, e) {
   shake(g, big ? 0.35 : 0.05);
   if (big) hitstop(g, 0.07);
 
-  gainXp(g, e.xp);
+  if (e.xp > 0) gainXp(g, e.xp);
   if (!p.dead) {
     p.life = Math.min(s.maxLife, p.life + s.lifeOnKill);
     p.mana = Math.min(p.manaCap, p.mana + s.manaOnKill);
@@ -82,10 +101,11 @@ export function killEnemy(g, e) {
   f.prog += e.rarity === 'normal' ? 1 : e.rarity === 'magic' ? 3 : 10;
   while (f.prog >= 10) { f.prog -= 10; f.life = Math.min(3, f.life + 1); f.mana = Math.min(3, f.mana + 1); }
 
-  dropLoot(g, e);
+  if (!e.noLoot) dropLoot(g, e);
   onEnemyKilled(g, e);
   if (e.mods.includes('volatile')) volatileBlast(g, e.x, e.y, e.dmg);
   if (e.def.ai === 'boss') bossDeath(g, e);
+  else if (e.guardian) zoneCleared(g, e);
 
   const { x, y, maxLife } = e;
   if (p.heralds.gear) schedule(g, rand(0.07, 0.14), () => heraldBlast(g, x, y, maxLife));
@@ -153,23 +173,30 @@ function bossDeath(g, e) {
   }
   hitstop(g, 0.25);
   shake(g, 1);
+  for (const o of g.enemies) if (o.summoner === e && !o.dead) { o.dead = true; } // its retinue falls with it
   g.boss = null;
+  zoneCleared(g, e);
+}
+
+/** The zone's end fight is won: open the way on and hand out what the victory earns. */
+function zoneCleared(g, e) {
   g.portal = { x: e.x, y: e.y, t: 0 };
   sfx('portal');
-  g.toasts.push('The Warden falls. A way down opens.');
-  awardAscendancy(g, g.depth);
+  onZoneCleared(g, e);
 }
 
 function dropLoot(g, e) {
   const p = g.player;
   const cfg = { normal: [1, 0.1, 0], magic: [1, 0.5, 60], rare: [3, 0.8, 160], boss: [7, 1, 260] }[e.rarity];
+  const bonus = g.zone && g.zone.thread ? g.zone.thread.reward : 0; // a thread's modifiers pay in rarity
   for (let i = 0; i < cfg[0]; i++) {
     if (Math.random() > cfg[1]) continue;
     const forced = e.rarity === 'boss' && i < 2 ? 'rare' : undefined;
-    const item = rollItem(g.depth, { rarityBonus: p.sheet.rarity + cfg[2], rarity: forced });
+    const item = rollItem(g.depth, { rarityBonus: p.sheet.rarity + cfg[2] + bonus, rarity: forced });
     dropItem(g, e.x, e.y, item);
   }
   dropMonsterCurrency(g, e);
+  rollThreadDrop(g, e);
 }
 
 export function gainXp(g, amount) {
@@ -200,6 +227,7 @@ export function hurtPlayer(g, amount, type = 'phys') {
   const dmg = mitigate(amount, type, p.sheet) * p.sheet.takenMore;
   noteHurt(g);
   p.life -= dmg;
+  if (type === 'cold') p.chillT = 2;
   p.iframes = 0.12;
   const severity = Math.min(1, 0.15 + (dmg / p.sheet.maxLife) * 4);
   g.hurtFlash = Math.max(g.hurtFlash, severity);

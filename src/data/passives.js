@@ -21,7 +21,7 @@ const polar = (deg, r) => ({ x: Math.cos(deg * DEG) * r, y: Math.sin(deg * DEG) 
 const spokeAngle = i => -90 + i * SPOKE_STEP;
 
 function buildTree() {
-  const nodes = { start: { id: 'start', name: 'Exile', kind: 'start', mods: {}, x: 0, y: 0, links: [], color: '#ffffff' } };
+  const nodes = { start: { id: 'start', name: 'Oathsworn', kind: 'start', mods: {}, x: 0, y: 0, links: [], color: '#ffffff' } };
   const add = (id, [name, mods, kind], group, deg, r) => {
     nodes[id] = { id, name, mods, kind: kind || 'small', theme: group.theme, color: group.color, ...polar(deg, r), links: [] };
   };

@@ -164,15 +164,21 @@ test('passive tree is connected and allocation rules hold', () => {
 });
 
 test('support compatibility', () => {
-  assert.equal(supportFits('multishot', 'rivet'), true);
-  assert.equal(supportFits('pierce', 'mortar'), false);
-  assert.equal(supportFits('echo', 'cyclone'), false);
-  assert.equal(supportFits('swift', 'mortar'), true);
-  assert.equal(supportFits('bogus', 'rivet'), false);
+  assert.equal(supportFits('multishot', 'splitShot'), true);
+  assert.equal(supportFits('pierce', 'prophecy'), false, 'a lobbed spell is not a projectile');
+  assert.equal(supportFits('echo', 'censer'), false, 'channelled skills cannot echo');
+  assert.equal(supportFits('echo', 'phalanx'), false, 'nor can constructs');
+  assert.equal(supportFits('swift', 'prophecy'), true);
+  assert.equal(supportFits('frostbite', 'moonBlade'), true);
+  assert.equal(supportFits('frostbite', 'splitShot'), false, 'Frostbite needs a cold skill');
+  assert.equal(supportFits('lethe', 'spearThrust'), true);
+  assert.equal(supportFits('bogus', 'splitShot'), false);
+  assert.equal(supportFits('multishot', 'rivet'), false, 'skills from before the retelling are gone');
   assert.equal(socketCount(1), 2);
   assert.equal(socketCount(8), 3);
   assert.equal(socketCount(16), 4);
-  for (const s of Object.values(SKILLS)) assert.ok(s.cost > 0 && s.castTime > 0);
+  for (const s of Object.values(SKILLS)) assert.ok(s.cost >= 0 && s.castTime > 0);
+  assert.ok(Object.values(SKILLS).some(s => s.cost === 0), 'some basic attacks are free');
 });
 
 test('generated levels are fully connected with a distant boss room', () => {

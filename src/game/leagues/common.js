@@ -3,7 +3,7 @@
 import { input } from '../../core/input.js';
 import { sfx } from '../../core/audio.js';
 import { TAU, clamp, rand, weighted } from '../../core/util.js';
-import { LEAGUE_CAP, REWARD } from '../../data/leagues.js';
+import { LEAGUE_CAP, REWARD, ROLES } from '../../data/leagues.js';
 import { addFx, floatText, shake } from '../../fx/effects.js';
 import { rollItem, rollLeagueUnique } from '../../systems/loot.js';
 import { dropCurrency, dropItem } from '../drops.js';
@@ -42,7 +42,10 @@ export function leagueAlive(g) {
 /** Roll a monster type from a [type, weight, minDepth?] pool. */
 export function rollType(g, pool) {
   const open = pool.filter(t => (t[2] || 1) <= g.depth).map(([type, w]) => ({ type, w }));
-  return weighted(open).type;
+  const type = weighted(open).type;
+  if (type[0] !== '@') return type;
+  const roles = ROLES[(g.zone && g.zone.act) || 1] || ROLES[1];
+  return roles[type.slice(1)] || roles.swarm;
 }
 
 /** Spawn a league monster owned by `m`. Returns null when capped or no open floor is near. */

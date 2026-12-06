@@ -58,15 +58,15 @@ function reachPit(g, m) {
   m.phase = 'pit';
   m.phaseT = D.pitTime;
   m.ax = pit.x; m.ay = pit.y;
-  m.chest = addProp(g, m, { kind: 'chest', x: pit.x, y: pit.y, r: 0, color: D.color, active: false, label: 'Sealed — slay the pit wardens' });
+  m.chest = addProp(g, m, { kind: 'chest', x: pit.x, y: pit.y, r: 0, color: D.color, active: false, label: 'Sealed — slay the pit guardians' });
   for (let i = 0; i < D.guards; i++) {
-    const type = i === 0 ? 'brute' : rollType(g, D.pool);
+    const type = rollType(g, i === 0 ? [['@brute', 1]] : D.pool);
     if (spawnMob(g, m, type, pit.x + rand(-90, 90), pit.y + rand(-90, 90), i === 0 ? 'rare' : 'normal')) m.spawned++;
   }
   addFx(g, { kind: 'ring', dur: 0.8, x: pit.x, y: pit.y, r0: 10, r1: 240, color: D.color, width: 6, style: 'jag', rot: 0, spin: 1 });
   shake(g, 0.4);
   sfx('boom');
-  g.toasts.push('The seam ends in a pit. Its wardens climb out.');
+  g.toasts.push('The seam ends in a pit. Its guardians climb out.');
 }
 
 function crawl(g, m, dt) {
@@ -104,8 +104,8 @@ export function update(g, m, dt) {
   if (m.phase === 'pit') {
     const alive = liveMobs(m);
     m.hud.progress = 0.9;
-    m.hud.hint = `Pit wardens: ${alive}`;
-    c.label = `Sealed — ${alive} wardens · ${secs(m.phaseT)}`;
+    m.hud.hint = `Pit guardians: ${alive}`;
+    c.label = `Sealed — ${alive} guardians · ${secs(m.phaseT)}`;
     if (alive === 0) {
       m.phase = 'open'; m.phaseT = D.openTime;
       c.active = true; c.label = '[F] Open the pit coffer';

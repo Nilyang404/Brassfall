@@ -27,7 +27,7 @@ export const COUNTERS = {
   recentKills: 'per enemy Killed Recently', heralds: 'per active Herald', sentries: 'per active Sentry',
   mines: 'per armed Mine', missingLife: 'per 10% missing Life', levels: 'per 5 character levels',
 };
-export const SKILL_TAGS = ['projectile', 'area', 'melee', 'chain', 'channel', 'construct', 'movement', 'buff', 'physical', 'fire', 'lightning', 'duration'];
+export const SKILL_TAGS = ['projectile', 'area', 'melee', 'chain', 'channel', 'construct', 'movement', 'buff', 'physical', 'fire', 'lightning', 'cold', 'styx', 'spell', 'song', 'warcry', 'duration'];
 
 /** Flatten nested arrays of sources and drop empties. */
 export function flattenSources(list, out = []) {
@@ -106,10 +106,13 @@ export function computeSheet(sources, level = 1, ctx = {}) {
       phys: g('incDamage') + g('incPhys'),
       fire: g('incDamage') + g('incFire'),
       lightning: g('incDamage') + g('incLightning'),
+      cold: g('incDamage') + g('incCold'),
+      styx: g('incDamage') + g('incStyx'),
     },
-    add: { phys: g('addPhys'), fire: g('addFire'), lightning: g('addLightning') },
+    add: { phys: g('addPhys'), fire: g('addFire'), lightning: g('addLightning'), cold: g('addCold'), styx: g('addStyx') },
     physAsFire: g('physAsFire'),
     physAsLightning: g('physAsLightning'),
+    physAsStyx: g('physAsStyx'),
     // multipliers that depend on the target, applied when the hit lands
     vs: {
       burning: mo('moreVsBurning'), shocked: mo('moreVsShocked'), elite: mo('moreVsElite'),

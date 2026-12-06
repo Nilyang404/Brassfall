@@ -33,4 +33,4 @@ createServer(async (req, res) => {
   } catch (err) {
     res.writeHead(err.code === 'ENOENT' || err.code === 'EISDIR' ? 404 : 500).end('Not found');
   }
-}).listen(PORT, '127.0.0.1', () => process.stdout.write(`Brassfall running at http://localhost:${PORT}\n`));
+}).listen(PORT, '127.0.0.1', () => process.stdout.write(`THEOMACHIA running at http://localhost:${PORT}\n`));

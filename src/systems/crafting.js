@@ -37,10 +37,10 @@ const RECIPES = {
     run: (item, rng) => ({ item: rebuild(item, rollAffixSet(item.slot, item.ilvl, 'magic', rng), 'magic', rng), note: 'Tempered into a magic item.' }),
   },
   gilding: {
-    check: item => (item.rarity === 'magic' ? null : 'Only a magic item can be gilded.'),
+    check: item => (item.rarity === 'magic' ? null : 'Only a magic item can be crowned.'),
     run: (item, rng) => {
       const affixes = addRandomAffix(item.affixes, item.slot, item.ilvl, 'rare', rng) || item.affixes;
-      return { item: rebuild(item, affixes, 'rare', rng), note: 'Gilded into a rare item.' };
+      return { item: rebuild(item, affixes, 'rare', rng), note: 'Crowned as a rare item.' };
     },
   },
   catalyst: {
@@ -54,7 +54,7 @@ const RECIPES = {
   rivet: {
     check: item => (!craftable(item) ? NEEDS_MODS
       : addableTypes(item.affixes, item.slot, item.ilvl, item.rarity).length ? null : 'This item has no open modifier slot.'),
-    run: (item, rng) => ({ item: addOne(item, rng), note: 'A modifier was riveted on.' }),
+    run: (item, rng) => ({ item: addOne(item, rng), note: 'A modifier was bestowed.' }),
   },
   solvent: {
     check: item => (!craftable(item) ? 'There is nothing to strip from this item.'
@@ -68,7 +68,7 @@ const RECIPES = {
     check: item => (!craftable(item) ? NEEDS_MODS : unlocked(item).length ? null : 'Every modifier on this item is frozen.'),
     run: (item, rng) => {
       const affixes = item.affixes.map(a => (a.locked ? a : { ...a, val: rollValue(affixDef(a.key), a.tier, rng) }));
-      return { item: rebuild(item, affixes, item.rarity, rng), note: 'Values recalibrated.' };
+      return { item: rebuild(item, affixes, item.rarity, rng), note: 'Values weighed anew.' };
     },
   },
   rite: {

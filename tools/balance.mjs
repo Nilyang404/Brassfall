@@ -1,11 +1,12 @@
 // Headless balance harness. Run: node tools/balance.mjs [dps|run|all]
 //   dps – every skill against training dummies (single target and an 8-pack)
-//   run – each class played through several depths by a simple bot
+//   run – each class played through the whole campaign by a simple bot
 import { input } from '../src/core/input.js';
 import { SKILLS, SKILL_IDS } from '../src/data/skills.js';
 import { CLASS_IDS, CLASSES } from '../src/data/classes.js';
 import { ENEMIES, LIFE_GROWTH } from '../src/data/enemies.js';
-import { createGame, respawn, startDepth, update } from '../src/game/game.js';
+import { createGame, enterZone, respawn, startDepth, update } from '../src/game/game.js';
+import { CAMPAIGN } from '../src/data/zones.js';
 import { spawnEnemy } from '../src/game/enemies.js';
 import { newPlayer, recompute } from '../src/game/state.js';
 import { hasLOS, openPointNear } from '../src/game/world.js';
@@ -44,7 +45,8 @@ function boot(depth, classId) {
 }
 
 /** Expected player level on arriving at a depth (measured by `run`, used by `dps`). */
-const LEVEL_AT = { 1: 1, 3: 7, 6: 11 };
+const LEVEL_AT = { 1: 1, 10: 10, 20: 20, 30: 30 };
+const DUMMY = 'satyr';
 
 function dummies(g, count, dist) {
   const p = g.player;
@@ -53,7 +55,7 @@ function dummies(g, count, dist) {
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2, r = count === 1 ? 0 : 55;
     const spot = openPointNear(g.level, cx + Math.cos(a) * r, cy + Math.sin(a) * r) || { x: cx, y: cy };
-    const e = spawnEnemy(g, 'crawler', spot.x, spot.y);
+    const e = spawnEnemy(g, DUMMY, spot.x, spot.y);
     e.frozen = true; e.awake = true; e.life = e.maxLife = BIG;
   }
   return { x: cx, y: cy };
@@ -90,10 +92,10 @@ function measure(id, depth, count, freeMana) {
 }
 
 function dpsTable() {
-  for (const depth of [1, 3, 6]) {
-    const life = ENEMIES.crawler.life * LIFE_GROWTH ** (depth - 1);
-    console.info(`\n=== depth ${depth} · player level ${LEVEL_AT[depth]} · crawler life ${num(life, 0).trim()} · no gear/passives/supports ===`);
-    console.info(`${pad('skill', 18)}${pad('single dps', 12)}${pad('pack dps', 12)}${pad('sustained', 12)}${pad('mana/s', 9)}kill time (1 crawler)`);
+  for (const depth of [1, 10, 20, 30]) {
+    const life = ENEMIES[DUMMY].life * LIFE_GROWTH ** (depth - 1);
+    console.info(`\n=== depth ${depth} · player level ${LEVEL_AT[depth]} · satyr life ${num(life, 0).trim()} · no gear/passives/supports ===`);
+    console.info(`${pad('skill', 18)}${pad('single dps', 12)}${pad('pack dps', 12)}${pad('sustained', 12)}${pad('mana/s', 9)}kill time (1 satyr)`);
     for (const id of SKILL_IDS) {
       if (!Object.keys(SKILLS[id].base).length) continue;
       const one = measure(id, depth, 1, true), pack = measure(id, depth, 8, true), real = measure(id, depth, 8, false);
@@ -102,7 +104,34 @@ function dpsTable() {
   }
 }
 
-/** Fights like a careless player: walks to the nearest enemy and holds everything. No cheats. */
+/** Direction out of the nearest telegraphed attack the player is standing in, or null. */
+function dodgeDir(g) {
+  const p = g.player;
+  for (const f of g.fx) {
+    if (f.kind === 'tele') {
+      const dx = p.x - f.x, dy = p.y - f.y, d = Math.hypot(dx, dy);
+      if (d < f.r + p.r + 10) return d > 1 ? { x: dx / d, y: dy / d } : { x: 1, y: 0 };
+    } else if (f.kind === 'line') {
+      const lx = f.x1 - f.x, ly = f.y1 - f.y, len = Math.hypot(lx, ly) || 1, ux = lx / len, uy = ly / len;
+      const px = p.x - f.x, py = p.y - f.y, along = px * ux + py * uy, across = -px * uy + py * ux;
+      if (along > -20 && along < len + 20 && Math.abs(across) < f.width / 2 + p.r + 10) return { x: -uy * (across >= 0 ? 1 : -1), y: ux * (across >= 0 ? 1 : -1) };
+    }
+  }
+  return null;
+}
+
+/** Steps out of warning circles and lines, dashing when it can. Returns true while dodging. */
+function dodge(g) {
+  const away = dodgeDir(g);
+  for (const k of ['w', 'a', 's', 'd']) input.keys.delete(k);
+  if (!away) return false;
+  if (away.x > 0.3) input.keys.add('d'); else if (away.x < -0.3) input.keys.add('a');
+  if (away.y > 0.3) input.keys.add('s'); else if (away.y < -0.3) input.keys.add('w');
+  input.pressed.add(' ');
+  return true;
+}
+
+/** Fights like an ordinary player: walks to the nearest enemy, holds everything, leaves warning zones. */
 function botStep(g) {
   const p = g.player;
   let best = null, bd = Infinity;
@@ -123,51 +152,63 @@ function botStep(g) {
   g.mouseW.x = best.x; g.mouseW.y = best.y;
   input.mouse.lmb = true; input.mouse.rmb = true;
   for (const k of ['q', 'e', 'r']) input.keys.add(k);
-  // kite a little, drink when hurt
-  input.keys.delete('a'); input.keys.delete('d');
-  const melee = SKILLS[p.slots.lmb] && SKILLS[p.slots.lmb].tags.includes('melee');
-  if (melee) { if (bd > 60) input.keys.add(best.x > p.x ? 'd' : 'a'); if (Math.abs(best.y - p.y) > 30) input.keys.add(best.y > p.y ? 's' : 'w'); else { input.keys.delete('w'); input.keys.delete('s'); } }
-  else if (bd < 140) input.keys.add(best.x > p.x ? 'a' : 'd');
+  // step out of telegraphs first; otherwise kite a little
+  if (!dodge(g)) {
+    const melee = SKILLS[p.slots.lmb] && SKILLS[p.slots.lmb].tags.includes('melee');
+    if (melee) {
+      if (bd > 60) input.keys.add(best.x > p.x ? 'd' : 'a');
+      if (Math.abs(best.y - p.y) > 30) input.keys.add(best.y > p.y ? 's' : 'w');
+    } else if (bd < 140) input.keys.add(best.x > p.x ? 'a' : 'd');
+  }
   if (p.life < p.sheet.maxLife * 0.45) input.pressed.add('1');
   if (p.mana < p.manaCap * 0.2) input.pressed.add('2');
   return true;
 }
 
-function playthrough(classId, depths) {
+const ZONE_TIMEOUT = 60 * 600; // frames
+
+function playthrough(classId, zones) {
   const g = boot(1, classId);
   const rows = [];
-  for (let d = 1; d <= depths; d++) {
+  for (const zone of zones) {
     const p = g.player;
+    enterZone(g, zone, { quiet: true });
     const t0 = g.time, deaths0 = g.deaths, lvl0 = p.level;
     g.leagueRun = []; g.leagues = []; g.props = []; // core loop only
     let lowest = 1, steps = 0, bossT = 0;
-    while (g.depth === d && steps++ < 60 * 420) {
+    while (g.zone === zone && !g.portal && steps++ < ZONE_TIMEOUT) {
       if (g.state === 'dead') respawn(g);
       if (steps % 300 === 0) develop(p);
-      const fighting = botStep(g);
-      if (!fighting && g.portal) { p.x = g.portal.x; p.y = g.portal.y; }
+      botStep(g);
       update(g, DT);
       input.pressed.clear();
       lowest = Math.min(lowest, p.life / p.sheet.maxLife);
       if (g.boss && g.boss.awake && !g.boss.dead && g.boss.life < g.boss.maxLife) bossT += DT;
     }
-    rows.push({ d, time: g.time - t0, deaths: g.deaths - deaths0, lvl0, lvl1: g.player.level, lowest, done: g.depth > d, life: p.sheet.maxLife, bossT, kills: g.kills });
-    if (g.depth === d) break;
+    const done = !!g.portal;
+    if (!done) { const b = g.boss || g.enemies.find(e => e.guardian); if (b) console.info(`  stuck: ${b.type} life ${Math.round(100 * b.life / b.maxLife)}% state ${b.state} awake ${b.awake} invuln ${!!b.invuln} dist ${Math.round(Math.hypot(b.x - p.x, b.y - p.y))} enemies ${g.enemies.length} player dead ${p.dead}`); }
+    rows.push({ zone, time: g.time - t0, deaths: g.deaths - deaths0, lvl0, lvl1: p.level, lowest, done, life: p.sheet.maxLife, bossT, kills: g.kills });
+    if (!done) break;
   }
   releaseAll();
   return rows;
 }
 
-function runTable() {
+function runTable(only) {
   for (const id of CLASS_IDS) {
-    console.info(`\n=== ${CLASSES[id].name} · starting loadout, random passives, best drops worn ===`);
-    console.info(`${pad('depth', 7)}${pad('time', 9)}${pad('level', 12)}${pad('deaths', 8)}${pad('lowest life', 13)}${pad('max life', 10)}${pad('boss fight', 12)}`);
-    for (const r of playthrough(id, 6)) {
-      console.info(`${pad(r.d, 7)}${pad(Math.round(r.time) + 's', 9)}${pad(`${r.lvl0}→${r.lvl1}`, 12)}${pad(r.deaths, 8)}${pad(Math.round(r.lowest * 100) + '%', 13)}${pad(r.life, 10)}${pad(Math.round(r.bossT) + 's', 12)}${r.done ? '' : '  (timed out)'}`);
+    if (only && id !== only) continue;
+    console.info(`
+=== ${CLASSES[id].name} · starting loadout, random passives, best drops worn ===`);
+    console.info(`${pad('zone', 14)}${pad('mlvl', 6)}${pad('time', 8)}${pad('level', 10)}${pad('deaths', 8)}${pad('lowest', 8)}${pad('max life', 10)}${pad('end fight', 10)}`);
+    let total = 0;
+    for (const r of playthrough(id, CAMPAIGN)) {
+      total += r.time;
+      console.info(`${pad(r.zone.id, 14)}${pad(r.zone.level, 6)}${pad(Math.round(r.time) + 's', 8)}${pad(`${r.lvl0}→${r.lvl1}`, 10)}${pad(r.deaths, 8)}${pad(Math.round(r.lowest * 100) + '%', 8)}${pad(r.life, 10)}${pad(Math.round(r.bossT) + 's', 10)}${r.done ? '' : '  (timed out)'}`);
     }
+    console.info(`campaign time ${Math.round(total / 60)} min (travel not counted)`);
   }
 }
 
 const mode = process.argv[2] || 'all';
 if (mode === 'dps' || mode === 'all') dpsTable();
-if (mode === 'run' || mode === 'all') runTable();
+if (mode === 'run' || mode === 'all') runTable(process.argv[3]);

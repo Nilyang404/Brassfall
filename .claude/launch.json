@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "brassfall",
+      "name": "theomachia",
       "runtimeExecutable": "node",
       "runtimeArgs": ["server.js"],
       "port": 5173

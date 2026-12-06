@@ -11,6 +11,7 @@ import { refreshConditions } from './conditions.js';
 import { passesFilter } from '../systems/lootFilter.js';
 
 const CAST_MOVE = 0.78; // movement speed kept while a skill is firing
+const CHILLED_MOVE = 0.75; // movement speed kept while Chilled by a cold attack
 const FLASK_BURST = 0.15; // share of maximum healed the instant a flask is drunk
 const DASH_SPEED = 1300, DASH_TIME = 0.16, DASH_CD = 1.6;
 
@@ -47,7 +48,8 @@ export function updatePlayer(g, dt) {
       burst(g.ps, p.x, p.y, { n: 6, kind: 'spark', color: skin.primary, speed: [80, 260], life: [0.1, 0.3], size: [2, 4] });
     }
   } else if (len) {
-    const speed = s.moveSpeed * (p.lockT > 0 ? CAST_MOVE : 1) * (p.channel ? 0.85 : 1);
+    p.chillT = Math.max(0, (p.chillT || 0) - dt);
+    const speed = s.moveSpeed * (p.lockT > 0 ? CAST_MOVE : 1) * (p.channel ? 0.85 : 1) * (p.chillT > 0 ? CHILLED_MOVE : 1);
     moveCircle(L, p, mx * speed * dt, my * speed * dt);
     p.walk += dt * speed * 0.06;
   }

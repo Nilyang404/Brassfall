@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { input } from '../src/core/input.js';
 import { LEAGUE_IDS } from '../src/data/currency.js';
-import { LEAGUES, LEAGUE_CAP, MIN_START_DIST } from '../src/data/leagues.js';
+import { LEAGUES, LEAGUE_CAP, MIN_START_DIST, ROLES } from '../src/data/leagues.js';
+import { ACT_NAMES, CAMPAIGN } from '../src/data/zones.js';
+import { rollType } from '../src/game/leagues/common.js';
 import { ENEMIES } from '../src/data/enemies.js';
 import { hitEnemy } from '../src/game/combat.js';
 import { respawn } from '../src/game/game.js';
@@ -133,11 +135,44 @@ test('placement is deterministic, in distinct rooms away from the entrance', () 
 test('league data is complete and league-only monsters reuse existing AI and shapes', () => {
   for (const id of LEAGUE_IDS) {
     assert.ok(LEAGUES[id] && LEAGUES[id].name && LEAGUES[id].tint, id);
-    for (const [type] of LEAGUES[id].pool) assert.ok(ENEMIES[type], `${id} pool type ${type}`);
+    assert.ok(LEAGUES[id].pool.length > 0, `${id} has a pool`);
+    for (const [type, w] of LEAGUES[id].pool) {
+      assert.ok(w > 0, `${id} pool weight ${type}`);
+      if (type[0] !== '@') { assert.ok(ENEMIES[type], `${id} pool type ${type}`); continue; }
+      // '@role' tokens resolve through ROLES for whichever act the encounter is found in
+      for (const act of Object.keys(ROLES)) assert.ok(ENEMIES[ROLES[act][type.slice(1)]], `${id} pool role ${type} in act ${act}`);
+    }
+  }
+  assert.deepEqual(Object.keys(ROLES), Object.keys(ACT_NAMES), 'every act has a cast');
+  const roleNames = Object.keys(ROLES[1]);
+  for (const act of Object.keys(ROLES)) {
+    assert.deepEqual(Object.keys(ROLES[act]), roleNames, `act ${act} fills every role`);
+    for (const role of roleNames) {
+      const def = ENEMIES[ROLES[act][role]];
+      assert.ok(def && def.ai !== 'boss', `act ${act} ${role}: ${ROLES[act][role]}`);
+    }
   }
   for (const def of Object.values(ENEMIES)) {
     if (def.shape) assert.ok(ENEMIES[def.shape] && !ENEMIES[def.shape].shape, `shape ${def.shape}`);
   }
+});
+
+test('rollType resolves role tokens to the monsters of the zone\'s act', () => {
+  const g = bootGame(1);
+  for (const zone of CAMPAIGN) {
+    g.zone = zone; g.depth = zone.level;
+    const cast = Object.values(ROLES[zone.act]);
+    for (const id of LEAGUE_IDS) {
+      for (let i = 0; i < 40; i++) {
+        const type = rollType(g, LEAGUES[id].pool);
+        assert.ok(ENEMIES[type], `${id} in ${zone.id}: ${type}`);
+        assert.ok(cast.includes(type) || LEAGUES[id].pool.some(t => t[0] === type), `${type} is local to act ${zone.act} or league-only`);
+      }
+    }
+  }
+  g.zone = null;
+  assert.ok(ENEMIES[rollType(g, [['@swarm', 1]])], 'no zone falls back to the first act');
+  assert.equal(rollType(g, [['@nonsense', 1]]), ROLES[1].swarm, 'an unknown role falls back to the swarm');
 });
 
 for (const id of ['rite', 'stasis', 'rift', 'undercroft', 'demolition', 'contagion']) {

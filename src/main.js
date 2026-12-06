@@ -1,7 +1,8 @@
 // Boot, main loop and top-level UI wiring.
 import { endFrame, initInput, input } from './core/input.js';
 import { initAudio, sfx, toggleMute, updateMusic } from './core/audio.js';
-import { createGame, respawn, startDepth, update } from './game/game.js';
+import { createGame, enterZone, respawn, update } from './game/game.js';
+import { ZONE_BY_ID } from './data/zones.js';
 import { clearSave, hasSave, loadGame, newPlayer, saveGame } from './game/state.js';
 import { createRenderer } from './render3d/renderer.js';
 import { createHud } from './ui/hud.js';
@@ -10,13 +11,15 @@ import { renderCharPanel } from './ui/charPanel.js';
 import { renderTreePanel } from './ui/treePanel.js';
 import { renderSkillsPanel } from './ui/skillsPanel.js';
 import { showClassSelect } from './ui/classSelect.js';
+import { renderWorldPanel } from './ui/worldPanel.js';
 
 const canvas = $('game');
 initInput(canvas);
 const R = createRenderer(canvas, $('overlay'));
 const hud = createHud();
-const PANELS = { char: renderCharPanel, tree: renderTreePanel, skills: renderSkillsPanel };
-const PANEL_KEYS = { c: 'char', i: 'char', p: 'tree', g: 'skills' };
+const PANELS = { char: renderCharPanel, tree: renderTreePanel, skills: renderSkillsPanel, world: renderWorldPanel };
+const PANEL_KEYS = { c: 'char', i: 'char', p: 'tree', g: 'skills', l: 'world' };
+const LOOM_REACH = 110;
 
 let g = null;
 let openPanel = null;
@@ -43,33 +46,40 @@ function togglePanel(name) {
   sfx('ui');
 }
 
-function begin(player, depth) {
+function begin(player, zoneId) {
   initAudio();
   g = createGame(player);
   g.state = 'play';
   g.onLevelBuilt = R.setLevel;
   g.setPack = R.setPack;
-  startDepth(g, depth);
+  enterZone(g, ZONE_BY_ID[zoneId] || ZONE_BY_ID[player.story.at]);
   $('title').classList.add('hidden');
   hud.show(true);
-  window.__brassfall = g; // handy for debugging from the console
+  window.__theomachia = g; // handy for debugging from the console
 }
 
-$('btn-new').addEventListener('click', () => showClassSelect(classId => { clearSave(); begin(newPlayer(classId), 1); }));
+$('btn-new').addEventListener('click', () => showClassSelect(classId => { clearSave(); begin(newPlayer(classId)); }));
 $('btn-continue').addEventListener('click', () => {
   const save = loadGame();
-  if (save) begin(save.player, save.depth); else begin(newPlayer(), 1);
+  if (save) begin(save.player, save.zone); else begin(newPlayer());
 });
 if (hasSave()) $('btn-continue').classList.remove('hidden');
 $('btn-respawn').addEventListener('click', () => { if (g) respawn(g); });
 for (const b of document.querySelectorAll('#menu button')) b.addEventListener('click', () => togglePanel(b.dataset.panel));
 window.addEventListener('beforeunload', () => { if (g) saveGame(g); });
 
+/** True when the player stands at the loom in the hub. */
+function nearLoom() {
+  const p = g.player;
+  return g.props.some(pr => pr.loom && Math.hypot(pr.x - p.x, pr.y - p.y) < LOOM_REACH);
+}
+
 function handleKeys() {
   for (const k of input.pressed) {
     if (PANEL_KEYS[k]) togglePanel(PANEL_KEYS[k]);
     else if (k === 'escape') closePanels();
     else if (k === 'm' && g) g.toasts.push(toggleMute() ? 'Sound off' : 'Sound on');
+    else if (k === 'f' && g && !openPanel && nearLoom()) togglePanel('world');
   }
 }
 

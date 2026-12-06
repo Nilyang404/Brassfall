@@ -1,5 +1,6 @@
 // Item icons, tooltips and the "what changes if I equip this" comparison.
 import { itemIcon } from './icons.js';
+import { LEAGUES } from '../data/leagues.js';
 import { describeMods, describeSources, sourceLines } from '../data/text.js';
 import { AFFIX_LIMITS, affixDef, affixSource, countType, tierDef } from '../systems/affixes.js';
 import { equipTarget } from '../systems/inventory.js';
@@ -49,7 +50,7 @@ export function itemTip(item, heading, opts = {}) {
     opts.warn && h('div', { class: 'warn' }, opts.warn),
     h('div', { class: 'name' }, item.name),
     h('div', { class: 'base' }, `${item.rarity === 'normal' ? '' : item.base + ' · '}${item.slot} · item level ${item.ilvl}`),
-    u && u.league && h('div', { class: 'league' }, `${title(u.league)} relic`),
+    u && u.league && h('div', { class: 'league' }, `Relic of ${(LEAGUES[u.league] || {}).name || title(u.league)}`),
     h('div', { class: 'imp' }, describeMods(item.implicit).join(' · ')),
     u ? sourceLines(u.mods).map(l => h('div', { class: l.bad ? 'umod warn' : 'umod' }, l.text)) : item.affixes.map(affixLine),
     !u && slotsLine(item),

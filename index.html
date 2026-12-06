@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Brassfall</title>
+  <title>THEOMACHIA — 冥河之誓</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="style-items.css">
   <link rel="stylesheet" href="style-classes.css">
   <link rel="stylesheet" href="style-art.css">
+  <link rel="stylesheet" href="style-world.css">
   <script type="importmap">
     { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
   </script>
@@ -36,37 +37,39 @@
       <button data-panel="char"><b>C</b> Character</button>
       <button data-panel="tree"><b>P</b> Passives<em id="points-badge" class="hidden"></em></button>
       <button data-panel="skills"><b>G</b> Skills &amp; Skins</button>
+      <button data-panel="world"><b>L</b> World</button>
     </div>
   </div>
 
   <div id="panel-char" class="panel hidden"></div>
   <div id="panel-tree" class="panel hidden"></div>
   <div id="panel-skills" class="panel hidden"></div>
+  <div id="panel-world" class="panel hidden"></div>
   <div id="tooltip" class="hidden"></div>
 
   <div id="death" class="overlay hidden">
-    <h2>Dismantled</h2>
-    <p>The foundry keeps what it breaks. You do not stay broken.</p>
+    <h2>Fallen</h2>
+    <p>The Styx does not release those who swear by it. Not even into death.</p>
     <button id="btn-respawn">Rise again</button>
   </div>
 
   <div id="title" class="overlay">
-    <div class="cog"></div>
-    <h1>BRASSFALL</h1>
-    <p class="tag">Descend through the corpse of a clockwork god.</p>
+    <h1>THEOMACHIA</h1>
+    <p class="sub">冥河之誓</p>
+    <p class="tag">You swore on the Styx. The gods will learn what that costs.</p>
     <div class="buttons">
       <button id="btn-continue" class="hidden">Continue</button>
-      <button id="btn-new">New Descent</button>
+      <button id="btn-new">New Oath</button>
     </div>
     <div class="controls">
       <span><b>WASD</b> move</span><span><b>Mouse</b> aim</span><span><b>LMB RMB Q E R</b> skills</span>
-      <span><b>Space</b> dash</span><span><b>1 2</b> flasks</span><span><b>C P G</b> panels</span><span><b>M</b> mute</span>
+      <span><b>Space</b> dash</span><span><b>1 2</b> flasks</span><span><b>C P G L</b> panels</span><span><b>F</b> interact</span><span><b>M</b> mute</span>
     </div>
   </div>
 
   <div id="class-select" class="overlay hidden">
-    <h3>CHOOSE YOUR MAKE</h3>
-    <p>What you were built as cannot be undone. What you become is decided further down.</p>
+    <h3>WHO SWORE THE OATH</h3>
+    <p>Six survivors stood in the ashes of Kadmeia. One of them spoke the words.</p>
     <div id="class-cards"></div>
     <button id="btn-class-back">Back</button>
   </div>

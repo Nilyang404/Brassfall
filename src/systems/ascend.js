@@ -1,10 +1,11 @@
-// Ascendancy rules: earning points from depth bosses, choosing an ascendancy, and allocating
+// Ascendancy rules: earning points from milestone bosses, choosing an ascendancy, and allocating
 // or refunding its nodes. Functions mutate only the player's ascendancy fields, always by
 // replacing arrays; callers recompute the sheet afterwards.
 import { ASCENDANCIES, CLASSES, ascendancyOf } from '../data/classes.js';
+import { ASCEND_LEVELS } from '../data/zones.js';
 
-/** A depth boss grants one point the first time it dies at each of these depths. */
-export const ASC_DEPTHS = [2, 4, 6, 8, 10, 12];
+/** Zone levels whose boss grants one point the first time it dies (Hydra, the Eagle, Cerberus, Hades, Ares, Zeus). */
+export const ASC_DEPTHS = ASCEND_LEVELS;
 export const MAX_ASC_POINTS = ASC_DEPTHS.length;
 
 const taken = p => (Array.isArray(p.ascNodes) ? p.ascNodes : []);

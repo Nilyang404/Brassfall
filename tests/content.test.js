@@ -3,7 +3,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mulberry32 } from '../src/core/util.js';
-import { input } from '../src/core/input.js';
 import { CONDITIONS, COUNTERS, SKILL_TAGS, computeSheet, flattenSources } from '../src/systems/stats.js';
 import { STAT_TEXT, describeSources, isDrawback, sourceLines } from '../src/data/text.js';
 import { PASSIVES, TREE_EXTENT, TREE_LABELS, canAllocate } from '../src/data/passives.js';
@@ -11,8 +10,8 @@ import { SKILLS, SKILL_IDS, SUPPORTS, supportFits } from '../src/data/skills.js'
 import { AFFIXES, affixDef, affixPool, affixSource, rollAffix, tierDef } from '../src/systems/affixes.js';
 import { CRAFT_IDS, applyCurrency } from '../src/systems/crafting.js';
 import { ITEM_SLOTS, LEAGUE_UNIQUES, UNIQUES, itemMods, rollItem, sanitizeItem, uniqueDef, validItem } from '../src/systems/loot.js';
-import { recompute } from '../src/game/state.js';
-import { bootGame, runFor } from './helpers/sim.js';
+import { recompute, sheetSources } from '../src/game/state.js';
+import { bootGame, fightFor, releaseInput } from './helpers/sim.js';
 
 const NODE_RADIUS = { start: 16, small: 12, notable: 18, keystone: 25 };
 const modsOf = src => (src.mods && typeof src.mods === 'object' ? src.mods : src);
@@ -319,29 +318,48 @@ test('supports are tag-gated: each fits at least two skills and every skill has 
     const n = ids.filter(id => supportFits(id, k)).length;
     assert.ok(n >= 6, `${k} has ${n} supports`);
   }
-  assert.equal(supportFits('heavySwing', 'hammer'), true);
-  assert.equal(supportFits('heavySwing', 'rivet'), false);
-  assert.equal(supportFits('pressureFeed', 'jet'), true);
-  assert.equal(supportFits('pressureFeed', 'mortar'), false);
-  assert.equal(supportFits('overstock', 'mine'), true);
-  assert.equal(supportFits('slowBurn', 'overclock'), true);
-  assert.equal(supportFits('chargeCoupling', 'lunge'), true);
+  assert.equal(supportFits('heavySwing', 'shieldBash'), true);
+  assert.equal(supportFits('heavySwing', 'splitShot'), false);
+  assert.equal(supportFits('pressureFeed', 'dissonance'), true);
+  assert.equal(supportFits('pressureFeed', 'prophecy'), false);
+  assert.equal(supportFits('overstock', 'snare'), true);
+  assert.equal(supportFits('slowBurn', 'warPaean'), true);
+  assert.equal(supportFits('chargeCoupling', 'leap'), true);
+  // the two supports added with the new damage types
+  assert.deepEqual(SUPPORTS.frostbite.tags, ['cold']);
+  assert.ok(computeSheet([SUPPORTS.frostbite.mods], 1).inc.cold > 0);
+  assert.equal(SUPPORTS.lethe.tags, null);
+  assert.ok(computeSheet([SUPPORTS.lethe.mods], 1).physAsStyx > 0);
 });
 
 test('conditional supports scale the socketed skill only', () => {
   const g = bootGame(1);
   const p = g.player;
   p.level = 20;
-  p.supports = { ...p.supports, rivet: ['rollingThunder', 'finisher'], sentry: ['overstock'], hammer: ['tightTolerance', 'heavySwing'] };
+  const socketed = { splitShot: ['rollingThunder', 'finisher'], phalanx: ['overstock'], shieldBash: ['tightTolerance', 'heavySwing'] };
+  p.supports = { ...p.supports, ...socketed };
   p.conds = {}; p.counts = { recentKills: 6, sentries: 3 };
   recompute(p);
-  assert.ok(Math.abs(p.skillSheets.rivet.damageMore - 1.3) < 1e-9);
-  assert.equal(p.skillSheets.rivet.cull, 12);
-  assert.equal(p.skillSheets.mortar.damageMore, 1);
-  assert.equal(p.skillSheets.mortar.cull, 0);
-  assert.ok(Math.abs(p.skillSheets.sentry.damageMore - 1.18) < 1e-9);
-  assert.ok(p.skillSheets.hammer.area < 0.75 && p.skillSheets.hammer.damageMore > 1.7 && p.skillSheets.hammer.knockback === 1.5);
-  assert.equal(p.sheet.damageMore, 1, 'the character sheet has no supports');
+  const ctx = id => ({ conds: p.conds, counts: p.counts, tags: SKILLS[id].tags });
+  const bare = id => computeSheet(sheetSources(p), p.level, ctx(id));
+  for (const id of Object.keys(socketed)) {
+    const want = computeSheet([...sheetSources(p), ...socketed[id].map(s => SUPPORTS[s].mods)], p.level, ctx(id));
+    assert.deepEqual(p.skillSheets[id], want, `${id} carries exactly its own supports`);
+    assert.ok(p.skillSheets[id].damageMore > bare(id).damageMore, `${id} is stronger for them`);
+  }
+  assert.ok(p.skillSheets.splitShot.cull > 0, 'Finisher culls');
+  assert.ok(p.skillSheets.shieldBash.area < bare('shieldBash').area && p.skillSheets.shieldBash.knockback > bare('shieldBash').knockback);
+  // counters feed the supports: fewer recent kills or sentries, less damage
+  const hot = { splitShot: p.skillSheets.splitShot.damageMore, phalanx: p.skillSheets.phalanx.damageMore };
+  p.counts = {};
+  recompute(p);
+  assert.ok(p.skillSheets.splitShot.damageMore < hot.splitShot && p.skillSheets.phalanx.damageMore < hot.phalanx);
+  // skills without supports are untouched
+  for (const id of ['prophecy', 'piercingArrow']) {
+    assert.deepEqual(p.skillSheets[id], bare(id), id);
+    assert.equal(p.skillSheets[id].cull, 0);
+  }
+  assert.deepEqual(p.sheet, computeSheet(sheetSources(p), p.level, { conds: p.conds, counts: p.counts }), 'the character sheet has no supports');
 });
 
 // ---------- headless play ----------
@@ -361,24 +379,26 @@ test('a build made of the new uniques, passives and supports fights without erro
   p.level = 30;
   p.passives = ['s0n0', 's0n1', 's0n2', 's0n3', 's0n5', 's0n6', 'c0', 'g0n0', 'g0a0', 'g0a1', 'g0k', 'c5', 'g5n0', 'g5a0', 'g5a1', 'g5k', 'g5b1', 's2n0', 's2n1', 'c2', 'g2n0', 'g2a0', 'g2a1', 'g2k', 's4n0', 's4n1', 'c3', 'g3n0', 'g3a0', 'g3a1'];
   for (const id of p.passives) assert.ok(PASSIVES[id], id);
-  p.slots = { lmb: 'hammer', rmb: 'cyclone', q: 'mine', e: 'sentry', r: 'overclock' };
+  p.slots = { lmb: 'shieldBash', rmb: 'censer', q: 'snare', e: 'phalanx', r: 'warPaean' };
   p.supports = {
     ...p.supports,
-    hammer: ['heavySwing', 'tightTolerance', 'ramrod', 'finisher'], cyclone: ['pressureFeed', 'rollingThunder', 'desperation', 'stoke'],
-    mine: ['hairTrigger', 'flashCycle', 'wardensBane', 'discharge'], sentry: ['overstock', 'mastersTouch'], overclock: ['slowBurn'],
-    lunge: ['chargeCoupling'],
+    shieldBash: ['heavySwing', 'tightTolerance', 'ramrod', 'finisher'], censer: ['pressureFeed', 'rollingThunder', 'desperation', 'stoke'],
+    snare: ['hairTrigger', 'flashCycle', 'wardensBane', 'discharge'], phalanx: ['overstock', 'mastersTouch'], warPaean: ['slowBurn'],
+    leap: ['chargeCoupling'],
   };
+  for (const id of Object.keys(p.slots)) for (const s of p.supports[p.slots[id]]) assert.ok(supportFits(s, p.slots[id]), `${s} fits ${p.slots[id]}`);
   p.heralds = { gear: false, storm: true, cinder: true };
   recompute(p);
   p.life = p.sheet.maxLife; p.mana = p.manaCap;
   assert.equal(p.sheet.bloodCost, true);
-  assert.equal(p.skillSheets.sentry.skillLevel, 4);
-  runFor(g, 30);
-  assert.ok(g.kills > 5, `kills: ${g.kills}`);
+  assert.equal(p.skillSheets.phalanx.skillLevel, p.sheet.skillLevel + SUPPORTS.mastersTouch.mods.skillLevel);
+  assert.ok(p.sheet.skillLevel > 0, 'the amulet raises skill levels on its own');
+  const { kills } = fightFor(g, 30);
+  assert.ok(kills > 5, `kills: ${kills}`);
   assert.ok(Number.isFinite(p.life) && Number.isFinite(p.mana) && Number.isFinite(p.x) && Number.isFinite(p.y));
   for (const id of SKILL_IDS) {
     const s = p.skillSheets[id];
     for (const v of [s.damageMore, s.speed, s.area, s.duration, s.knockback, s.cdr, s.costMult, s.critChance]) assert.ok(Number.isFinite(v) && v >= 0, id);
   }
-  input.keys.clear(); input.mouse.lmb = false; input.mouse.rmb = false;
+  releaseInput();
 });

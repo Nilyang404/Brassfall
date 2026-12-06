@@ -9,7 +9,8 @@ import { CURRENCY } from '../data/currency.js';
 import { radiusOf } from '../systems/stats.js';
 import { CYCLONE_R } from '../game/skills.js';
 import { Chunks, bandGeo, col, gearGeo, slashGeo, toon } from './gfx.js';
-import { enemyModel, playerModel, portalModel, propModel, sentryModel, setEnemyState } from './models.js';
+import { allyModel, enemyModel, heroModel, portalModel, propModel, setEnemyState } from './models.js';
+import { SKILLS } from '../data/skills.js';
 
 const VIEW_X = 1050, VIEW_Y = 900;
 const DEATH_TIME = 0.2, SPAWN_TIME = 0.28, LUNGE_TIME = 0.16;
@@ -23,8 +24,7 @@ export const lootPos = l => {
 
 export function createActors(scene, vfx) {
   const flat = extra => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, ...extra });
-  const player = playerModel();
-  scene.add(player.root);
+  let player = null, playerClass = null;
   const sigilMat = flat({ opacity: 0.55 });
   const sigils = [new THREE.Mesh(bandGeo('cog', 0.9), sigilMat), new THREE.Mesh(bandGeo('cog', 0.86), sigilMat)];
   scene.add(...sigils);
@@ -47,19 +47,27 @@ export function createActors(scene, vfx) {
   const saws = new Chunks(scene, gearGeo(12, 0.16, 0.25), toon(0xffffff), 24, true);
 
   const live = new Map(), free = {}, dying = [];
-  const sentries = [], props = new Map();
+  const allies = new Map(), props = new Map(); // game sentry → model
+  const spinSkill = p => { for (const k of Object.keys(p.slots)) { const id = p.slots[k]; if (id && SKILLS[id] && SKILLS[id].type === 'spin') return id; } return null; };
   let portal = null, stamp = 0, skinId = '', lastTime = 0;
 
   function applySkin(skin, id) {
-    if (id === skinId) return;
+    if (id === skinId || !player) return;
     skinId = id;
     player.metal.color.set(skin.metal);
     player.accent.color.set(skin.accent);
-    for (const s of sentries) { s.metal.color.set(skin.metal); s.accent.color.set(skin.accent); }
   }
 
   function syncPlayer(g, skin, time) {
     const p = g.player;
+    if (p.classId !== playerClass) { // a different class wears a different body
+      if (player) scene.remove(player.root);
+      player = heroModel(p.classId);
+      playerClass = p.classId;
+      scene.add(player.root);
+      skinId = '';
+      applySkin(skin, p.skin);
+    }
     player.root.visible = !p.dead;
     player.root.position.set(p.x, 0, p.y);
     player.root.rotation.y = -p.ang;
@@ -78,8 +86,9 @@ export function createActors(scene, vfx) {
     sigils[1].position.set(p.x, 1.8, p.y); sigils[1].scale.set(29, 1, 29); sigils[1].rotation.y = -time * 1.4;
     sigils[0].visible = sigils[1].visible = !p.dead && active.length > 0;
 
-    const spinning = p.channel && !p.dead;
-    const R = spinning ? CYCLONE_R * radiusOf(p.skillSheets.cyclone.area) : 0;
+    const spinId = p.castType === 'spin' ? spinSkill(p) : null;
+    const spinning = p.channel && !p.dead && !!spinId;
+    const R = spinning ? CYCLONE_R * radiusOf(p.skillSheets[spinId].area) : 0;
     slashes.forEach((s, i) => {
       s.outer.visible = s.inner.visible = spinning;
       if (!spinning) return;
@@ -182,7 +191,8 @@ export function createActors(scene, vfx) {
       }
     }
     for (const b of g.eproj) {
-      bullets.add(b.x, 26, b.y, 0, 0, 6, hc.r, hc.g, hc.b);
+      const bc = b.color ? col(b.color) : hc;
+      bullets.add(b.x, 26, b.y, 0, 0, 6, bc.r, bc.g, bc.b);
       bullets.add(b.x, 28, b.y, 0, 0, 3.2, 1, 0.95, 0.85);
     }
     for (const m of g.mines || []) {
@@ -208,25 +218,32 @@ export function createActors(scene, vfx) {
     gems.end();
   }
 
-  function syncSentries(g, skin, time) {
-    for (let i = 0; i < Math.max(sentries.length, g.sentries.length); i++) {
-      const s = g.sentries[i];
-      if (!sentries[i]) {
-        if (!s) break;
-        sentries[i] = sentryModel();
-        sentries[i].metal.color.set(skin.metal);
-        sentries[i].accent.color.set(skin.accent);
-        scene.add(sentries[i].root);
+  /** Summoned allies borrow monster bodies; a ring in the player's colours marks them as yours. */
+  function syncSentries(g, skin, time, dt) {
+    stamp++;
+    for (const s of g.sentries) {
+      let m = allies.get(s);
+      if (!m) {
+        m = allyModel(s.mode);
+        m.fake = { anim: Math.random() * 5, state: 'idle', st: 0, life: 1, maxLife: 1, phase: 0, enraged: false, ang: 0 };
+        m.rig = { move: 0 }; m.age = 0;
+        scene.add(m.root);
+        allies.set(s, m);
       }
-      const m = sentries[i];
-      m.root.visible = !!s;
-      if (!s) continue;
+      m.stamp = stamp;
+      m.age += dt; m.fake.anim += dt; m.fake.ang = s.ang;
+      m.fake.state = s.biteT > 0 ? 'windup' : 'idle'; m.fake.st = Math.max(0, s.biteT);
+      m.rig.move += ((s.moving ? 1 : 0) - m.rig.move) * Math.min(1, dt * 10);
       m.root.position.set(s.x, 0, s.y);
-      m.head.rotation.y = -s.ang;
-      m.head.position.x = s.atk > 0.38 ? -3 : 0; // recoil just after firing
-      m.gear.rotation.y = time * 3;
-      const age = 16 - s.t;
-      m.root.scale.setScalar(age < 0.3 ? backOut(age / 0.3) : s.t < 0.6 ? Math.max(0.05, s.t / 0.6) : 1);
+      m.root.rotation.y = -s.ang;
+      m.root.scale.setScalar(m.size * (m.age < 0.3 ? backOut(m.age / 0.3) : s.t < 0.6 ? Math.max(0.05, s.t / 0.6) : 1));
+      m.anim(m.fake, m.rig);
+      vfx.disc(s.x, s.y, 20, skin.accent, 0, 0.55);
+    }
+    for (const [s, m] of allies) {
+      if (m.stamp === stamp) continue;
+      scene.remove(m.root);
+      allies.delete(s);
     }
   }
 
@@ -243,7 +260,7 @@ export function createActors(scene, vfx) {
       const c = col(pr.color || '#ffffff');
       const k = pr.active ? 0.75 + Math.sin(time * 7) * 0.25 : 0.55;
       m.emissive.material.color.copy(c).multiplyScalar(k).addScalar(pr.active ? 0.2 : 0);
-      m.emissive.rotation.y = time * (pr.active ? 2.5 : 0.7);
+      if (!pr.loom) m.emissive.rotation.y = time * (pr.active ? 2.5 : 0.7);
       if (pr.r > 0) vfx.disc(pr.x, pr.y, pr.r, pr.color || '#ffffff', pr.progress || 0, pr.active ? 1 : 0.45);
     }
     for (const [pr, m] of props) {
@@ -272,7 +289,7 @@ export function createActors(scene, vfx) {
       syncPlayer(g, skin, time);
       syncEnemies(g, g.cam.x, g.cam.y, time, dt);
       syncProjectiles(g, skin, time);
-      syncSentries(g, skin, time);
+      syncSentries(g, skin, time, dt);
       syncProps(g, time);
       syncPortal(g, time);
     },

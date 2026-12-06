@@ -2,13 +2,14 @@
 import { TAU, clamp } from '../core/util.js';
 import { SKILLS, SLOT_KEYS, SLOT_LABEL } from '../data/skills.js';
 import { xpToNext } from '../systems/damage.js';
-import { depthName } from '../game/game.js';
+import { ACT_NAMES } from '../data/zones.js';
 import { pointsLeft } from '../game/state.js';
 import { TILE } from '../game/world.js';
 import { flaskIconUrl, skillIconUrl } from './icons.js';
 
 const $ = id => document.getElementById(id);
-export const GLYPH = { rivet: '⁂', saw: '✹', tesla: 'ϟ', mortar: '☄', cyclone: '⟳', sentry: '♜', dash: '➤', hammer: '⚒', lunge: '⤞', jet: '♨', rain: '☔', nova: '✺', orb: '◉', mine: '✸', overclock: '⏻' };
+// Fallback glyphs by skill type, shown under the painted icon while it loads.
+export const GLYPH = { projectile: '➶', boomerang: '✹', arc: 'ϟ', lob: '☄', spin: '⟳', sentry: '♜', dash: '➤', slam: '⚒', lunge: '⤞', jet: '♨', rain: '☔', nova: '✺', orb: '◉', mine: '✸', buff: '✦' };
 const DASH_CD = 1.6;
 
 function setText(el, v) { if (el.textContent !== v) el.textContent = v; }
@@ -42,7 +43,7 @@ export function createHud() {
     const sep = document.createElement('div'); sep.className = 'sep'; el.bar.appendChild(sep);
     for (const k of SLOT_KEYS) {
       const id = p.slots[k];
-      make(k, SLOT_LABEL[k], id ? GLYPH[id] : '', id ? SKILLS[id].name.split(' ')[0] : '—', '', id ? skillIconUrl(id) : '');
+      make(k, SLOT_LABEL[k], id ? GLYPH[SKILLS[id].type] || '' : '', id ? SKILLS[id].name.split(' ')[0] : '—', '', id ? skillIconUrl(id) : '');
     }
     const sep2 = document.createElement('div'); sep2.className = 'sep'; el.bar.appendChild(sep2);
     make('dash', 'SPC', GLYPH.dash, 'Dash', 'small', skillIconUrl('dash'));
@@ -76,7 +77,8 @@ export function createHud() {
     setText(el.xp.children[1], `Level ${p.level}`);
 
     const left = g.enemies.length;
-    const topHtml = `Depth ${g.depth} — ${depthName(g.depth)}|Monster level ${g.depth} · ${left} remaining · ${g.kills} slain`;
+    const zone = g.zone;
+    const topHtml = `${zone.name}|${ACT_NAMES[zone.act]} · monster level ${g.depth}${zone.hub ? '' : ` · ${left} remaining · ${g.kills} slain`}`;
     if (el.top.dataset.v !== topHtml) {
       el.top.dataset.v = topHtml;
       const [a, b] = topHtml.split('|');
@@ -86,7 +88,7 @@ export function createHud() {
     const boss = g.boss && g.boss.awake && !g.boss.dead ? g.boss : null;
     el.boss.classList.toggle('hidden', !boss);
     if (boss) {
-      setText(el.boss.children[0], boss.name.toUpperCase());
+      setText(el.boss.children[0], `${boss.name.toUpperCase()}${boss.def.title ? ` — ${boss.def.title}` : ''}`);
       setStyle(el.boss.querySelector('i'), 'width', `${clamp(boss.life / boss.maxLife, 0, 1) * 100}%`);
     }
 

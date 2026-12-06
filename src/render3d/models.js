@@ -3,8 +3,7 @@
 // flash / tint / petrify with the entity's state. `rig.move` (0..1) is how fast it is walking.
 import * as THREE from 'three';
 import { bandGeo, gearGeo, toon } from './gfx.js';
-import { MONSTERS } from './models/monsters.js';
-import { playerModel } from './models/hero.js';
+import { HEROES, MONSTER_MODELS } from './models/index.js';
 
 const TAU = Math.PI * 2;
 const G = {
@@ -51,8 +50,10 @@ function finish(root, mats, anim) {
   return { root, mats, anim, aura, stateKey: '' };
 }
 
-export const enemyModel = shape => (MONSTERS[shape] || MONSTERS.crawler)();
-export { playerModel };
+/** The model for an enemy shape; an unknown shape falls back to the plainest monster. */
+export const enemyModel = shape => (MONSTER_MODELS[shape] || MONSTER_MODELS.satyr)();
+/** The hero model for a class id: { root, metal, accent, anim(player, time) }. */
+export const heroModel = classId => (HEROES[classId] || HEROES.hoplite)();
 
 const AURA = { magic: 0x4f8cff, rare: 0xffc22a, boss: 0xff4a2a };
 
@@ -74,20 +75,13 @@ export function setEnemyState(model, e, forceFlash = false) {
   if (a) { model.aura.material.color.setHex(a); model.aura.scale.setScalar(e.def.r * 1.45); }
 }
 
-export function sentryModel() {
-  const root = new THREE.Group();
-  const dark = toon(0x3a4060), metal = toon(0xf0b040), accent = lit(0x7fe9ff);
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * TAU + 0.5;
-    part(root, G.box, dark, [Math.cos(a) * 9, 7, Math.sin(a) * 9], [3.2, 17, 3.2], [Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5]);
-  }
-  const gear = part(root, gearGeo(8, 0.35, 0.3), metal, [0, 16, 0], 12);
-  const head = group(root, 0, 23, 0);
-  part(head, G.box, dark, [3, 0, 0], [16, 9, 10]);
-  part(head, G.cyl, dark, [15, 0, 0], [2.8, 14, 2.8], [0, 0, Math.PI / 2]);
-  part(head, G.cyl, metal, [21, 0, 0], [3.8, 3, 3.8], [0, 0, Math.PI / 2]);
-  part(head, G.sphere, accent, [4, 6, 0], 2.4);
-  return { root, head, gear, metal, accent };
+// Summoned allies wear a monster's body at a smaller size (see actors.syncSentries).
+const ALLY = { post: ['spartoi', 0.95], chase: ['hellhound', 0.8], follow: ['shade', 0.9] };
+export function allyModel(mode) {
+  const [shape, size] = ALLY[mode] || ALLY.post;
+  const m = enemyModel(shape);
+  m.aura.visible = false;
+  return { root: m.root, anim: m.anim, size };
 }
 
 // ---------- league / encounter props ----------
@@ -103,6 +97,15 @@ const PROP = {
   tower(c) { const r = new THREE.Group(); part(r, G.hex, toon(STONE), [0, 20, 0], [10, 40, 10]); part(r, G.hex, toon(BRASS), [0, 42, 0], [14, 5, 14]); return [r, part(r, G.octa, lit(c), [0, 54, 0], 6)]; },
   pad(c) { const r = new THREE.Group(); part(r, G.hex, toon(STONE), [0, 2, 0], [16, 4, 16]); return [r, part(r, G.torus, lit(c), [0, 5, 0], 12, [Math.PI / 2, 0, 0])]; },
   chest(c) { const r = new THREE.Group(); part(r, G.box, toon(0x9a5a2a), [0, 9, 0], [28, 18, 18]); part(r, G.cyl, toon(BRASS), [0, 18, 0], [9, 28.5, 9], [0, 0, Math.PI / 2]); return [r, part(r, G.box, lit(c), [0, 12, 9.6], [5, 7, 1.4])]; },
+  loom(c) {
+    const r = new THREE.Group(), wood = toon(0x6a4a2e), gold = lit(c);
+    for (const z of [-30, 30]) part(r, G.cyl, wood, [0, 45, z], [3.2, 90, 3.2]);
+    part(r, G.cyl, wood, [0, 88, 0], [3.6, 70, 3.6], [Math.PI / 2, 0, 0]);
+    part(r, G.cyl, wood, [0, 30, 0], [2.4, 62, 2.4], [Math.PI / 2, 0, 0]);
+    part(r, G.hex, toon(STONE), [0, 3, 0], [44, 6, 44]);
+    for (let i = -5; i <= 5; i++) { part(r, G.cyl, gold, [0, 58, i * 4.6], [0.5, 58, 0.5]); part(r, G.sphere, toon(0xb8a890), [0, 25, i * 4.6], [2, 3, 2]); }
+    return [r, part(r, G.box, gold, [0.6, 70, 0], [0.6, 22, 44])];
+  },
   statue(c) { const r = new THREE.Group(); const s = toon(0x9aa0aa); part(r, G.box, s, [0, 4, 0], [20, 8, 20]); part(r, G.cyl, s, [0, 24, 0], [8, 32, 8]); part(r, G.sphere, s, [0, 45, 0], 7); return [r, part(r, G.sphere, lit(c), [0, 45, 0], 3)]; },
 };
 

@@ -1,4 +1,4 @@
-// The Stillhour: stopping the great clock freezes the room and reveals an army locked in
+// The Hour of Kronos: turning his glass freezes the room and reveals an army locked in
 // stone. Crack as many shells as you can before time resumes, then fight what you freed.
 import { TAU } from '../../core/util.js';
 import { sfx } from '../../core/audio.js';
@@ -17,7 +17,7 @@ export function init(g, m) {
   m.clock = addProp(g, m, { kind: 'monolith', x: m.x, y: m.y, r: 0, color: D.color, active: false, progress: 0, label: D.prompt });
 }
 
-/** Release every bystander the stopped clock was holding. */
+/** Release every bystander the stopped hour was holding. */
 function thaw(g, m) {
   for (const e of m.held) if (!e.dead) { e.frozen = false; e.kx = 0; e.ky = 0; }
   m.held = [];

@@ -1,5 +1,7 @@
 // Ascendancy view, shown as a tab of the passive-tree panel: pick one of the class's two
 // ascendancies, then allocate along its spine and choose a capstone.
+import { CAMPAIGN } from '../data/zones.js';
+import { ENEMIES } from '../data/enemies.js';
 import { sfx } from '../core/audio.js';
 import { ASCENDANCIES, ascendancyOf, classOf } from '../data/classes.js';
 import { describeSources } from '../data/text.js';
@@ -33,7 +35,8 @@ export function ascSummary(p) {
 function progressLine(p) {
   const next = nextAscDepth(p);
   const earned = `${p.ascPoints} of ${MAX_ASC_POINTS} points earned`;
-  return next === null ? `${earned}. Every Warden has paid.` : `${earned}. Next: slay the Warden of depth ${next}.`;
+  const zone = CAMPAIGN.find(z => z.ascend && z.level === next);
+  return next === null || !zone ? `${earned}. Every trial is behind you.` : `${earned}. Next trial: ${ENEMIES[zone.boss].name}, ${zone.name}.`;
 }
 
 /** A card describing one ascendancy, with its node names as hoverable chips. */
@@ -83,7 +86,7 @@ function chosenView(p, asc, act) {
 function choiceView(p, cls, act) {
   return [
     h('p', { class: 'asc-note' }, p.ascPoints < 1
-      ? 'The foundry has not yet marked you. Slay the Warden of depth 2 to earn your first point and choose a path.'
+      ? 'No path has claimed you yet. Slay the Hydra of Lerna to earn your first point and choose one.'
       : 'Choose a path. It costs nothing and can be changed later; changing refunds its nodes.'),
     h('div', { class: 'asc-choice' }, cls.ascendancies.map(id => ascCard(p, ASCENDANCIES[id], act))),
   ];

@@ -18,7 +18,9 @@ export function buildLevelCanvas(L, pack = null) {
   const { w, h, tiles } = L;
   const T = TILE;
   const bare = !!pack;
-  const theme = bare ? { ...THEMES[(L.depth - 1) % THEMES.length], glow: pack.glow, inlay: pack.inlay } : THEMES[(L.depth - 1) % THEMES.length];
+  const base = THEMES[(L.depth - 1) % THEMES.length];
+  const tint = bare ? pack : L.zone;
+  const theme = tint && tint.glow ? { ...base, glow: tint.glow, inlay: tint.inlay || base.inlay } : base;
   const rng = mulberry32(L.seed ^ 0x9e3779b9);
   const canvas = document.createElement('canvas');
   canvas.width = w * T; canvas.height = h * T;
@@ -51,7 +53,7 @@ export function buildLevelCanvas(L, pack = null) {
       if (roll < 0.05 && !bare) {
         c.fillStyle = 'rgba(0,0,0,0.5)';
         for (let i = 0; i < 5; i++) c.fillRect(px + 8, py + 9 + i * 6, T - 16, 3);
-      } else if (roll < 0.072) {
+      } else if (roll < 0.072 && !bare) {
         c.fillStyle = 'rgba(0,0,0,0.6)';
         c.fillRect(px + 7, py + 7, T - 14, T - 14);
         c.fillStyle = hexA(theme.glow, 0.75);

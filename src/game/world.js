@@ -25,33 +25,50 @@ export function bfs(tiles, w, h, sx, sy, maxD = 9999) {
   return d;
 }
 
-export function generateLevel(depth, seed) {
-  const rng = mulberry32(seed);
-  const w = MAP, h = MAP;
-  const tiles = new Uint8Array(w * h);
-  const brush = (cx, cy, r) => {
+const DEFAULT_LAYOUT = { rooms: 14, dist: [10, 16], roomR: [3.5, 6.5], corridor: [1.5, 2.4], linear: 0.7 };
+const span = (rng, [lo, hi]) => lo + rng() * (hi - lo);
+
+/** A brush that opens floor tiles: ragged discs by default, clean squares for built halls. */
+function makeBrush(tiles, w, h, rng, layout) {
+  const ragged = layout.ragged || 0.9;
+  return (cx, cy, r) => {
     for (let y = Math.floor(cy - r - 1); y <= cy + r + 1; y++) {
       for (let x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
         if (x < 2 || y < 2 || x > w - 3 || y > h - 3) continue;
-        const rr = r + rng() * 0.9;
-        if ((x - cx) ** 2 + (y - cy) ** 2 <= rr * rr) tiles[y * w + x] = 1;
+        const open = layout.square
+          ? Math.max(Math.abs(x - cx), Math.abs(y - cy)) <= r
+          : (x - cx) ** 2 + (y - cy) ** 2 <= (r + rng() * ragged) ** 2;
+        if (open) tiles[y * w + x] = 1;
       }
     }
   };
+}
 
-  const first = { x: 10 + Math.floor(rng() * 8), y: 12 + Math.floor(rng() * (h - 24)), r: 4.5 };
+/**
+ * Carve a level. `layout` (see data/zones.js LAYOUTS) sets the room count, spacing, room and
+ * corridor size, how linear the chain is, and the boss arena radius.
+ */
+export function generateLevel(depth, seed, layout = DEFAULT_LAYOUT) {
+  const rng = mulberry32(seed);
+  const w = MAP, h = MAP;
+  const tiles = new Uint8Array(w * h);
+  const brush = makeBrush(tiles, w, h, rng, layout);
+  const solo = layout.rooms <= 1;
+
+  const first = solo
+    ? { x: w >> 1, y: h >> 1, r: layout.roomR[0] }
+    : { x: 10 + Math.floor(rng() * 8), y: 12 + Math.floor(rng() * (h - 24)), r: 4.5 };
   const rooms = [first];
   brush(first.x, first.y, first.r);
-  const count = 11 + Math.min(depth, 5);
-  for (let guard = 0; rooms.length < count && guard < 600; guard++) {
-    const from = rng() < 0.7 ? rooms[rooms.length - 1] : rooms[Math.floor(rng() * rooms.length)];
-    const a = rng() * TAU, d = 10 + rng() * 6;
+  for (let guard = 0; rooms.length < layout.rooms && guard < 900; guard++) {
+    const from = rng() < layout.linear ? rooms[rooms.length - 1] : rooms[Math.floor(rng() * rooms.length)];
+    const a = rng() * TAU, d = span(rng, layout.dist);
     const x = Math.round(from.x + Math.cos(a) * d), y = Math.round(from.y + Math.sin(a) * d);
     if (x < 10 || y < 10 || x > w - 11 || y > h - 11) continue;
-    if (rooms.some(o => Math.hypot(o.x - x, o.y - y) < 8)) continue;
-    const steps = Math.ceil(d * 1.5), cw = 1.5 + rng() * 0.9;
+    if (rooms.some(o => Math.hypot(o.x - x, o.y - y) < layout.dist[0] * 0.8)) continue;
+    const steps = Math.ceil(d * 1.5), cw = span(rng, layout.corridor);
     for (let i = 0; i <= steps; i++) brush(lerp(from.x, x, i / steps), lerp(from.y, y, i / steps), cw);
-    const room = { x, y, r: 3.5 + rng() * 3 };
+    const room = { x, y, r: span(rng, layout.roomR) };
     brush(x, y, room.r);
     rooms.push(room);
   }
@@ -59,8 +76,14 @@ export function generateLevel(depth, seed) {
   const d = bfs(tiles, w, h, first.x, first.y);
   let bossRoom = rooms[rooms.length - 1];
   for (const r of rooms) if (d[r.y * w + r.x] > d[bossRoom.y * w + bossRoom.x]) bossRoom = r;
-  bossRoom.r = 7.5;
-  brush(bossRoom.x, bossRoom.y, bossRoom.r);
+  if (!solo) {
+    bossRoom.r = Math.min(layout.bossR || 7.5, bossRoom.x - 3, bossRoom.y - 3, w - 4 - bossRoom.x, h - 4 - bossRoom.y);
+    brush(bossRoom.x, bossRoom.y, bossRoom.r);
+  }
+
+  // ragged brush edges can leave a floor tile joined only by its corner: fill those in
+  const reach = bfs(tiles, w, h, first.x, first.y);
+  for (let i = 0; i < tiles.length; i++) if (tiles[i] && reach[i] < 0) tiles[i] = 0;
 
   const center = r => ({ x: (r.x + 0.5) * TILE, y: (r.y + 0.5) * TILE });
   return { w, h, tiles, rooms, depth, seed, startRoom: first, bossRoom, start: center(first), bossPos: center(bossRoom) };

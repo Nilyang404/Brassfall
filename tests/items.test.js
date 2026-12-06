@@ -1,4 +1,4 @@
-// Item systems: affix tiers, league uniques, crafting, bag/stash operations, saves and drops.
+// Item systems: affix tiers, league uniques, crafting, bag/stash operations and drops. Saves: save.test.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mulberry32 } from '../src/core/util.js';
@@ -6,7 +6,7 @@ import { input } from '../src/core/input.js';
 import { BASIC_IDS, CURRENCY, CURRENCY_IDS, LEAGUE_IDS, MAX_CURRENCY, addCurrency, rollBasicCurrency } from '../src/data/currency.js';
 import { STAT_TEXT } from '../src/data/text.js';
 import {
-  AFFIXES, AFFIX_LIMITS, affixDef, affixPool, bestTier, countType, inferTier, openSlots, rollAffix, rollTier, tierDef, tiersForIlvl,
+  AFFIXES, AFFIX_LIMITS, affixDef, affixPool, bestTier, countType, openSlots, rollAffix, rollTier, tierDef, tiersForIlvl,
 } from '../src/systems/affixes.js';
 import { CRAFT_IDS, applyCurrency, craftBlocker, scrapYield } from '../src/systems/crafting.js';
 import {
@@ -14,13 +14,13 @@ import {
   stashToBag, unequipToBag,
 } from '../src/systems/inventory.js';
 import {
-  BASES, ITEM_SLOTS, LEAGUE_UNIQUES, UNIQUES, itemMods, itemScore, rollItem, rollLeagueUnique, sanitizeItem, uniqueDef, validItem,
+  ITEM_SLOTS, LEAGUE_UNIQUES, UNIQUES, itemMods, itemScore, rollItem, rollLeagueUnique, sanitizeItem, uniqueDef, validItem,
 } from '../src/systems/loot.js';
 import { computeSheet } from '../src/systems/stats.js';
 import { killEnemy } from '../src/game/combat.js';
 import { createGame, startDepth, update } from '../src/game/game.js';
 import { CURRENCY_DROPS, dropCurrency, dropItem, dropMonsterCurrency, rollCurrencyStacks } from '../src/game/drops.js';
-import { clearSave, hasSave, loadGame, newPlayer, parseSave, saveGame, serializeGame } from '../src/game/state.js';
+import { newPlayer } from '../src/game/state.js';
 
 const deepFreeze = o => {
   if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(deepFreeze); }
@@ -477,7 +477,7 @@ function playerWith(items) {
 
 test('craftAt spends one currency on success and none on failure', () => {
   const p = playerWith([mk('normal', 'ring'), mk('rare', 'helm')]);
-  assert.match(craftAt(p, { area: 'inv', idx: 0 }, 'flux', mulberry32(1)).reason, /no Tempering Flux/);
+  assert.match(craftAt(p, { area: 'inv', idx: 0 }, 'flux', mulberry32(1)).reason, new RegExp(`no ${CURRENCY.flux.name}`));
   p.currency = { flux: 2, rite: 1 };
   deepFreeze(p.inv); deepFreeze(p.currency); deepFreeze(p.equip);
   const ok = craftAt(p, { area: 'inv', idx: 0 }, 'flux', mulberry32(1));
@@ -575,143 +575,6 @@ test('addCurrency is immutable, ignores junk and clamps', () => {
   assert.equal(addCurrency(w, { flux: -5 }).flux, 0);
   assert.equal(addCurrency(w, { flux: 1e12 }).flux, MAX_CURRENCY);
   assert.equal(addCurrency({}, { __proto__: 5, constructor: 2 }).constructor, Object.prototype.constructor);
-});
-
-// ---------- saves ----------
-
-const V1_SAVE = {
-  v: 1, depth: 4, level: 6, xp: 120,
-  slots: { lmb: 'rivet', rmb: 'mortar', q: 'tesla', e: 'saw', r: 'sentry' },
-  supports: {}, heralds: { gear: true }, skin: 'automaton', passives: [],
-  equip: {
-    weapon: { uid: 'iold1', slot: 'weapon', base: 'Rivet Cannon', name: 'Rivet Cannon', rarity: 'normal', ilvl: 1, implicit: { addPhys: 3 }, affixes: [] },
-    ring1: { uid: 'iold2', slot: 'ring', base: 'Cog Ring', name: 'Mainspring Heart', rarity: 'unique', ilvl: 3, implicit: { mana: 14 }, affixes: [], unique: 'mainspringHeart' },
-  },
-  inv: [
-    { uid: 'iold3', slot: 'body', base: 'Boilerplate', name: 'Grim Shell', rarity: 'rare', ilvl: 4, implicit: { armour: 60 }, affixes: [{ key: 'life', val: 22 }, { key: 'armour', val: 31 }, { key: 'allRes', val: 9 }] },
-    { uid: 'iold4', slot: 'ring', base: 'Copper Band', name: 'Sturdy Copper Band', rarity: 'magic', ilvl: 2, implicit: { life: 11 }, affixes: [{ key: 'life', val: 15 }, { key: 'incDamage', val: 12 }] },
-    null,
-    { slot: 'helm', name: 'junk' },
-  ],
-};
-
-test('a version 1 save migrates: items gain types and tiers, stash and currency appear', () => {
-  const save = parseSave(JSON.parse(JSON.stringify(V1_SAVE)));
-  assert.ok(save);
-  const p = save.player;
-  assert.equal(save.depth, 4);
-  assert.equal(p.level, 6);
-  assert.equal(p.equip.ring1.unique, 'mainspringHeart');
-  assert.deepEqual(p.currency, {});
-  assert.equal(p.stash.length, STASH_TABS);
-  assert.ok(p.stash.every(t => t.length === STASH_SIZE && t.every(c => c === null)));
-  const body = p.inv[0];
-  assert.equal(body.name, 'Grim Shell');
-  assert.deepEqual(body.affixes.map(a => [a.key, a.type]), [['life', 'prefix'], ['armour', 'prefix'], ['allRes', 'suffix']]);
-  assert.equal(body.affixes[0].val, 22);
-  assertWellFormed(body);
-  const ring = p.inv[1];
-  assert.equal(ring.rarity, 'rare', 'a legacy magic item with two prefixes is kept whole as a rare');
-  assert.equal(ring.affixes.length, 2);
-  assertWellFormed(ring);
-  assert.equal(p.inv[2], null);
-  assert.equal(p.inv[3], null);
-  assert.equal(inferTier(affixDef('life'), 22), tierDef(affixDef('life'), body.affixes[0].tier).tier);
-});
-
-test('a version 2 save round-trips through JSON', () => {
-  const g = createGame(newPlayer());
-  const p = g.player;
-  g.depth = 7;
-  p.inv = p.inv.map((_, i) => (i < 6 ? rollItem(9, { rng: mulberry32(i + 1), rarity: ['normal', 'magic', 'rare', 'unique'][i % 4] }) : null));
-  p.inv[5] = applyCurrency(rollItem(9, { rarity: 'rare', rng: mulberry32(50) }), 'stasis', mulberry32(1)).item;
-  p.stash = p.stash.map((tab, t) => tab.map((_, i) => (i === t ? rollLeagueUnique(LEAGUE_IDS[t], 12, mulberry32(t)) : null)));
-  p.currency = { flux: 12, rite: 3 };
-  const data = serializeGame(g);
-  assert.equal(data.v, 2);
-  const save = parseSave(JSON.parse(JSON.stringify(data)));
-  assert.equal(save.depth, 7);
-  assert.deepEqual(save.player.inv, p.inv);
-  assert.deepEqual(save.player.stash, p.stash);
-  assert.deepEqual(save.player.equip, p.equip);
-  assert.deepEqual(save.player.currency, p.currency);
-  assert.equal(save.player.inv[5].affixes.filter(a => a.locked).length, 1);
-  assert.equal(save.player.stash[1][1].league, 'stasis');
-});
-
-test('hostile save data is rejected or clamped, never trusted', () => {
-  for (const junk of [null, 0, 'x', [], { v: 3 }, { v: '2' }, {}]) assert.equal(parseSave(junk), null);
-  const item = (over = {}) => ({ uid: 'ix', slot: 'ring', base: 'Cog Ring', name: 'Ring', rarity: 'rare', ilvl: 5, implicit: { mana: 9e9, moreDamage: 9e9 }, affixes: [], ...over });
-  const save = parseSave({
-    v: 2, depth: 1e9, level: -4, xp: 'lots',
-    slots: 'nope', supports: [], heralds: 5, skin: 42, passives: [{}, 'start', 'constructor'],
-    currency: { flux: -3, prism: 1e99, rivet: '7', bogus: 5, gilding: 4.8, solvent: NaN, __proto__: { catalyst: 9 } },
-    stash: [[item(), 'x', item({ slot: 'weapon' })], 'tab', null, [], [item()], [item()]],
-    equip: { weapon: item(), ring1: item({ affixes: [{ key: 'life', val: 1e9, tier: 1, type: 'suffix' }] }), helm: 7 },
-    inv: [
-      item({ affixes: Array.from({ length: 50 }, () => ({ key: 'life', val: 20 })) }),
-      item({ affixes: [{ key: 'moveSpeed', val: 20 }, { key: 'nope', val: 1 }, { key: 'life', val: 'big' }, null, { key: 'mana', val: 10, tier: 99, locked: true }, { key: 'allRes', val: 5, locked: true }] }),
-      item({ rarity: 'legendary' }), item({ unique: 'bogus' }), item({ unique: 'cinderplate' }), item({ base: 'Sword of Lies' }),
-      item({ ilvl: 1e9, name: 'x'.repeat(5000), uid: '<script>' }), item({ affixes: 'many' }), item({ rarity: 'unique', unique: 'titheTaker', slot: 'amulet', base: 'Pendulum Charm' }),
-      item({ rarity: 'normal', affixes: [{ key: 'life', val: 20 }] }),
-    ],
-  });
-  const p = save.player;
-  assert.equal(save.depth, 999);
-  assert.equal(p.level, 1);
-  assert.equal(p.xp, 0);
-  assert.deepEqual(p.passives, []);
-  assert.deepEqual(p.currency, { prism: MAX_CURRENCY, gilding: 4 });
-  assert.equal(p.stash.length, STASH_TABS);
-  assert.ok(p.stash.every(t => t.length === STASH_SIZE));
-  assert.ok(p.stash[0][0] && p.stash[0][1] === null && p.stash[0][2] === null);
-  assert.equal(p.equip.weapon, null, 'a ring cannot sit in the weapon slot');
-  assert.deepEqual(p.equip.ring1.implicit, { mana: Math.round(12 * (1 + 0.08 * 4)) }, 'implicits are recomputed, not read');
-  assert.deepEqual(p.equip.ring1.affixes, [{ key: 'life', val: bestTier(affixDef('life')).hi, type: 'prefix', tier: 1 }]);
-  assert.equal(p.inv[0].affixes.length, 1, 'duplicate keys collapse');
-  assert.deepEqual(p.inv[1].affixes.map(a => a.key), ['mana', 'allRes']);
-  assert.equal(p.inv[1].affixes.filter(a => a.locked).length, 1);
-  for (const i of [2, 3, 4, 5, 7]) assert.equal(p.inv[i], null, `inv ${i}`);
-  assert.equal(p.inv[6].ilvl, 999);
-  assert.ok(p.inv[6].name.length <= 48);
-  assert.notEqual(p.inv[6].uid, '<script>');
-  assert.equal(p.inv[8].league, 'rite');
-  assert.equal(p.inv[8].name, 'Tithe-Taker');
-  assert.equal(p.inv[9].rarity, 'normal');
-  assert.deepEqual(p.inv[9].affixes, []);
-  for (const it of [...p.inv, ...p.stash.flat(), ...Object.values(p.equip)]) if (it) assertWellFormed(it);
-  assert.ok(Number.isFinite(p.sheet.maxLife) && p.sheet.maxLife < 1e6);
-});
-
-test('loadGame prefers the v2 key, falls back to v1, and clearSave removes both', () => {
-  const store = new Map();
-  const real = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
-  Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true,
-    value: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
-  });
-  try {
-    assert.equal(hasSave(), false);
-    assert.equal(loadGame(), null);
-    store.set('brassfall-save-v1', JSON.stringify(V1_SAVE));
-    assert.equal(hasSave(), true);
-    assert.equal(loadGame().depth, 4);
-    const g = createGame(loadGame().player);
-    g.depth = 9;
-    g.player.currency = { flux: 3 };
-    assert.equal(saveGame(g), true);
-    assert.equal(JSON.parse(store.get('brassfall-save-v2')).v, 2);
-    const again = loadGame();
-    assert.equal(again.depth, 9);
-    assert.deepEqual(again.player.currency, { flux: 3 });
-    store.set('brassfall-save-v2', '{not json');
-    assert.equal(loadGame().depth, 4, 'a corrupt v2 save falls back to the v1 save');
-    clearSave();
-    assert.equal(store.size, 0);
-    assert.equal(hasSave(), false);
-  } finally {
-    if (real) Object.defineProperty(globalThis, 'localStorage', real); else delete globalThis.localStorage;
-  }
 });
 
 // ---------- drops ----------

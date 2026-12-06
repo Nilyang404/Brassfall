@@ -40,6 +40,7 @@ globalThis.window = { innerWidth: 1280, innerHeight: 800 };
 const { renderCharPanel } = await import('../src/ui/charPanel.js');
 const { newPlayer } = await import('../src/game/state.js');
 const { rollItem, rollLeagueUnique } = await import('../src/systems/loot.js');
+const { CURRENCY, CURRENCY_IDS } = await import('../src/data/currency.js');
 
 function setup() {
   const p = newPlayer();
@@ -114,11 +115,13 @@ test('character panel: equip, stash, craft and scrap through the real handlers',
   // bench: disabled when empty, hold then apply, failure reason is shown and nothing is spent
   button('Crafting').fire('click');
   const cur = name => root.all(e => e.tag === 'button' && e.className.includes('cur') && e.textContent.startsWith(name))[0];
-  assert.equal(root.byClass('cur').length, 13);
-  assert.equal(cur('Gilding Leaf').attrs.disabled, '');
-  assert.equal(cur('Tempering Flux').attrs.disabled, undefined);
-  cur('Tempering Flux').fire('click');
-  assert.ok(cur('Tempering Flux').className.includes('held'));
+  const { flux, gilding, stasis, solvent } = CURRENCY; // display names were re-themed; ids are the contract
+  assert.equal(root.byClass('cur').length, CURRENCY_IDS.length);
+  for (const id of CURRENCY_IDS) assert.ok(cur(CURRENCY[id].name), `${id} has a bench button`);
+  assert.equal(cur(gilding.name).attrs.disabled, '');
+  assert.equal(cur(flux.name).attrs.disabled, undefined);
+  cur(flux.name).fire('click');
+  assert.ok(cur(flux.name).className.includes('held'));
   assert.ok(root.byClass('can').length >= 1 && root.byClass('cant').length >= 1);
   hoverAll();
   const normalIdx = p.inv.findIndex(it => it && it.rarity === 'normal');
@@ -135,13 +138,13 @@ test('character panel: equip, stash, craft and scrap through the real handlers',
   assert.match(status(), /Tempered/);
   root.byClass('equip')[0].children[3].fire('click'); // equipped rare weapon: flux must fail
   assert.equal(p.currency.flux, 1);
-  cur('Stasis Splinter').fire('click');
+  cur(stasis.name).fire('click');
   root.byClass('equip')[0].children[3].fire('click');
   assert.equal(p.equip.weapon.affixes.filter(a => a.locked).length, 1);
   assert.equal(p.currency.stasis, 0);
-  assert.equal(cur('Stasis Splinter').attrs.disabled, '', 'spent currency disables its button and is put down');
+  assert.equal(cur(stasis.name).attrs.disabled, '', 'spent currency disables its button and is put down');
   assert.equal(root.byClass('held').length, 0);
-  cur('Solvent').fire('click');
+  cur(solvent.name).fire('click');
   bag()[normalIdx].fire('contextmenu'); // right-click puts the currency down instead of scrapping
   assert.equal(root.byClass('held').length, 0);
   assert.ok(p.inv[normalIdx]);

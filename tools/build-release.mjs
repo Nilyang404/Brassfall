@@ -12,7 +12,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const THREE = join(ROOT, 'node_modules', 'three');
 const VENDOR = join(ROOT, 'vendor', 'three');
-const SITE_FILES = ['style.css', 'style-items.css', 'style-classes.css', 'style-art.css'];
+const SITE_FILES = ['style.css', 'style-items.css', 'style-classes.css', 'style-art.css', 'style-world.css'];
 const IMPORT_RE = /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]/g;
 
 /** Every file under src/ (as absolute paths). */
@@ -84,14 +84,14 @@ async function main() {
   await cp(join(ROOT, 'vendor'), join(DIST, 'vendor'), { recursive: true });
   const html = await readFile(join(ROOT, 'index.html'), 'utf8');
   if (!html.includes('./vendor/three/')) throw new Error('index.html import map does not point at vendor/three');
-  await writeFile(join(DIST, 'index.html'), html.replace('<title>Brassfall</title>', `<title>Brassfall — demo v${pkg.version}</title>`));
+  await writeFile(join(DIST, 'index.html'), html.replace('<title>THEOMACHIA — 冥河之誓</title>', `<title>THEOMACHIA — demo v${pkg.version}</title>`));
 
   // Offline play: ES modules need http, so ship the tiny static server and a launcher.
   await cp(join(ROOT, 'server.js'), join(DIST, 'server.js'));
-  await writeFile(join(DIST, 'package.json'), `${JSON.stringify({ name: 'brassfall-demo', version: pkg.version, private: true, type: 'module', scripts: { start: 'node server.js' } }, null, 2)}\n`);
+  await writeFile(join(DIST, 'package.json'), `${JSON.stringify({ name: 'theomachia-demo', version: pkg.version, private: true, type: 'module', scripts: { start: 'node server.js' } }, null, 2)}\n`);
   await writeFile(join(DIST, 'play.bat'), '@echo off\r\nrem Starts the local server and opens the game. Requires Node.js 18+.\r\nstart "" http://localhost:5173\r\nnode server.js\r\n');
   await writeFile(join(DIST, 'README.txt'), [
-    `Brassfall — playable demo v${pkg.version}`,
+    `THEOMACHIA — playable demo v${pkg.version}`,
     '',
     'Play in a browser:',
     '  Windows: double-click play.bat (needs Node.js 18 or newer).',
