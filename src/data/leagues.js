@@ -1,0 +1,83 @@
+// League mechanic definitions and tuning. Ids are a fixed contract shared with currency.js.
+import { LEAGUE_IDS } from './currency.js';
+
+export { LEAGUE_IDS };
+
+export const LEAGUE_CAP = 70;        // league monsters alive at once, across all mechanics
+export const MIN_START_DIST = 620;   // no encounter this close to the depth entrance
+export const LEASH = 1500;           // walking this far from an active encounter abandons it
+export const PICK_MIN = 2;
+export const PICK_MAX = 5;
+
+export const REWARD = {
+  depthScale: 0.12,      // +12% league currency per depth
+  uniqueScore: 0.75,     // minimum performance for a shot at the league unique
+  uniqueChance: 0.06,
+  basics: [
+    { id: 'flux', w: 10 }, { id: 'solvent', w: 6 }, { id: 'prism', w: 5 },
+    { id: 'gilding', w: 4 }, { id: 'catalyst', w: 4 }, { id: 'rivet', w: 2 },
+  ],
+};
+
+// Spawn pools are [type, weight, minDepth?].
+const MIXED = [['crawler', 6], ['gunner', 3], ['brute', 1.5], ['wisp', 2], ['conduit', 1.5, 2]];
+
+export const LEAGUES = {
+  rite: {
+    name: 'Ember Rite', color: '#ff5a6a', tint: '#ff7a6a', riseTint: '#ffd0a0', tithe: 5,
+    prompt: '[F] Kindle the Ember Rite',
+    pool: MIXED, useR: 80, radius: 260,
+    wave: 8, wavePerDepth: 0.6, waveMax: 16,
+    gatherTime: 30, omenTime: 1.4, riseTime: 60,
+    ashCap: 22, ashFull: 14, riseLife: 1.6, riseDmg: 1.25,
+  },
+  stasis: {
+    name: 'The Stillhour', color: '#c9b8ff', tint: '#b9b0d8', freedTint: '#fff0b0', tithe: 5,
+    prompt: '[F] Stop the great clock',
+    pool: [['crawler', 5], ['gunner', 3], ['brute', 2], ['conduit', 1.5, 2]],
+    useR: 80, fieldR: 520, statues: 14, statuesPerDepth: 0.8, statuesMax: 24,
+    stillTime: 9, fightTime: 45, shellFrac: 0.3,
+  },
+  rift: {
+    name: 'The Unseaming', color: '#c06bff', tint: '#d08aff', tithe: 5,
+    prompt: 'Touch the tear',
+    pool: [['riftspawn', 4], ['crawler', 3], ['gunner', 2], ['wisp', 2], ['brute', 1]],
+    touchR: 42, r0: 60, grow: 44, maxR: 440,
+    life0: 7, perKill: 0.4, hardCap: 28,
+    spawnEvery: 0.42, spawnMin: 0.2, magicChance: 0.12, killsFull: 32,
+  },
+  undercroft: {
+    name: 'The Crawling Seam', color: '#5fd0a0', tint: '#7fe0b0', tithe: 5,
+    prompt: '[F] Pry open the seam',
+    pool: [['crawler', 6], ['gunner', 2], ['brute', 1.5], ['wisp', 1.5]],
+    useR: 80, pathLen: 16, speed: 92, keepR: 330, stallAt: 12,
+    slackMax: 7, hardCap: 110, spawnEvery: 70, trailEvery: 110, trailMax: 12,
+    pitTime: 60, openTime: 40, guards: 5,
+  },
+  gauntlet: {
+    name: 'The Proving Spire', color: '#ff8a3c', tint: '#ffa860', tithe: 4,
+    prompt: '[F] Take the Proving',
+    pool: MIXED, useR: 80, radius: 240,
+    base: 6, perWave: 2, countMax: 22, lifePerWave: 0.15,
+    waveTime: 32, choiceTime: 20, grace: 2.5, maxWaves: 5,
+  },
+  demolition: {
+    name: 'The Long Fuse', color: '#e0c890', tint: '#e8d4a0', tithe: 4,
+    prompt: '[F] Light the long fuse',
+    pool: [['crawler', 5], ['gunner', 2], ['brute', 2], ['wisp', 1]],
+    useR: 80, chain: 6, spacing: 2, blastR: 96,
+    fuseFirst: 1.3, fuseGap: 1.0, blastDmg: 16, blastHit: 30,
+    mobsMin: 2, mobsMax: 4, chestChance: 0.45, salvageTime: 30,
+    chestTouch: 40, chestUse: 85,
+  },
+  contagion: {
+    name: 'Sporewatch', color: '#a6ff6e', tint: '#b6f080', tithe: 5,
+    prompt: '[F] Prime the siphon',
+    pool: [['sporeling', 6], ['crawler', 3], ['brute', 1]],
+    useR: 80, duration: 40, laneLen: 460, laneMin: 150, lanes: 3,
+    spawn0: 1.5, spawn1: 0.6, bruteEvery: 9, gnaw: 3.2, reach: 34,
+    pads: 4, padR: 115, padUse: 62,
+    oilStart: 3, cost: 4, costStep: 2,
+    towerRange: 270, towerCd: 0.65, towerDmg: 13,
+  },
+};

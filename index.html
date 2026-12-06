@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brassfall</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style-items.css">
+  <link rel="stylesheet" href="style-classes.css">
+  <script type="importmap">
+    { "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <canvas id="overlay"></canvas>
+  <div id="vignette"></div>
+  <div id="hurt"></div>
+
+  <div id="hud" class="hidden">
+    <div id="topinfo"></div>
+    <div id="bossbar" class="hidden"><label></label><div class="track"><i></i></div></div>
+    <canvas id="minimap" width="152" height="152"></canvas>
+    <div id="toasts"></div>
+    <div id="leagues"></div>
+    <div id="bottom">
+      <div class="globe life" id="globe-life"><div class="fill"></div><div class="shine"></div><span></span></div>
+      <div id="center">
+        <div id="skillbar"></div>
+        <div id="xpbar"><i></i><span></span></div>
+      </div>
+      <div class="globe mana" id="globe-mana"><div class="fill"></div><div class="reserve"></div><div class="shine"></div><span></span></div>
+    </div>
+    <div id="menu">
+      <button data-panel="char"><b>C</b> Character</button>
+      <button data-panel="tree"><b>P</b> Passives<em id="points-badge" class="hidden"></em></button>
+      <button data-panel="skills"><b>G</b> Skills &amp; Skins</button>
+    </div>
+  </div>
+
+  <div id="panel-char" class="panel hidden"></div>
+  <div id="panel-tree" class="panel hidden"></div>
+  <div id="panel-skills" class="panel hidden"></div>
+  <div id="tooltip" class="hidden"></div>
+
+  <div id="death" class="overlay hidden">
+    <h2>Dismantled</h2>
+    <p>The foundry keeps what it breaks. You do not stay broken.</p>
+    <button id="btn-respawn">Rise again</button>
+  </div>
+
+  <div id="title" class="overlay">
+    <div class="cog"></div>
+    <h1>BRASSFALL</h1>
+    <p class="tag">Descend through the corpse of a clockwork god.</p>
+    <div class="buttons">
+      <button id="btn-continue" class="hidden">Continue</button>
+      <button id="btn-new">New Descent</button>
+    </div>
+    <div class="controls">
+      <span><b>WASD</b> move</span><span><b>Mouse</b> aim</span><span><b>LMB RMB Q E R</b> skills</span>
+      <span><b>Space</b> dash</span><span><b>1 2</b> flasks</span><span><b>C P G</b> panels</span><span><b>M</b> mute</span>
+    </div>
+  </div>
+
+  <div id="class-select" class="overlay hidden">
+    <h3>CHOOSE YOUR MAKE</h3>
+    <p>What you were built as cannot be undone. What you become is decided further down.</p>
+    <div id="class-cards"></div>
+    <button id="btn-class-back">Back</button>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

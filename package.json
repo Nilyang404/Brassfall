@@ -1,0 +1,15 @@
+{
+  "name": "brassfall",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "balance": "node tools/balance.mjs",
+    "build": "node tools/build-release.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

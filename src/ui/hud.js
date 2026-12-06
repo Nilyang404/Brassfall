@@ -1,0 +1,141 @@
+// In-game HUD (DOM). Only touches the DOM when a displayed value changes.
+import { TAU, clamp } from '../core/util.js';
+import { SKILLS, SLOT_KEYS, SLOT_LABEL } from '../data/skills.js';
+import { xpToNext } from '../systems/damage.js';
+import { depthName } from '../game/game.js';
+import { pointsLeft } from '../game/state.js';
+import { TILE } from '../game/world.js';
+
+const $ = id => document.getElementById(id);
+export const GLYPH = { rivet: '⁂', saw: '✹', tesla: 'ϟ', mortar: '☄', cyclone: '⟳', sentry: '♜', dash: '➤', hammer: '⚒', lunge: '⤞', jet: '♨', rain: '☔', nova: '✺', orb: '◉', mine: '✸', overclock: '⏻' };
+const DASH_CD = 1.6;
+
+function setText(el, v) { if (el.textContent !== v) el.textContent = v; }
+function setStyle(el, prop, v) { if (el.style[prop] !== v) el.style[prop] = v; }
+
+export function createHud() {
+  const el = {
+    hud: $('hud'), life: $('globe-life'), mana: $('globe-mana'), bar: $('skillbar'), xp: $('xpbar'),
+    top: $('topinfo'), boss: $('bossbar'), mini: $('minimap'), toasts: $('toasts'), leagues: $('leagues'), hurt: $('hurt'), badge: $('points-badge'),
+  };
+  const mctx = el.mini.getContext('2d');
+  let slotEls = {}, barKey = '';
+
+  function buildBar(p) {
+    el.bar.replaceChildren();
+    slotEls = {};
+    const make = (key, label, glyph, name, cls = '') => {
+      const d = document.createElement('div');
+      d.className = `slot ${cls}`;
+      for (const [c, t] of [['key', label], ['glyph', glyph], ['nm', name], ['cd', '']]) {
+        const s = document.createElement('div');
+        s.className = c; s.textContent = t;
+        d.appendChild(s);
+      }
+      el.bar.appendChild(d);
+      slotEls[key] = d;
+    };
+    make('f1', '1', '3', 'Life', 'small flask life');
+    make('f2', '2', '3', 'Mana', 'small flask mana');
+    const sep = document.createElement('div'); sep.className = 'sep'; el.bar.appendChild(sep);
+    for (const k of SLOT_KEYS) {
+      const id = p.slots[k];
+      make(k, SLOT_LABEL[k], id ? GLYPH[id] : '', id ? SKILLS[id].name.split(' ')[0] : '—');
+    }
+    const sep2 = document.createElement('div'); sep2.className = 'sep'; el.bar.appendChild(sep2);
+    make('dash', 'SPC', GLYPH.dash, 'Dash', 'small');
+  }
+
+  function update(g) {
+    const p = g.player, s = p.sheet;
+    const key = SLOT_KEYS.map(k => p.slots[k]).join();
+    if (key !== barKey) { barKey = key; buildBar(p); }
+
+    setStyle(el.life.children[0], 'height', `${clamp(p.life / s.maxLife, 0, 1) * 100}%`);
+    setText(el.life.lastElementChild, `${Math.ceil(p.life)} / ${s.maxLife}`);
+    setStyle(el.mana.children[0], 'height', `${clamp(p.mana / s.maxMana, 0, 1) * 100}%`);
+    setStyle(el.mana.children[1], 'height', `${(1 - p.manaCap / s.maxMana) * 100}%`);
+    setText(el.mana.lastElementChild, `${Math.floor(p.mana)} / ${p.manaCap}`);
+
+    for (const k of SLOT_KEYS) {
+      const id = p.slots[k];
+      const cost = id ? Math.round(SKILLS[id].cost * p.skillSheets[id].costMult) : 0;
+      slotEls[k].classList.toggle('dim', !id || (id && p.skillSheets[id].bloodCost ? p.life <= cost : p.mana < cost));
+      const cd = id && SKILLS[id].cd ? clamp((p.cds[id] || 0) / (SKILLS[id].cd / s.cdr), 0, 1) : 0;
+      setStyle(slotEls[k].lastElementChild, 'height', `${cd * 100}%`);
+    }
+    setStyle(slotEls.dash.lastElementChild, 'height', `${clamp(p.dashCd / (DASH_CD / s.cdr), 0, 1) * 100}%`);
+    setText(slotEls.f1.children[1], String(p.flasks.life));
+    setText(slotEls.f2.children[1], String(p.flasks.mana));
+    slotEls.f1.classList.toggle('dim', p.flasks.life === 0);
+    slotEls.f2.classList.toggle('dim', p.flasks.mana === 0);
+
+    setStyle(el.xp.children[0], 'width', `${clamp(p.xp / xpToNext(p.level), 0, 1) * 100}%`);
+    setText(el.xp.children[1], `Level ${p.level}`);
+
+    const left = g.enemies.length;
+    const topHtml = `Depth ${g.depth} — ${depthName(g.depth)}|Monster level ${g.depth} · ${left} remaining · ${g.kills} slain`;
+    if (el.top.dataset.v !== topHtml) {
+      el.top.dataset.v = topHtml;
+      const [a, b] = topHtml.split('|');
+      el.top.replaceChildren(document.createTextNode(a), Object.assign(document.createElement('small'), { textContent: b }));
+    }
+
+    const boss = g.boss && g.boss.awake && !g.boss.dead ? g.boss : null;
+    el.boss.classList.toggle('hidden', !boss);
+    if (boss) {
+      setText(el.boss.children[0], boss.name.toUpperCase());
+      setStyle(el.boss.querySelector('i'), 'width', `${clamp(boss.life / boss.maxLife, 0, 1) * 100}%`);
+    }
+
+    const pts = pointsLeft(p);
+    el.badge.classList.toggle('hidden', pts <= 0);
+    setText(el.badge, String(pts));
+
+    const low = p.life / s.maxLife < 0.3 && !p.dead ? 0.25 + Math.sin(g.time * 7) * 0.12 : 0;
+    setStyle(el.hurt, 'opacity', String(Math.max(g.hurtFlash * 0.6, low).toFixed(2)));
+
+    while (g.toasts.length) {
+      const t = document.createElement('div');
+      t.className = 'toast'; t.textContent = g.toasts.shift();
+      el.toasts.appendChild(t);
+      setTimeout(() => t.remove(), 3200);
+      while (el.toasts.children.length > 4) el.toasts.firstElementChild.remove();
+    }
+
+    drawLeagues(g);
+    drawMinimap(g);
+  }
+
+  let leagueKey = '';
+  function drawLeagues(g) {
+    const key = g.leagues.map(l => `${l.id}:${l.state}:${l.hint || ''}:${Math.round((l.progress || 0) * 50)}`).join('|');
+    if (key === leagueKey) return;
+    leagueKey = key;
+    el.leagues.replaceChildren(...g.leagues.map(l => {
+      const d = document.createElement('div');
+      d.className = `league ${l.state}`;
+      d.style.setProperty('--c', l.color || '#c9963c');
+      d.append(l.name);
+      const s = document.createElement('small');
+      s.textContent = l.hint || { idle: 'Undiscovered', active: 'In progress', done: 'Completed', failed: 'Failed' }[l.state] || '';
+      d.append(s);
+      if (l.state === 'active') { const bar = document.createElement('i'); bar.style.transform = `scaleX(${Math.min(1, Math.max(0, l.progress || 0))})`; d.append(bar); }
+      return d;
+    }));
+  }
+
+  function drawMinimap(g) {
+    const L = g.level, c = mctx, k = 2 / TILE;
+    c.clearRect(0, 0, 152, 152);
+    c.drawImage(L.mini, 0, 0);
+    const dot = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x * k, y * k, r, 0, TAU); c.fill(); };
+    for (const e of g.enemies) if (e.awake && e.rarity !== 'normal' && e.rarity !== 'boss') dot(e.x, e.y, 1.6, e.rarity === 'rare' ? '#ffd24a' : '#5b8cff');
+    if (g.boss && !g.boss.dead) dot(g.boss.x, g.boss.y, 3.5, '#ff4a3a');
+    if (g.portal) dot(g.portal.x, g.portal.y, 4, '#9fe8ff');
+    for (const pr of g.props) if (!pr.dead && pr.r > 0) dot(pr.x, pr.y, 2.4, pr.color || '#ffffff');
+    dot(g.player.x, g.player.y, 2.6, '#ffffff');
+  }
+
+  return { update, show: on => el.hud.classList.toggle('hidden', !on) };
+}
