@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="style-classes.css">
   <link rel="stylesheet" href="style-art.css">
   <link rel="stylesheet" href="style-world.css">
+  <link rel="stylesheet" href="style-ladder.css">
   <script type="importmap">
     { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
   </script>
@@ -34,10 +35,12 @@
       <div class="globe mana" id="globe-mana"><div class="fill"></div><div class="reserve"></div><div class="shine"></div><span></span></div>
     </div>
     <div id="menu">
-      <button data-panel="char"><b>C</b> Character</button>
-      <button data-panel="tree"><b>P</b> Passives<em id="points-badge" class="hidden"></em></button>
-      <button data-panel="skills"><b>G</b> Skills &amp; Skins</button>
-      <button data-panel="world"><b>L</b> World</button>
+      <button data-panel="char"><b>C</b> <span data-i18n="Character">Character</span></button>
+      <button data-panel="tree"><b>P</b> <span data-i18n="Passives">Passives</span><em id="points-badge" class="hidden"></em></button>
+      <button data-panel="skills"><b>G</b> <span data-i18n="Skills &amp; Skins">Skills &amp; Skins</span></button>
+      <button data-panel="world"><b>L</b> <span data-i18n="World">World</span></button>
+      <button data-panel="ladder"><b>K</b> <span data-i18n="Ladder">Ladder</span></button>
+      <button data-panel="settings"><b>O</b> <span data-i18n="Settings">Settings</span></button>
     </div>
   </div>
 
@@ -45,33 +48,39 @@
   <div id="panel-tree" class="panel hidden"></div>
   <div id="panel-skills" class="panel hidden"></div>
   <div id="panel-world" class="panel hidden"></div>
+  <div id="panel-ladder" class="panel system hidden"></div>
+  <div id="panel-settings" class="panel system hidden"></div>
   <div id="tooltip" class="hidden"></div>
 
   <div id="death" class="overlay hidden">
-    <h2>Fallen</h2>
-    <p>The Styx does not release those who swear by it. Not even into death.</p>
-    <button id="btn-respawn">Rise again</button>
+    <h2 data-i18n="Fallen">Fallen</h2>
+    <p data-i18n="The Styx does not release those who swear by it. Not even into death.">The Styx does not release those who swear by it. Not even into death.</p>
+    <button id="btn-respawn" data-i18n="Rise again">Rise again</button>
   </div>
 
   <div id="title" class="overlay">
     <h1>THEOMACHIA</h1>
-    <p class="sub">冥河之誓</p>
-    <p class="tag">You swore on the Styx. The gods will learn what that costs.</p>
+    <p class="sub" data-i18n="Oath of the Styx">冥河之誓</p>
+    <p class="tag" data-i18n="You swore on the Styx. The gods will learn what that costs.">You swore on the Styx. The gods will learn what that costs.</p>
     <div class="buttons">
-      <button id="btn-continue" class="hidden">Continue</button>
-      <button id="btn-new">New Oath</button>
+      <button id="btn-continue" class="hidden" data-i18n="Continue">Continue</button>
+      <button id="btn-new" data-i18n="New Oath">New Oath</button>
+    </div>
+    <div class="buttons minor">
+      <button id="btn-ladder" data-i18n="Ladder">Ladder</button>
+      <button id="btn-settings" data-i18n="Settings">Settings</button>
     </div>
     <div class="controls">
-      <span><b>WASD</b> move</span><span><b>Mouse</b> aim</span><span><b>LMB RMB Q E R</b> skills</span>
-      <span><b>Space</b> dash</span><span><b>1 2</b> flasks</span><span><b>C P G L</b> panels</span><span><b>F</b> interact</span><span><b>M</b> mute</span>
+      <span><b>WASD</b> <i data-i18n="move">move</i></span><span><b data-i18n="Mouse">Mouse</b> <i data-i18n="aim">aim</i></span><span><b>LMB RMB Q E R</b> <i data-i18n="skills">skills</i></span>
+      <span><b>Space</b> <i data-i18n="dash">dash</i></span><span><b>1 2</b> <i data-i18n="flasks">flasks</i></span><span><b>C P G L K O</b> <i data-i18n="panels">panels</i></span><span><b>F</b> <i data-i18n="interact">interact</i></span><span><b>M</b> <i data-i18n="mute">mute</i></span>
     </div>
   </div>
 
   <div id="class-select" class="overlay hidden">
-    <h3>WHO SWORE THE OATH</h3>
-    <p>Six survivors stood in the ashes of Kadmeia. One of them spoke the words.</p>
+    <h3 data-i18n="WHO SWORE THE OATH">WHO SWORE THE OATH</h3>
+    <p data-i18n="Six survivors stood in the ashes of Kadmeia. One of them spoke the words.">Six survivors stood in the ashes of Kadmeia. One of them spoke the words.</p>
     <div id="class-cards"></div>
-    <button id="btn-class-back">Back</button>
+    <button id="btn-class-back" data-i18n="Back">Back</button>
   </div>
 
   <script type="module" src="src/main.js"></script>

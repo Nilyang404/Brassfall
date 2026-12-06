@@ -2,6 +2,7 @@
 // Filtered items are not destroyed — they stay on the ground, dimmed, and can still be
 // taken by hand.
 import { ITEM_SLOTS, RARITIES, itemScore } from './loot.js';
+import { t } from '../core/i18n.js';
 
 export const FILTER_RARITIES = ['normal', 'magic', 'rare', 'unique'];
 export const DEFAULT_FILTER = Object.freeze({ minRarity: 'normal', hideSlots: Object.freeze([]), upgradesOnly: false });
@@ -42,10 +43,10 @@ export const isDefaultFilter = f => f.minRarity === 'normal' && f.hideSlots.leng
 
 /** One-line summary for the panel. */
 export function describeFilter(f) {
-  if (isDefaultFilter(f)) return 'Picking up everything.';
+  if (isDefaultFilter(f)) return t('Picking up everything.');
   const parts = [];
-  if (f.minRarity !== 'normal') parts.push(`${f.minRarity} or better`);
-  if (f.hideSlots.length) parts.push(`no ${f.hideSlots.join(', ')}`);
-  if (f.upgradesOnly) parts.push('likely upgrades only');
-  return `Picking up: ${parts.join(' · ')}. Uniques and currency always.`;
+  if (f.minRarity !== 'normal') parts.push(t('{rarity} or better', { rarity: t(f.minRarity) }));
+  if (f.hideSlots.length) parts.push(t('no {slots}', { slots: f.hideSlots.map(slot => t(slot)).join(t(', ')) }));
+  if (f.upgradesOnly) parts.push(t('likely upgrades only'));
+  return t('Picking up: {parts}. Uniques and currency always.', { parts: parts.join(' · ') });
 }

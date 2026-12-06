@@ -2,6 +2,7 @@
 // Hold the lanes until the urn has its fill; kills yield oil, and oil lights braziers on pads.
 import { TAU, lerp, pick } from '../../core/util.js';
 import { sfx } from '../../core/audio.js';
+import { t } from '../../core/i18n.js';
 import { LIFE_GROWTH } from '../../data/enemies.js';
 import { LEAGUES } from '../../data/leagues.js';
 import { HOSTILE } from '../../data/skins.js';
@@ -41,7 +42,7 @@ export function init(g, m) {
 }
 
 function start(g, m) {
-  begin(g, m, `${D.name} — the rot is coming. Guard the urn; [F] on a pad lights a brazier.`);
+  begin(g, m, t('{name} — the rot is coming. Guard the urn; [F] on a pad lights a brazier.', { name: t(D.name) }));
   m.pump.active = true;
   const base = m.lanes[0].a;
   for (let i = 0; i < D.pads; i++) {
@@ -66,7 +67,7 @@ function raise(g, m, pad) {
   const prop = addProp(g, m, { kind: 'tower', x: pad.x, y: pad.y, r: 0, h: 46, color: D.color, active: true });
   m.towers.push({ prop, cd: 0.2 });
   addFx(g, { kind: 'ring', dur: 0.5, x: pad.x, y: pad.y, r0: 8, r1: D.towerRange, color: D.color, width: 3, style: 'cog', rot: 0, spin: 2 });
-  floatText(g, pad.x, pad.y - 40, 'BRAZIER LIT', D.color, 15);
+  floatText(g, pad.x, pad.y - 40, t('BRAZIER LIT'), D.color, 15);
   sfx('thump');
 }
 
@@ -118,26 +119,26 @@ export function update(g, m, dt) {
   const pad = m.pads.find(p => playerNear(g, p.x, p.y, D.padUse));
   for (const p of m.pads) {
     p.active = m.oil >= m.cost;
-    p.label = `[F] Light brazier (${m.cost} oil)`;
+    p.label = t('[F] Light brazier ({cost} oil)', { cost: m.cost });
   }
   if (pad && pressedF()) {
     if (m.oil >= m.cost) raise(g, m, pad);
-    else floatText(g, pad.x, pad.y - 30, `Need ${m.cost} oil`, '#ff8070', 13);
+    else floatText(g, pad.x, pad.y - 30, t('Need {cost} oil', { cost: m.cost }), '#ff8070', 13);
   }
   fireTowers(g, m, dt);
   gnaw(g, m, dt);
 
   const hp = Math.max(0, Math.round(m.hp));
   m.pump.progress = Math.max(0, m.hp / 100);
-  m.pump.label = `Urn ${hp}% · ${secs(D.duration - m.t)}`;
+  m.pump.label = t('Urn {hp}% · {time}', { hp, time: secs(D.duration - m.t) });
   m.hud.progress = k;
-  m.hud.hint = `Oil ${m.oil} · Urn ${hp}%`;
+  m.hud.hint = t('Oil {oil} · Urn {hp}%', { oil: m.oil, hp });
   if (m.hp <= 0) {
     explode(g, m.x, m.y, 130, HOSTILE, 1.3);
-    finish(g, m, 'failed', `${D.name} — the urn is shattered.`);
+    finish(g, m, 'failed', t('{name} — the urn is shattered.', { name: t(D.name) }));
   } else if (m.t >= D.duration) {
     payout(g, m, m.x, m.y, Math.max(0.2, m.hp / 100) * Math.min(1, 0.5 + m.kills / 40));
-    finish(g, m, 'done', `${D.name} — the urn drinks its fill with ${hp}% of its clay intact.`);
+    finish(g, m, 'done', t('{name} — the urn drinks its fill with {hp}% of its clay intact.', { name: t(D.name), hp }));
   }
 }
 
@@ -146,5 +147,5 @@ export function onKill(g, m, e) {
   m.kills++;
   const gain = e.rarity === 'normal' ? 1 : 3;
   m.oil += gain;
-  floatText(g, e.x, e.y - e.r - 10, `+${gain} oil`, D.color, 12);
+  floatText(g, e.x, e.y - e.r - 10, t('+{n} oil', { n: gain }), D.color, 12);
 }

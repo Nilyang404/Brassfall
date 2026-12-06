@@ -2,6 +2,7 @@
 // monsters as it goes. Keep pace and keep the swarm thin, and the pit's coffer is yours.
 import { rand } from '../../core/util.js';
 import { sfx } from '../../core/audio.js';
+import { t } from '../../core/i18n.js';
 import { LEAGUES, MIN_START_DIST } from '../../data/leagues.js';
 import { addFx, shake } from '../../fx/effects.js';
 import { addProp, alongPath, begin, finish, killProp, liveMobs, pathLength, payout, playerNear, pressedF, rollType, secs, spawnMob, tracePath } from './common.js';
@@ -23,7 +24,7 @@ export function init(g, m, rng) {
 }
 
 function start(g, m) {
-  begin(g, m, `${D.name} — the floor splits. Follow the seam to the pit!`);
+  begin(g, m, t('{name} — the floor splits. Follow the seam to the pit!', { name: t(D.name) }));
   m.phase = 'crawl';
   m.head.active = true;
   m.head.r = D.keepR;
@@ -66,7 +67,7 @@ function reachPit(g, m) {
   addFx(g, { kind: 'ring', dur: 0.8, x: pit.x, y: pit.y, r0: 10, r1: 240, color: D.color, width: 6, style: 'jag', rot: 0, spin: 1 });
   shake(g, 0.4);
   sfx('boom');
-  g.toasts.push('The seam ends in a pit. Its guardians climb out.');
+  g.toasts.push(t('The seam ends in a pit. Its guardians climb out.'));
 }
 
 function crawl(g, m, dt) {
@@ -75,21 +76,21 @@ function crawl(g, m, dt) {
   const stalled = alive >= D.stallAt;
   m.slack = near ? Math.max(0, m.slack - dt * 0.5) : m.slack + dt;
   if (m.slack > D.slackMax || m.t > D.hardCap) {
-    finish(g, m, 'failed', `${D.name} — the seam grinds shut without you.`);
+    finish(g, m, 'failed', t('{name} — the seam grinds shut without you.', { name: t(D.name) }));
     return;
   }
   if (near && !stalled) advance(g, m, (D.speed + g.depth * 2) * dt);
   m.head.progress = m.total ? m.dist / m.total : 1;
-  m.head.label = !near ? `Closing in ${secs(D.slackMax - m.slack)} — keep up!` : stalled ? 'Choked — thin the swarm' : '';
+  m.head.label = !near ? t('Closing in {time} — keep up!', { time: secs(D.slackMax - m.slack) }) : stalled ? t('Choked — thin the swarm') : '';
   m.hud.progress = m.head.progress * 0.85;
-  m.hud.hint = stalled ? 'Choked — thin the swarm' : `To the pit: ${Math.round((1 - m.head.progress) * 100)}%`;
+  m.hud.hint = stalled ? t('Choked — thin the swarm') : t('To the pit: {pct}%', { pct: Math.round((1 - m.head.progress) * 100) });
   if (m.dist >= m.total) reachPit(g, m);
 }
 
 function open(g, m) {
   const ratio = m.spawned ? m.kills / m.spawned : 1;
   payout(g, m, m.chest.x, m.chest.y, Math.min(1, 0.35 + 0.65 * ratio));
-  finish(g, m, 'done', `${D.name} — the pit coffer cracks open.`);
+  finish(g, m, 'done', t('{name} — the pit coffer cracks open.', { name: t(D.name) }));
 }
 
 export function update(g, m, dt) {
@@ -104,16 +105,16 @@ export function update(g, m, dt) {
   if (m.phase === 'pit') {
     const alive = liveMobs(m);
     m.hud.progress = 0.9;
-    m.hud.hint = `Pit guardians: ${alive}`;
-    c.label = `Sealed — ${alive} guardians · ${secs(m.phaseT)}`;
+    m.hud.hint = t('Pit guardians: {n}', { n: alive });
+    c.label = t('Sealed — {n} guardians · {time}', { n: alive, time: secs(m.phaseT) });
     if (alive === 0) {
       m.phase = 'open'; m.phaseT = D.openTime;
       c.active = true; c.label = '[F] Open the pit coffer';
-    } else if (m.phaseT <= 0) finish(g, m, 'failed', `${D.name} — the pit swallows its coffer.`);
+    } else if (m.phaseT <= 0) finish(g, m, 'failed', t('{name} — the pit swallows its coffer.', { name: t(D.name) }));
     return;
   }
   m.hud.progress = 0.95;
-  m.hud.hint = 'Open the pit coffer';
+  m.hud.hint = t('Open the pit coffer');
   if (playerNear(g, c.x, c.y, 40) || (playerNear(g, c.x, c.y, 90) && pressedF()) || m.phaseT <= 0) open(g, m);
 }
 

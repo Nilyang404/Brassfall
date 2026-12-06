@@ -3,9 +3,11 @@ import { clamp } from '../core/util.js';
 import { MONSTER_MODS } from '../data/enemies.js';
 import { RARITY_COLOR } from '../data/skins.js';
 import { CURRENCY } from '../data/currency.js';
+import { t } from '../core/i18n.js';
+import { enemyDisplayName, itemDisplayName } from '../systems/names.js';
 import { lootColor } from './actors.js';
 
-const FONT = 'Georgia, serif';
+const FONT = 'Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, "Microsoft YaHei", serif';
 
 function outlined(ctx, text, x, y, color) {
   ctx.strokeStyle = 'rgba(0,0,0,0.9)';
@@ -34,8 +36,8 @@ export function drawOverlay(ctx, w, h, g, project) {
     ctx.fillRect(bx, s.y, bw * clamp(e.life / e.maxLife, 0, 1), 4);
     if (named) {
       ctx.font = e.rarity === 'rare' ? `bold 14px ${FONT}` : `13px ${FONT}`;
-      outlined(ctx, e.name, s.x, s.y - 17, RARITY_COLOR[e.rarity]);
-      const mods = e.mods.map(m => MONSTER_MODS[m].name).join(' · ');
+      outlined(ctx, enemyDisplayName(e), s.x, s.y - 17, RARITY_COLOR[e.rarity]);
+      const mods = e.mods.map(m => t(MONSTER_MODS[m].name)).join(' · ');
       if (mods) { ctx.font = `11px ${FONT}`; outlined(ctx, mods, s.x, s.y - 5, '#c9c2b4'); }
     }
   }
@@ -47,7 +49,7 @@ export function drawOverlay(ctx, w, h, g, project) {
     if (l.item && !l.near && (l.hidden || (l.item.rarity === 'normal' && !l.manual))) continue;
     const s = project(l.x, 34, l.y);
     if (!s.ok) continue;
-    const text = l.item ? `${l.near ? '[F] ' : ''}${l.item.name}` : `${l.currency.count > 1 ? l.currency.count + '× ' : ''}${(CURRENCY[l.currency.id] || {}).name || l.currency.id}`;
+    const text = l.item ? `${l.near ? '[F] ' : ''}${itemDisplayName(l.item)}` : `${l.currency.count > 1 ? l.currency.count + '× ' : ''}${t((CURRENCY[l.currency.id] || {}).name || l.currency.id)}`;
     const color = lootColor(l), tw = ctx.measureText(text).width + 12;
     ctx.fillStyle = 'rgba(0,0,0,0.78)';
     ctx.fillRect(s.x - tw / 2, s.y - 13, tw, 18);
@@ -61,17 +63,17 @@ export function drawOverlay(ctx, w, h, g, project) {
   for (const pr of g.props) {
     if (!pr.label || pr.dead) continue;
     const s = project(pr.x, (pr.h || 70) + 26, pr.y);
-    if (s.ok) outlined(ctx, pr.label, s.x, s.y, pr.color || '#ffffff');
+    if (s.ok) outlined(ctx, t(pr.label), s.x, s.y, pr.color || '#ffffff');
   }
 
-  for (const t of g.texts) {
-    const s = project(t.x, 46, t.y);
+  for (const ft of g.texts) {
+    const s = project(ft.x, 46, ft.y);
     if (!s.ok) continue;
-    const k = t.t / t.dur;
+    const k = ft.t / ft.dur;
     const pop = k < 0.15 ? 1 + (1 - k / 0.15) * 0.5 : 1;
     ctx.globalAlpha = k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1;
-    ctx.font = `bold ${Math.round(t.size * pop * 1.15)}px ${FONT}`;
-    outlined(ctx, t.txt, s.x, s.y, t.color);
+    ctx.font = `bold ${Math.round(ft.size * pop * 1.15)}px ${FONT}`;
+    outlined(ctx, ft.txt, s.x, s.y, ft.color);
   }
   ctx.globalAlpha = 1;
 

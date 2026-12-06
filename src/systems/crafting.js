@@ -1,5 +1,6 @@
 // Pure crafting. Every function returns new data; items passed in are never modified.
 import { pick, weighted } from '../core/util.js';
+import { t } from '../core/i18n.js';
 import { isCurrency } from '../data/currency.js';
 import {
   AFFIX_LIMITS, addRandomAffix, addableTypes, affixDef, affixPool, rollAffix, rollAffixSet, rollValue, tierDef,
@@ -19,6 +20,10 @@ function rebuild(item, affixes, rarity, rng) {
   return { ...item, name, rarity, affixes };
 }
 
+const affixName = key => t(affixDef(key).name);
+/** A recipe note is an English source, or [source, params] when it names something. */
+const say = note => (Array.isArray(note) ? t(note[0], note[1]) : t(note));
+
 const replaceAffix = (item, old, next) => item.affixes.map(a => (a === old ? next : a));
 
 /** Modifiers the rift can swap: unlocked ones with at least one alternative of the same kind. */
@@ -31,6 +36,7 @@ function addOne(item, rng, opts) {
 }
 
 // check(item) returns a failure reason or null; run(item, rng) returns { item, note }.
+// Reasons and notes are English sources here; craftBlocker and applyCurrency translate them.
 const RECIPES = {
   flux: {
     check: item => (item.rarity === 'normal' ? null : 'Only a normal item can be tempered.'),
@@ -79,7 +85,7 @@ const RECIPES = {
       const victim = pick(unlocked(item), rng);
       const affixes = item.affixes.filter(a => a !== victim)
         .map(a => (a.locked ? a : { ...a, val: tierDef(affixDef(a.key), a.tier).hi }));
-      return { item: rebuild(item, affixes, item.rarity, rng), note: `Sacrificed "${affixDef(victim.key).name}"; the rest are perfected.` };
+      return { item: rebuild(item, affixes, item.rarity, rng), note: ['Sacrificed "{name}"; the rest are perfected.', { name: affixName(victim.key) }] };
     },
   },
   stasis: {
@@ -88,7 +94,7 @@ const RECIPES = {
     run: (item, rng) => {
       const target = pick(item.affixes, rng);
       const affixes = replaceAffix(item, target, { ...target, locked: true });
-      return { item: rebuild(item, affixes, item.rarity, rng), note: `"${affixDef(target.key).name}" is frozen in place.` };
+      return { item: rebuild(item, affixes, item.rarity, rng), note: ['"{name}" is frozen in place.', { name: affixName(target.key) }] };
     },
   },
   rift: {
@@ -97,7 +103,7 @@ const RECIPES = {
       const target = pick(riftTargets(item), rng);
       const def = weighted(affixPool(item.slot, item.ilvl, target.type, keysOf(item)), rng);
       const affixes = replaceAffix(item, target, rollAffix(def, item.ilvl, rng));
-      return { item: rebuild(item, affixes, item.rarity, rng), note: `"${affixDef(target.key).name}" became "${def.name}".` };
+      return { item: rebuild(item, affixes, item.rarity, rng), note: ['"{from}" became "{to}".', { from: affixName(target.key), to: t(def.name) }] };
     },
   },
   undercroft: {
@@ -109,7 +115,7 @@ const RECIPES = {
       const target = pick(pool.filter(a => a.tier === worst), rng);
       const tier = target.tier - 1;
       const affixes = replaceAffix(item, target, { ...target, tier, val: rollValue(affixDef(target.key), tier, rng) });
-      return { item: rebuild(item, affixes, item.rarity, rng), note: `"${affixDef(target.key).name}" rose to tier ${tier}.` };
+      return { item: rebuild(item, affixes, item.rarity, rng), note: ['"{name}" rose to tier {tier}.', { name: affixName(target.key), tier }] };
     },
   },
   gauntlet: {
@@ -145,10 +151,11 @@ export const CRAFT_IDS = Object.keys(RECIPES);
 
 /** Why a currency cannot be used on an item, or null if it can. */
 export function craftBlocker(item, currencyId) {
-  if (!isCurrency(currencyId) || !Object.hasOwn(RECIPES, currencyId)) return 'That is not a crafting currency.';
-  if (!item || typeof item !== 'object' || !Array.isArray(item.affixes)) return 'There is no item to work on.';
-  if (item.rarity === 'unique' || item.unique) return 'Unique items resist every craft.';
-  return RECIPES[currencyId].check(item);
+  if (!isCurrency(currencyId) || !Object.hasOwn(RECIPES, currencyId)) return t('That is not a crafting currency.');
+  if (!item || typeof item !== 'object' || !Array.isArray(item.affixes)) return t('There is no item to work on.');
+  if (item.rarity === 'unique' || item.unique) return t('Unique items resist every craft.');
+  const reason = RECIPES[currencyId].check(item);
+  return reason ? t(reason) : null;
 }
 
 /**
@@ -160,7 +167,7 @@ export function applyCurrency(item, currencyId, rng = Math.random) {
   const reason = craftBlocker(item, currencyId);
   if (reason) return { ok: false, item, reason, note: null };
   const out = RECIPES[currencyId].run(item, rng);
-  return { ok: true, item: out.item, reason: null, note: out.note };
+  return { ok: true, item: out.item, reason: null, note: say(out.note) };
 }
 
 // Scrap table per rarity: chance to yield anything, then a weighted pick of what.

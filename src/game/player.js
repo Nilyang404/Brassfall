@@ -1,6 +1,8 @@
 // Player movement, dash, flasks, regeneration, loot pickup.
 import { input } from '../core/input.js';
 import { sfx } from '../core/audio.js';
+import { t } from '../core/i18n.js';
+import { itemDisplayName } from '../systems/names.js';
 import { addFx, skinOf } from '../fx/effects.js';
 import { burst } from '../fx/particles.js';
 import { moveCircle } from './world.js';
@@ -79,7 +81,7 @@ export function giveItem(g, item) {
   if (target && equipSlotOf(target) === item.slot) {
     p.equip = { ...p.equip, [target]: item };
     recompute(p);
-    g.toasts.push(`Equipped ${item.name}`);
+    g.toasts.push(t('Equipped {item}', { item: itemDisplayName(item) }));
     g.dirty = true;
     return true;
   }
@@ -113,7 +115,7 @@ function takeByHand(g) {
   });
   if (best < 0) return;
   if (giveItem(g, g.loot[best].item)) { g.loot.splice(best, 1); sfx('pickup'); }
-  else { sfx('deny'); g.toasts.push('Inventory full'); }
+  else { sfx('deny'); g.toasts.push(t('Inventory full')); }
 }
 
 export function updateLoot(g, dt) {
@@ -132,7 +134,7 @@ export function updateLoot(g, dt) {
       g.loot.splice(i, 1);
       g.dirty = true;
       sfx('currency');
-      if (isCurrency(id) && CURRENCY[id].league) g.toasts.push(`${CURRENCY[id].name} ×${count}`);
+      if (isCurrency(id) && CURRENCY[id].league) g.toasts.push(t('{name} ×{count}', { name: t(CURRENCY[id].name), count }));
     } else if (!l.item) {
       g.loot.splice(i, 1); // malformed entry: nothing to pick up
     } else if (giveItem(g, l.item)) {
@@ -140,7 +142,7 @@ export function updateLoot(g, dt) {
       sfx('pickup');
     } else if (g.fullT <= 0) {
       g.fullT = 2;
-      g.toasts.push('Inventory full — open [C] to scrap or stash items');
+      g.toasts.push(t('Inventory full — open [C] to scrap or stash items'));
     }
   }
   g.fullT -= dt;

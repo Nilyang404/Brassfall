@@ -2,6 +2,7 @@
 // A mechanic instance `m` is { id, def, hud, x, y, ax, ay, props, mobs, t, deaths, onEnd }.
 import { input } from '../../core/input.js';
 import { sfx } from '../../core/audio.js';
+import { t } from '../../core/i18n.js';
 import { TAU, clamp, rand, weighted } from '../../core/util.js';
 import { LEAGUE_CAP, REWARD, ROLES } from '../../data/leagues.js';
 import { addFx, floatText, shake } from '../../fx/effects.js';
@@ -201,7 +202,7 @@ export function payout(g, m, x, y, score, o = {}) {
   addFx(g, { kind: 'flash', dur: 0.5, x, y, r: big ? 260 : 130, color: m.def.color });
   addFx(g, { kind: 'ring', dur: 0.7, x, y, r0: 10, r1: big ? 220 : 110, color: m.def.color, width: 5, style: 'star', rot: rand(TAU), spin: 1.5 });
   if (big) addFx(g, { kind: 'ring', dur: 0.9, x, y, r0: 10, r1: 320, color: '#ffffff', width: 2, style: 'smooth', rot: 0, spin: 0 });
-  floatText(g, x, y - 30, `+${tithe} ${o.label || m.def.name}`, m.def.color, big ? 20 : 15);
+  floatText(g, x, y - 30, `+${tithe} ${t(o.label || m.def.name)}`, m.def.color, big ? 20 : 15);
   shake(g, big ? 0.3 : 0.12);
   sfx('chest');
   m.paid = (m.paid || 0) + tithe;

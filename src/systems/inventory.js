@@ -1,6 +1,7 @@
 // Pure bag, stash and bench operations. Each takes the player and returns a `patch` of
 // replaced fields ({ inv, equip, stash, currency }) for the caller to assign; nothing is mutated.
 import { CURRENCY, addCurrency, isCurrency } from '../data/currency.js';
+import { t } from '../core/i18n.js';
 import { applyCurrency, craftBlocker, scrapYield } from './crafting.js';
 import { EQUIP_SLOTS, ITEM_SLOTS, RARITIES, itemScore } from './loot.js';
 
@@ -12,6 +13,7 @@ export const emptyStash = () => Array.from({ length: STASH_TABS }, () => new Arr
 
 const setAt = (list, idx, item) => list.map((it, i) => (i === idx ? item : it));
 const validTab = tab => Number.isInteger(tab) && tab >= 0 && tab < STASH_TABS;
+/** `reason` is shown to the player: pass it already translated. */
 const fail = reason => ({ ok: false, reason, patch: {} });
 const done = (patch, extra = {}) => ({ ok: true, reason: null, patch, ...extra });
 
@@ -40,33 +42,33 @@ export function equipTarget(p, item) {
 
 export function equipFromBag(p, idx) {
   const item = p.inv[idx];
-  if (!item) return fail('Nothing there.');
+  if (!item) return fail(t('Nothing there.'));
   const slot = equipTarget(p, item);
   return done({ inv: setAt(p.inv, idx, p.equip[slot]), equip: { ...p.equip, [slot]: item } }, { slot });
 }
 
 export function unequipToBag(p, slot) {
   const item = p.equip[slot];
-  if (!item) return fail('Nothing there.');
+  if (!item) return fail(t('Nothing there.'));
   const idx = p.inv.indexOf(null);
-  if (idx < 0) return fail('Your bag is full.');
+  if (idx < 0) return fail(t('Your bag is full.'));
   return done({ inv: setAt(p.inv, idx, item), equip: { ...p.equip, [slot]: null } });
 }
 
 export function bagToStash(p, idx, tab) {
   const item = p.inv[idx];
-  if (!item) return fail('Nothing there.');
-  if (!validTab(tab)) return fail('No such stash tab.');
+  if (!item) return fail(t('Nothing there.'));
+  if (!validTab(tab)) return fail(t('No such stash tab.'));
   const free = p.stash[tab].indexOf(null);
-  if (free < 0) return fail(`Stash tab ${STASH_TAB_NAMES[tab]} is full.`);
+  if (free < 0) return fail(t('Stash tab {tab} is full.', { tab: STASH_TAB_NAMES[tab] }));
   return done({ inv: setAt(p.inv, idx, null), ...patchAt(p, { area: 'stash', tab, idx: free }, item) });
 }
 
 export function stashToBag(p, tab, idx) {
   const item = itemAt(p, { area: 'stash', tab, idx });
-  if (!item) return fail('Nothing there.');
+  if (!item) return fail(t('Nothing there.'));
   const free = p.inv.indexOf(null);
-  if (free < 0) return fail('Your bag is full.');
+  if (free < 0) return fail(t('Your bag is full.'));
   return done({ inv: setAt(p.inv, free, item), ...patchAt(p, { area: 'stash', tab, idx }, null) });
 }
 
@@ -83,14 +85,14 @@ export function sortItems(list) {
 
 export const sortBag = p => done({ inv: sortItems(p.inv) });
 export const sortStashTab = (p, tab) => (validTab(tab)
-  ? done({ stash: p.stash.map((list, t) => (t === tab ? sortItems(list) : list)) }) : fail('No such stash tab.'));
+  ? done({ stash: p.stash.map((list, t) => (t === tab ? sortItems(list) : list)) }) : fail(t('No such stash tab.')));
 
 /** Use one unit of a currency on the item at a location. */
 export function craftAt(p, loc, currencyId, rng = Math.random) {
-  if (!isCurrency(currencyId)) return fail('That is not a crafting currency.');
-  if (!((p.currency[currencyId] || 0) >= 1)) return fail(`You have no ${CURRENCY[currencyId].name}.`);
+  if (!isCurrency(currencyId)) return fail(t('That is not a crafting currency.'));
+  if (!((p.currency[currencyId] || 0) >= 1)) return fail(t('You have no {name}.', { name: t(CURRENCY[currencyId].name) }));
   const item = itemAt(p, loc);
-  if (!item) return fail('There is no item to work on.');
+  if (!item) return fail(t('There is no item to work on.'));
   const res = applyCurrency(item, currencyId, rng);
   if (!res.ok) return fail(res.reason);
   return done({ ...patchAt(p, loc, res.item), currency: addCurrency(p.currency, { [currencyId]: -1 }) },
@@ -99,7 +101,7 @@ export function craftAt(p, loc, currencyId, rng = Math.random) {
 
 /** Reason the held currency cannot be used on the item at a location, or null. */
 export function craftBlockerAt(p, loc, currencyId) {
-  if (!((p.currency[currencyId] || 0) >= 1)) return `You have no ${isCurrency(currencyId) ? CURRENCY[currencyId].name : 'such currency'}.`;
+  if (!((p.currency[currencyId] || 0) >= 1)) return t('You have no {name}.', { name: isCurrency(currencyId) ? t(CURRENCY[currencyId].name) : t('such currency') });
   return craftBlocker(itemAt(p, loc), currencyId);
 }
 
@@ -112,7 +114,7 @@ export function scrapBag(p, match, rng = Math.random) {
     gained = addCurrency(gained, scrapYield(it, rng));
     return null;
   });
-  if (!count) return { ...fail('Nothing to scrap.'), count: 0, gained: {} };
+  if (!count) return { ...fail(t('Nothing to scrap.')), count: 0, gained: {} };
   return done({ inv, currency: addCurrency(p.currency, gained) }, { count, gained });
 }
 
@@ -120,7 +122,7 @@ export const scrapOne = (p, idx, rng = Math.random) => scrapBag(p, it => it === 
 
 /** "+2 Tempering Flux, +1 Solvent" */
 export function describeGains(gained) {
-  return Object.keys(gained).filter(isCurrency).map(id => `+${gained[id]} ${CURRENCY[id].name}`).join(', ');
+  return Object.keys(gained).filter(isCurrency).map(id => `+${gained[id]} ${t(CURRENCY[id].name)}`).join(t(', '));
 }
 
 const equipKind = slot => (slot === 'ring1' || slot === 'ring2' ? 'ring' : slot);
@@ -139,11 +141,11 @@ const sameLoc = (a, b) => a.area === b.area && a.idx === b.idx && a.slot === b.s
 /** Drag-and-drop move: put the item at `from` into `to`, swapping with whatever is there. */
 export function moveItem(p, from, to) {
   const item = itemAt(p, from);
-  if (!item) return fail('Nothing there.');
-  if (!accepts(p, to, item)) return fail(to && to.area === 'equip' ? `That is not a ${equipKind(to.slot)}.` : 'It cannot go there.');
+  if (!item) return fail(t('Nothing there.'));
+  if (!accepts(p, to, item)) return fail(to && to.area === 'equip' ? t('That is not a {slot}.', { slot: t(equipKind(to.slot)) }) : t('It cannot go there.'));
   if (sameLoc(from, to)) return done({});
   const other = itemAt(p, to);
-  if (other && !accepts(p, from, other)) return fail('Those two cannot swap places.');
+  if (other && !accepts(p, from, other)) return fail(t('Those two cannot swap places.'));
   const mid = { ...p, ...patchAt(p, from, other) };
   const end = { ...mid, ...patchAt(mid, to, item) };
   return done({ inv: end.inv, equip: end.equip, stash: end.stash });
@@ -152,6 +154,6 @@ export function moveItem(p, from, to) {
 /** Remove the item at a location (to drop it on the ground). The item is returned as `item`. */
 export function takeItem(p, loc) {
   const item = itemAt(p, loc);
-  if (!item) return fail('Nothing there.');
+  if (!item) return fail(t('Nothing there.'));
   return done(patchAt(p, loc, null), { item });
 }

@@ -12,7 +12,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const THREE = join(ROOT, 'node_modules', 'three');
 const VENDOR = join(ROOT, 'vendor', 'three');
-const SITE_FILES = ['style.css', 'style-items.css', 'style-classes.css', 'style-art.css', 'style-world.css'];
+const SITE_FILES = ['style.css', 'style-items.css', 'style-classes.css', 'style-art.css', 'style-world.css', 'style-ladder.css'];
 const IMPORT_RE = /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]/g;
 
 /** Every file under src/ (as absolute paths). */

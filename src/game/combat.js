@@ -1,6 +1,7 @@
 // Damage application, kills, heralds, loot drops and experience.
 import { rand } from '../core/util.js';
 import { sfx } from '../core/audio.js';
+import { t } from '../core/i18n.js';
 import { mitigate, skillMult, xpToNext } from '../systems/damage.js';
 import { radiusOf } from '../systems/stats.js';
 import { rollItem } from '../systems/loot.js';
@@ -12,6 +13,7 @@ import { dropItem, dropMonsterCurrency } from './drops.js';
 import { onEnemyKilled } from './leagues/index.js';
 import { noteHurt, noteKill } from './conditions.js';
 import { onZoneCleared, rollThreadDrop } from './progress.js';
+import { addRunDeath } from '../systems/ladder.js';
 
 export function schedule(g, delay, fn) { g.timers.push({ t: delay, fn }); }
 
@@ -214,16 +216,16 @@ export function gainXp(g, amount) {
   const skin = skinOf(p.skin);
   addFx(g, { kind: 'ring', dur: 0.8, x: p.x, y: p.y, r0: 20, r1: 260, color: skin.accent, width: 6, style: skin.ring, rot: 0, spin: 1.5 });
   addFx(g, { kind: 'flash', dur: 0.5, x: p.x, y: p.y, r: 200, color: skin.accent });
-  floatText(g, p.x, p.y - 40, `LEVEL ${p.level}`, '#fff2b3', 24);
+  floatText(g, p.x, p.y - 40, t('LEVEL {n}', { n: p.level }), '#fff2b3', 24);
   sfx('levelup');
-  g.toasts.push(`Level ${p.level} — passive point gained [P]`);
+  g.toasts.push(t('Level {n} — passive point gained [P]', { n: p.level }));
   g.dirty = true;
 }
 
 export function hurtPlayer(g, amount, type = 'phys') {
   const p = g.player;
   if (p.dead || p.iframes > 0) return;
-  if (Math.random() * 100 < p.sheet.dodge) { floatText(g, p.x, p.y - 24, 'Dodge', '#b8f4ff', 15); p.iframes = 0.1; return; }
+  if (Math.random() * 100 < p.sheet.dodge) { floatText(g, p.x, p.y - 24, t('Dodge'), '#b8f4ff', 15); p.iframes = 0.1; return; }
   const dmg = mitigate(amount, type, p.sheet) * p.sheet.takenMore;
   noteHurt(g);
   p.life -= dmg;
@@ -240,6 +242,7 @@ export function hurtPlayer(g, amount, type = 'phys') {
     p.dead = true;
     g.state = 'dead';
     g.deaths++;
+    p.run = addRunDeath(p.run);
     explode(g, p.x, p.y, 120, HOSTILE, 1.5);
     hitstop(g, 0.3);
     sfx('death');

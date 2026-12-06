@@ -2,6 +2,7 @@
 // `tick` returns true when the move is over. State names are part of the model contract.
 import { TAU, pick, rand } from '../core/util.js';
 import { sfx } from '../core/audio.js';
+import { t } from '../core/i18n.js';
 import { addFx, floatText, shake } from '../fx/effects.js';
 import { openPointNear } from './world.js';
 import { spawnEnemy } from './spawn.js';
@@ -162,7 +163,7 @@ function syncPhase(g, e) {
   if (e.script.rotate) { e.el = e.script.rotate[phase % e.script.rotate.length]; }
   addFx(g, { kind: 'ring', dur: 0.8, x: e.x, y: e.y, r0: e.r, r1: e.r + 320, color: boltOf(e), width: 7, style: 'jag', rot: 0, spin: 1 });
   addFx(g, { kind: 'flash', dur: 0.5, x: e.x, y: e.y, r: e.r * 5, color: boltOf(e) });
-  floatText(g, e.x, e.y - e.r - 20, e.enraged ? 'ENRAGED' : `PHASE ${phase + 1}`, '#ffd9a0', 22);
+  floatText(g, e.x, e.y - e.r - 20, e.enraged ? t('ENRAGED') : t('PHASE {n}', { n: phase + 1 }), '#ffd9a0', 22);
   shake(g, 0.5);
   sfx('boom');
   return true;

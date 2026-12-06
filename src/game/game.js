@@ -1,5 +1,6 @@
 // Game container: creation, zone transitions and the per-frame update.
 import { sfx } from '../core/audio.js';
+import { t } from '../core/i18n.js';
 import { CAMPAIGN, HUB, LAYOUTS } from '../data/zones.js';
 import { createParticles, updateParticles } from '../fx/particles.js';
 import { addFx, updateFx } from '../fx/effects.js';
@@ -9,6 +10,7 @@ import { populate, updateEnemies, updateEnemyProjectiles } from './enemies.js';
 import { updateLoot, updatePlayer } from './player.js';
 import { updateProjectiles, updateSentries } from './skills.js';
 import { saveGame } from './state.js';
+import { addRunTime } from '../systems/ladder.js';
 
 export function createGame(player) {
   return {
@@ -60,8 +62,8 @@ export function enterZone(g, zone, opts = {}) {
   if (i >= 0) p.story = { ...p.story, reached: Math.max(p.story.reached, i), at: zone.id };
   else p.story = { ...p.story, at: HUB.id };
   if (!opts.quiet) {
-    g.toasts.push(`${zone.name} — level ${g.depth}`);
-    if (zone.intro) g.toasts.push(zone.intro);
+    g.toasts.push(t('{zone} — level {level}', { zone: t(zone.name), level: g.depth }));
+    if (zone.intro) g.toasts.push(t(zone.intro));
   }
   saveGame(g);
 }
@@ -119,6 +121,7 @@ export function update(g, realDt) {
   g.hurtFlash = Math.max(0, g.hurtFlash - realDt * 2.5);
   g.fade = Math.max(0, g.fade - realDt * 1.4);
   const p = g.player, L = g.level;
+  p.run = addRunTime(p.run, realDt); // the ladder clock runs on real time, deaths included
 
   runTimers(g, dt);
   updatePlayer(g, dt);

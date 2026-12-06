@@ -2,6 +2,7 @@
 // ash. When the first wave is spent the ashes rise again, stronger, for a final wave.
 import { TAU, rand } from '../../core/util.js';
 import { sfx } from '../../core/audio.js';
+import { t } from '../../core/i18n.js';
 import { LEAGUES } from '../../data/leagues.js';
 import { addFx, floatText, shake } from '../../fx/effects.js';
 import { solid } from '../world.js';
@@ -17,7 +18,7 @@ export function init(g, m) {
 }
 
 function start(g, m) {
-  begin(g, m, `${D.name} — the ring seals. What dies here will rise.`);
+  begin(g, m, t('{name} — the ring seals. What dies here will rise.', { name: t(D.name) }));
   m.phase = 'gather';
   m.phaseT = D.gatherTime;
   m.altar.active = true;
@@ -43,13 +44,13 @@ function seal(g, m) {
 
 function omen(g, m) {
   if (!m.ashes.length) {
-    finish(g, m, 'failed', `${D.name} — no ash was offered. The altar goes cold.`);
+    finish(g, m, 'failed', t('{name} — no ash was offered. The altar goes cold.', { name: t(D.name) }));
     return;
   }
   m.phase = 'omen';
   m.phaseT = D.omenTime;
   for (const a of m.ashes) addFx(g, { kind: 'tele', dur: D.omenTime, x: a.x, y: a.y, r: 34, color: D.color });
-  g.toasts.push('The ashes stir…');
+  g.toasts.push(t('The ashes stir…'));
   sfx('thump');
 }
 
@@ -72,7 +73,7 @@ function rise(g, m) {
 function win(g, m) {
   const score = Math.min(1, 0.2 + 0.8 * (m.ashes.length / D.ashFull));
   payout(g, m, m.x, m.y, score);
-  finish(g, m, 'done', `${D.name} complete — the altar pays its tithe.`);
+  finish(g, m, 'done', t('{name} complete — the altar pays its tithe.', { name: t(D.name) }));
 }
 
 export function update(g, m, dt) {
@@ -86,20 +87,20 @@ export function update(g, m, dt) {
   const alive = liveMobs(m);
   if (m.phase === 'gather') {
     m.hud.progress = Math.min(0.5, (m.ashes.length / D.ashFull) * 0.5);
-    m.hud.hint = `Ash banked: ${m.ashes.length}`;
-    m.altar.label = `Ash ${m.ashes.length} · ${secs(m.phaseT)}`;
+    m.hud.hint = t('Ash banked: {n}', { n: m.ashes.length });
+    m.altar.label = t('Ash {n} · {time}', { n: m.ashes.length, time: secs(m.phaseT) });
     m.altar.progress = Math.min(1, m.ashes.length / D.ashFull);
     if (alive === 0 || m.phaseT <= 0) omen(g, m);
   } else if (m.phase === 'omen') {
-    m.altar.label = 'The ashes stir…';
+    m.altar.label = t('The ashes stir…');
     if (m.phaseT <= 0) rise(g, m);
   } else {
     const total = Math.max(1, m.ashes.length);
     m.hud.progress = 0.5 + 0.5 * (1 - Math.min(1, alive / total));
-    m.hud.hint = `Risen left: ${alive}`;
-    m.altar.label = `Risen ${alive} · ${secs(m.phaseT)}`;
+    m.hud.hint = t('Risen left: {n}', { n: alive });
+    m.altar.label = t('Risen {n} · {time}', { n: alive, time: secs(m.phaseT) });
     if (alive === 0) win(g, m);
-    else if (m.phaseT <= 0) finish(g, m, 'failed', `${D.name} — the embers gutter out.`);
+    else if (m.phaseT <= 0) finish(g, m, 'failed', t('{name} — the embers gutter out.', { name: t(D.name) }));
   }
 }
 
@@ -107,5 +108,5 @@ export function onKill(g, m, e) {
   if (m.phase !== 'gather' || e.def.ai === 'boss' || m.ashes.length >= D.ashCap) return;
   if (Math.hypot(e.x - m.x, e.y - m.y) > D.radius + e.r) return;
   m.ashes.push({ type: e.type, x: e.x, y: e.y, rarity: e.rarity });
-  floatText(g, e.x, e.y - e.r - 12, 'ash', D.color, 12);
+  floatText(g, e.x, e.y - e.r - 12, t('ash'), D.color, 12);
 }

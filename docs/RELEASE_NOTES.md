@@ -12,6 +12,8 @@ A browser action RPG in a dark retelling of Greek myth: from the ruins of Kadmei
 - **52 new models**: 6 heroes and 46 monsters and bosses, rebuilt in code with jointed limbs, layered materials and per-state animation
 - **Two new damage types**: cold (Chill) and Styx (Wither); the gods resist everything but the oath
 - **8 monster behaviours**, including casters, boulder-throwing brutes and vanishing assassins
+- **简体中文**: the whole game is playable in English or Simplified Chinese; it follows your browser language and can be switched any time under Settings (title screen, or O in play)
+- **Ladder** (K): three boards — Ascent, Unbroken (never died) and Swiftest Oath (time to Zeus) — filterable by class. It is kept in your browser and ranks every character you have played there; set your ladder name under Settings
 
 **Saves from earlier versions are not carried over.**
 
@@ -20,7 +22,7 @@ A browser action RPG in a dark retelling of Greek myth: from the ruins of Kadmei
 - **In the browser:** open the GitHub Pages link for this repository (if Pages is enabled).
 - **Offline:** download the zip below, unzip it, then double-click `play.bat` on Windows (needs Node.js 18+) or run `node server.js` and open `http://localhost:5173`. Opening `index.html` straight from disk will not work.
 
-Controls: WASD move · mouse aim · LMB/RMB/Q/E/R skills · Space dash · 1/2 flasks · F interact · C character, stash and crafting · P passives and ascendancy · G skills, skins and textures · L world map and the Loom · M mute.
+Controls: WASD move · mouse aim · LMB/RMB/Q/E/R skills · Space dash · 1/2 flasks · F interact · C character, stash and crafting · P passives and ascendancy · G skills, skins and textures · L world map and the Loom · K ladder · O settings · M mute.
 
 ### Known limitations
 
@@ -30,4 +32,5 @@ Controls: WASD move · mouse aim · LMB/RMB/Q/E/R skills · Space dash · 1/2 fl
 - Models are assembled from primitives in code and have no skinned animation
 - Textures, icons and portraits were generated with a local image model
 - Sound and music are synthesised and have not been mixed by ear
+- The ladder is local to each browser; there is no shared online board yet
 - Desktop browsers with a mouse and keyboard only

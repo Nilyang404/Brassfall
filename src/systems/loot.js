@@ -30,8 +30,9 @@ export const BASES = {
 
 const ALL_UNIQUES = [...UNIQUES, ...LEAGUE_UNIQUES];
 
-const RARE_A = ['Grim', 'Bronze', 'Hollow', 'Storm', 'Cinder', 'Iron', 'Dread', 'Gilded', 'Ash', 'Ember', 'Styx', 'Wrath'];
-const RARE_B = ['Spindle', 'Maw', 'Coil', 'Ward', 'Thorn', 'Oath', 'Clasp', 'Shell', 'Gyre', 'Brand', 'Fang', 'Whorl'];
+/** The two word lists a rare item's name is drawn from (see names.js for localised display). */
+export const RARE_A = ['Grim', 'Bronze', 'Hollow', 'Storm', 'Cinder', 'Iron', 'Dread', 'Gilded', 'Ash', 'Ember', 'Styx', 'Wrath'];
+export const RARE_B = ['Spindle', 'Maw', 'Coil', 'Ward', 'Thorn', 'Oath', 'Clasp', 'Shell', 'Gyre', 'Brand', 'Fang', 'Whorl'];
 const MAX_NAME = 48;
 
 export const rareName = (rng = Math.random) => `${pick(RARE_A, rng)} ${pick(RARE_B, rng)}`;

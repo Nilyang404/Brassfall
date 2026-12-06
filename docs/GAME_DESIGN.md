@@ -27,6 +27,7 @@ A zone takes 3–6 minutes. Death respawns you at the zone entrance; nothing is 
 | 1 / 2 | Life / Mana flask (recharge on kills) |
 | F | Interact (encounters, the Loom) |
 | C, P, G, L | Character & inventory, Passive tree, Skills & skins, World map & Loom |
+| K, O | Ladder, Settings (language, ladder name, sound) |
 | M | Mute |
 
 ## Character model
@@ -94,6 +95,29 @@ Killing Zeus opens the Loom (`src/data/loom.js`, `src/systems/loom.js`, `src/gam
 ## Encounters
 
 Every zone rolls 2–5 optional encounters from seven, chosen deterministically from the level seed: Ember Rite, The Hour of Kronos, The Unseaming, The Crawling Seam, The Proving Spire, The Pyre Line, Miasma Vigil. Each pays its own currency plus items and has a small chance at its own unique. Their monster pools are role tokens (`@swarm`, `@ranged`, `@brute`, `@flyer`, `@caster`) resolved to the current act's monsters. Code: `src/game/leagues/`, tuning in `src/data/leagues.js`.
+
+## Ladder
+
+Every character carries a run record (`p.run`: id, time played, deaths, best thread tier, time of the Zeus kill) that is saved with it. While playing, the shell submits the character's entry whenever something the ladder shows has changed (`src/ui/shell.js`). Three boards (`src/data/ladder.js`, rules in `src/systems/ladder.js`), each filterable by class:
+
+| Board | Ranks by |
+|---|---|
+| Ascent | Khaos, pinnacle kills, best thread tier, zones cleared, level; ties to the faster run |
+| Unbroken | The same order, counting only characters that have never died |
+| Swiftest Oath | Time from the first step to the fall of Zeus |
+
+Storage sits behind one interface (`src/core/ladderStore.js`): `list()` and `submit(entry)`. `localLadder` keeps up to 200 entries in this browser; `remoteLadder` talks to an https endpoint that answers `{ success, data, error }`. Setting `LADDER_URL` in `src/data/ladder.js` switches the game to the remote store — no server ships with the game, and entries are client-reported, so an online ladder would need server-side validation to resist cheating. Every entry read from either store is validated field by field.
+
+## Localisation
+
+English is the source language and stays in the code and data. `t(source, params)` (`src/core/i18n.js`) looks the English string up in the current locale's catalog and falls back to English; catalogs are plain objects keyed by the English source, one file per area under `src/locales/<locale>/`. Shipped locales: English and 简体中文. The first visit follows the browser language; the choice in Settings (title screen or O in play) is remembered.
+
+- Static page text carries `data-i18n="English source"` and is filled by `applyStaticText`.
+- Data strings are translated where they are shown: `t(zone.name)`.
+- Modifier lines and generated item and monster names are composed per locale; saved items keep their English name and are translated for display.
+- `tests/i18n*.test.js` fail when a `t()` literal, a `data-i18n` attribute or a displayable data string has no Chinese entry.
+
+To add a locale: add it to `LOCALES`, create `src/locales/<id>/` and register it in `src/locales/index.js`.
 
 ## Scaling
 

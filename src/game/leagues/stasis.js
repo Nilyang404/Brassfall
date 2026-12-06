@@ -2,6 +2,7 @@
 // stone. Crack as many shells as you can before time resumes, then fight what you freed.
 import { TAU } from '../../core/util.js';
 import { sfx } from '../../core/audio.js';
+import { t } from '../../core/i18n.js';
 import { LEAGUES } from '../../data/leagues.js';
 import { addFx, floatText, shake } from '../../fx/effects.js';
 import { addProp, banish, begin, finish, liveMobs, payout, playerNear, pressedF, ringSpot, rollType, secs, spawnMob } from './common.js';
@@ -24,7 +25,7 @@ function thaw(g, m) {
 }
 
 function start(g, m) {
-  begin(g, m, `${D.name} — time stops. Break the statues free before it resumes!`);
+  begin(g, m, t('{name} — time stops. Break the statues free before it resumes!', { name: t(D.name) }));
   m.phase = 'still';
   m.phaseT = D.stillTime;
   m.clock.active = true;
@@ -56,7 +57,7 @@ function crack(g, m, e) {
   e.invuln = true;
   e.tint = D.freedTint;
   m.freed++;
-  floatText(g, e.x, e.y - e.r - 10, 'FREED', D.freedTint, 14);
+  floatText(g, e.x, e.y - e.r - 10, t('FREED'), D.freedTint, 14);
   addFx(g, { kind: 'ring', dur: 0.35, x: e.x, y: e.y, r0: 6, r1: e.r * 3, color: D.freedTint, width: 3, style: 'jag', rot: 0, spin: 3 });
   sfx('thump');
 }
@@ -75,19 +76,19 @@ function resume(g, m) {
   shake(g, 0.4);
   sfx('boom');
   if (m.freed === 0) {
-    finish(g, m, 'failed', `${D.name} — the hour passes and nothing stirs.`);
+    finish(g, m, 'failed', t('{name} — the hour passes and nothing stirs.', { name: t(D.name) }));
     return;
   }
   m.phase = 'fight';
   m.phaseT = D.fightTime;
   m.clock.r = 0;
-  g.toasts.push(`Time resumes — ${m.freed} freed. Finish them!`);
+  g.toasts.push(t('Time resumes — {n} freed. Finish them!', { n: m.freed }));
 }
 
 function settle(g, m) {
   const score = m.total ? m.slain / m.total : 0;
   payout(g, m, m.x, m.y, Math.max(0.1, score));
-  finish(g, m, 'done', `${D.name} — ${m.slain} of ${m.total} claimed from the stopped hour.`);
+  finish(g, m, 'done', t('{name} — {slain} of {total} claimed from the stopped hour.', { name: t(D.name), slain: m.slain, total: m.total }));
 }
 
 export function update(g, m, dt) {
@@ -103,14 +104,14 @@ export function update(g, m, dt) {
       if (!e.dead && !e.freed && e.life <= e.maxLife - e.shell) crack(g, m, e);
     }
     m.hud.progress = m.total ? m.freed / m.total : 0;
-    m.hud.hint = `Freed ${m.freed}/${m.total}`;
+    m.hud.hint = t('Freed {n}/{total}', { n: m.freed, total: m.total });
     m.clock.progress = Math.max(0, m.phaseT / D.stillTime);
-    m.clock.label = `${secs(m.phaseT)} · freed ${m.freed}/${m.total}`;
+    m.clock.label = t('{time} · freed {n}/{total}', { time: secs(m.phaseT), n: m.freed, total: m.total });
     if (m.phaseT <= 0 || (m.total > 0 && m.freed >= m.total)) resume(g, m);
   } else {
     m.hud.progress = m.total ? m.slain / m.total : 0;
-    m.hud.hint = `Slain ${m.slain}/${m.freed}`;
-    m.clock.label = `${alive} left · ${secs(m.phaseT)}`;
+    m.hud.hint = t('Slain {n}/{total}', { n: m.slain, total: m.freed });
+    m.clock.label = t('{alive} left · {time}', { alive, time: secs(m.phaseT) });
     if (alive === 0 || m.phaseT <= 0) settle(g, m);
   }
 }

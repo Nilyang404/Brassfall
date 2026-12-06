@@ -2,7 +2,7 @@
   --brass: #c9963c; --brass-hi: #ffd58a; --ink: #0b0c10; --panel: #14151b; --panel-2: #1c1e27;
   --line: #3a3324; --text: #d9d2c2; --dim: #8d8676;
   --normal: #c8c8c8; --magic: #7f9dff; --rare: #ffe169; --unique: #ff8a3c;
-  --serif: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --serif: 'Palatino Linotype', 'Book Antiqua', Georgia, 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun, 'Microsoft YaHei', serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #050608; color: var(--text); font-family: var(--serif); user-select: none; }

@@ -2,6 +2,7 @@
 // bursts walk down the line, unearthing monsters and buried caches that crumble if ignored.
 import { rand } from '../../core/util.js';
 import { sfx } from '../../core/audio.js';
+import { t } from '../../core/i18n.js';
 import { DMG_GROWTH, LIFE_GROWTH } from '../../data/enemies.js';
 import { LEAGUES, MIN_START_DIST } from '../../data/leagues.js';
 import { HOSTILE } from '../../data/skins.js';
@@ -72,18 +73,18 @@ function pry(g, m, chest) {
 
 function settle(g, m) {
   if (m.opened === 0) {
-    finish(g, m, 'failed', `${D.name} — the dust settles over the caches.`);
+    finish(g, m, 'failed', t('{name} — the dust settles over the caches.', { name: t(D.name) }));
     return;
   }
   const score = m.opened / Math.max(1, m.unearthed);
   payout(g, m, m.lastOpen.x, m.lastOpen.y, score, { mult: 0.6 + (score >= 1 ? 0.4 : 0) });
-  finish(g, m, 'done', `${D.name} — ${m.opened} of ${m.unearthed} caches salvaged.`);
+  finish(g, m, 'done', t('{name} — {opened} of {total} caches salvaged.', { name: t(D.name), opened: m.opened, total: m.unearthed }));
 }
 
 export function update(g, m, dt) {
   if (m.hud.state === 'idle') {
     if (playerNear(g, m.x, m.y, D.useR) && pressedF()) {
-      begin(g, m, `${D.name} — the first pyre catches. Stand clear of the bursts!`);
+      begin(g, m, t('{name} — the first pyre catches. Stand clear of the bursts!', { name: t(D.name) }));
       m.plunger.active = false; m.plunger.label = '';
       arm(g, m, D.fuseFirst);
     }
@@ -98,15 +99,16 @@ export function update(g, m, dt) {
       blast(g, m, m.next);
       m.next++;
       if (m.next < total) arm(g, m, D.fuseGap);
-      else { m.phaseT = D.salvageTime; g.toasts.push('The line is spent. Salvage the caches before they crumble.'); }
+      else { m.phaseT = D.salvageTime; g.toasts.push(t('The line is spent. Salvage the caches before they crumble.')); }
     }
   } else m.phaseT -= dt;
 
   for (const chest of [...m.chests]) {
     if (playerNear(g, chest.x, chest.y, D.chestTouch) || (playerNear(g, chest.x, chest.y, D.chestUse) && pressedF())) pry(g, m, chest);
-    else if (m.next >= total) chest.label = `[F] Pry open · ${secs(m.phaseT)}`;
+    else if (m.next >= total) chest.label = t('[F] Pry open · {time}', { time: secs(m.phaseT) });
   }
   m.hud.progress = (m.next / total) * 0.5 + (m.unearthed ? (m.opened / m.unearthed) * 0.5 : 0);
-  m.hud.hint = m.next < total ? `Pyres ${m.next}/${total}` : `Caches ${m.opened}/${m.unearthed} · ${secs(m.phaseT)}`;
+  m.hud.hint = m.next < total ? t('Pyres {n}/{total}', { n: m.next, total })
+    : t('Caches {n}/{total} · {time}', { n: m.opened, total: m.unearthed, time: secs(m.phaseT) });
   if (m.next >= total && (m.chests.length === 0 || m.phaseT <= 0)) settle(g, m);
 }

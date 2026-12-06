@@ -7,6 +7,8 @@ import { equipTarget } from '../systems/inventory.js';
 import { uniqueDef } from '../systems/loot.js';
 import { computeSheet } from '../systems/stats.js';
 import { sheetSources } from '../game/state.js';
+import { t } from '../core/i18n.js';
+import { itemDisplayName } from '../systems/names.js';
 import { h, svg } from './dom.js';
 
 const ICON_PATHS = {
@@ -25,19 +27,28 @@ const title = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 function affixLine(a) {
   const def = affixDef(a.key);
-  const t = def && tierDef(def, a.tier);
-  const tag = def ? `${a.type} T${a.tier}${t && t.lo !== t.hi ? ` · ${t.lo}–${t.hi}` : ''}` : '';
+  const tier = def && tierDef(def, a.tier);
+  const tag = def ? `${t(a.type)} T${a.tier}${tier && tier.lo !== tier.hi ? ` · ${tier.lo}–${tier.hi}` : ''}` : '';
   return h('div', { class: `mod ${a.type}${a.locked ? ' frozen' : ''}` },
     h('span', { class: 'txt' }, describeSources(affixSource(a))[0]),
-    h('span', { class: 'tier' }, a.locked ? `${tag} · frozen` : tag));
+    h('span', { class: 'tier' }, a.locked ? t('{tag} · frozen', { tag }) : tag));
 }
 
 function slotsLine(item) {
   const lim = AFFIX_LIMITS[item.rarity];
   if (!lim || !lim.prefix) return null;
   return h('div', { class: 'slots' },
-    `Prefixes ${countType(item.affixes, 'prefix')}/${lim.prefix} · Suffixes ${countType(item.affixes, 'suffix')}/${lim.suffix}`);
+    t('Prefixes {prefixes}/{maxPrefixes} · Suffixes {suffixes}/{maxSuffixes}', {
+      prefixes: countType(item.affixes, 'prefix'), maxPrefixes: lim.prefix, suffixes: countType(item.affixes, 'suffix'), maxSuffixes: lim.suffix,
+    }));
 }
+
+function baseLine(item) {
+  const params = { base: t(item.base), slot: t(item.slot), n: item.ilvl };
+  return item.rarity === 'normal' ? t('{slot} · item level {n}', params) : t('{base} · {slot} · item level {n}', params);
+}
+
+const relicLine = league => t('Relic of {league}', { league: t((LEAGUES[league] || {}).name || title(league)) });
 
 /**
  * Tooltip card for an item.
@@ -48,13 +59,13 @@ export function itemTip(item, heading, opts = {}) {
   return h('div', { class: `tip ${item.rarity}` },
     heading && h('div', { class: 'tag' }, heading),
     opts.warn && h('div', { class: 'warn' }, opts.warn),
-    h('div', { class: 'name' }, item.name),
-    h('div', { class: 'base' }, `${item.rarity === 'normal' ? '' : item.base + ' · '}${item.slot} · item level ${item.ilvl}`),
-    u && u.league && h('div', { class: 'league' }, `Relic of ${(LEAGUES[u.league] || {}).name || title(u.league)}`),
+    h('div', { class: 'name' }, itemDisplayName(item)),
+    h('div', { class: 'base' }, baseLine(item)),
+    u && u.league && h('div', { class: 'league' }, relicLine(u.league)),
     h('div', { class: 'imp' }, describeMods(item.implicit).join(' · ')),
     u ? sourceLines(u.mods).map(l => h('div', { class: l.bad ? 'umod warn' : 'umod' }, l.text)) : item.affixes.map(affixLine),
     !u && slotsLine(item),
-    u && h('div', { class: 'flavor' }, u.flavor),
+    u && h('div', { class: 'flavor' }, t(u.flavor)),
     opts.extra || null);
 }
 
@@ -91,7 +102,7 @@ export function compareEquip(p, item) {
 export function compareTip(p, item) {
   const rows = compareEquip(p, item);
   return h('div', { class: 'tip cmp' },
-    h('div', { class: 'tag' }, 'If equipped'),
-    rows.length ? rows.map(r => h('div', { class: r.delta > 0 ? 'gain' : 'loss' }, `${r.delta > 0 ? '+' : ''}${r.delta} ${r.label}`))
-      : h('div', { class: 'base' }, 'No change'));
+    h('div', { class: 'tag' }, t('If equipped')),
+    rows.length ? rows.map(r => h('div', { class: r.delta > 0 ? 'gain' : 'loss' }, t('{delta} {label}', { delta: `${r.delta > 0 ? '+' : ''}${r.delta}`, label: t(r.label) })))
+      : h('div', { class: 'base' }, t('No change')));
 }

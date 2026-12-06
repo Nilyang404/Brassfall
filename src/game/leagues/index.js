@@ -1,6 +1,7 @@
 // League mechanics: each depth rolls 2–5 of them. This file is the only entry point the
 // rest of the game calls; individual mechanics live beside it.
 import { mulberry32 } from '../../core/util.js';
+import { t } from '../../core/i18n.js';
 import { LEAGUES, LEAGUE_IDS, LEASH, MIN_START_DIST, PICK_MAX, PICK_MIN } from '../../data/leagues.js';
 import { TILE, openPointNear } from '../world.js';
 import { finish, pruneProps } from './common.js';
@@ -81,7 +82,7 @@ export function updateLeagues(g, dt) {
     if (state === 'active') {
       const lost = p.dead || g.deaths !== m.deaths;
       if (lost || Math.hypot(p.x - m.ax, p.y - m.ay) > LEASH) {
-        finish(g, m, 'failed', lost ? `${m.def.name} — broken by your fall.` : `${m.def.name} — abandoned.`);
+        finish(g, m, 'failed', t(lost ? '{name} — broken by your fall.' : '{name} — abandoned.', { name: t(m.def.name) }));
         continue;
       }
     }

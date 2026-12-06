@@ -5,6 +5,8 @@ import { xpToNext } from '../systems/damage.js';
 import { ACT_NAMES } from '../data/zones.js';
 import { pointsLeft } from '../game/state.js';
 import { TILE } from '../game/world.js';
+import { getLocale, onLocaleChange, t } from '../core/i18n.js';
+import { enemyDisplayName } from '../systems/names.js';
 import { flaskIconUrl, skillIconUrl } from './icons.js';
 
 const $ = id => document.getElementById(id);
@@ -14,6 +16,10 @@ const DASH_CD = 1.6;
 
 function setText(el, v) { if (el.textContent !== v) el.textContent = v; }
 function setStyle(el, prop, v) { if (el.style[prop] !== v) el.style[prop] = v; }
+
+const LEAGUE_STATE = { idle: 'Undiscovered', active: 'In progress', done: 'Completed', failed: 'Failed' };
+// The slot is narrow: English shows a skill's first word, a translated name is shown whole.
+const shortName = name => { const local = t(name); return local === name ? name.split(' ')[0] : local; };
 
 export function createHud() {
   const el = {
@@ -30,28 +36,28 @@ export function createHud() {
       const d = document.createElement('div');
       d.className = `slot ${cls}${iconUrl ? ' has-icon' : ''}`;
       if (iconUrl) d.style.backgroundImage = `url(${iconUrl})`;
-      for (const [c, t] of [['key', label], ['glyph', glyph], ['nm', name], ['cd', '']]) {
+      for (const [c, text] of [['key', label], ['glyph', glyph], ['nm', name], ['cd', '']]) {
         const s = document.createElement('div');
-        s.className = c; s.textContent = t;
+        s.className = c; s.textContent = text;
         d.appendChild(s);
       }
       el.bar.appendChild(d);
       slotEls[key] = d;
     };
-    make('f1', '1', '3', 'Life', 'small flask life', flaskIconUrl('life'));
-    make('f2', '2', '3', 'Mana', 'small flask mana', flaskIconUrl('mana'));
+    make('f1', '1', '3', t('Life'), 'small flask life', flaskIconUrl('life'));
+    make('f2', '2', '3', t('Mana'), 'small flask mana', flaskIconUrl('mana'));
     const sep = document.createElement('div'); sep.className = 'sep'; el.bar.appendChild(sep);
     for (const k of SLOT_KEYS) {
       const id = p.slots[k];
-      make(k, SLOT_LABEL[k], id ? GLYPH[SKILLS[id].type] || '' : '', id ? SKILLS[id].name.split(' ')[0] : '—', '', id ? skillIconUrl(id) : '');
+      make(k, SLOT_LABEL[k], id ? GLYPH[SKILLS[id].type] || '' : '', id ? shortName(SKILLS[id].name) : '—', '', id ? skillIconUrl(id) : '');
     }
     const sep2 = document.createElement('div'); sep2.className = 'sep'; el.bar.appendChild(sep2);
-    make('dash', 'SPC', GLYPH.dash, 'Dash', 'small', skillIconUrl('dash'));
+    make('dash', 'SPC', GLYPH.dash, t('Dash'), 'small', skillIconUrl('dash'));
   }
 
   function update(g) {
     const p = g.player, s = p.sheet;
-    const key = SLOT_KEYS.map(k => p.slots[k]).join();
+    const key = `${getLocale()}:${SLOT_KEYS.map(k => p.slots[k]).join()}`;
     if (key !== barKey) { barKey = key; buildBar(p); }
 
     setStyle(el.life.children[0], 'height', `${clamp(p.life / s.maxLife, 0, 1) * 100}%`);
@@ -74,11 +80,13 @@ export function createHud() {
     slotEls.f2.classList.toggle('dim', p.flasks.mana === 0);
 
     setStyle(el.xp.children[0], 'width', `${clamp(p.xp / xpToNext(p.level), 0, 1) * 100}%`);
-    setText(el.xp.children[1], `Level ${p.level}`);
+    setText(el.xp.children[1], t('Level {n}', { n: p.level }));
 
     const left = g.enemies.length;
     const zone = g.zone;
-    const topHtml = `${zone.name}|${ACT_NAMES[zone.act]} · monster level ${g.depth}${zone.hub ? '' : ` · ${left} remaining · ${g.kills} slain`}`;
+    const where = { act: t(ACT_NAMES[zone.act]), n: g.depth, left, kills: g.kills };
+    const sub = zone.hub ? t('{act} · monster level {n}', where) : t('{act} · monster level {n} · {left} remaining · {kills} slain', where);
+    const topHtml = `${t(zone.name)}|${sub}`;
     if (el.top.dataset.v !== topHtml) {
       el.top.dataset.v = topHtml;
       const [a, b] = topHtml.split('|');
@@ -88,7 +96,8 @@ export function createHud() {
     const boss = g.boss && g.boss.awake && !g.boss.dead ? g.boss : null;
     el.boss.classList.toggle('hidden', !boss);
     if (boss) {
-      setText(el.boss.children[0], `${boss.name.toUpperCase()}${boss.def.title ? ` — ${boss.def.title}` : ''}`);
+      const name = enemyDisplayName(boss).toUpperCase();
+      setText(el.boss.children[0], boss.def.title ? t('{name} — {title}', { name, title: t(boss.def.title) }) : name);
       setStyle(el.boss.querySelector('i'), 'width', `${clamp(boss.life / boss.maxLife, 0, 1) * 100}%`);
     }
 
@@ -100,10 +109,10 @@ export function createHud() {
     setStyle(el.hurt, 'opacity', String(Math.max(g.hurtFlash * 0.6, low).toFixed(2)));
 
     while (g.toasts.length) {
-      const t = document.createElement('div');
-      t.className = 'toast'; t.textContent = g.toasts.shift();
-      el.toasts.appendChild(t);
-      setTimeout(() => t.remove(), 3200);
+      const toast = document.createElement('div');
+      toast.className = 'toast'; toast.textContent = g.toasts.shift();
+      el.toasts.appendChild(toast);
+      setTimeout(() => toast.remove(), 3200);
       while (el.toasts.children.length > 4) el.toasts.firstElementChild.remove();
     }
 
@@ -113,16 +122,16 @@ export function createHud() {
 
   let leagueKey = '';
   function drawLeagues(g) {
-    const key = g.leagues.map(l => `${l.id}:${l.state}:${l.hint || ''}:${Math.round((l.progress || 0) * 50)}`).join('|');
+    const key = `${getLocale()}|${g.leagues.map(l => `${l.id}:${l.state}:${l.hint || ''}:${Math.round((l.progress || 0) * 50)}`).join('|')}`;
     if (key === leagueKey) return;
     leagueKey = key;
     el.leagues.replaceChildren(...g.leagues.map(l => {
       const d = document.createElement('div');
       d.className = `league ${l.state}`;
       d.style.setProperty('--c', l.color || '#c9963c');
-      d.append(l.name);
+      d.append(t(l.name));
       const s = document.createElement('small');
-      s.textContent = l.hint || { idle: 'Undiscovered', active: 'In progress', done: 'Completed', failed: 'Failed' }[l.state] || '';
+      s.textContent = l.hint || t(LEAGUE_STATE[l.state] || '');
       d.append(s);
       if (l.state === 'active') { const bar = document.createElement('i'); bar.style.transform = `scaleX(${Math.min(1, Math.max(0, l.progress || 0))})`; d.append(bar); }
       return d;
@@ -141,5 +150,9 @@ export function createHud() {
     dot(g.player.x, g.player.y, 2.6, '#ffffff');
   }
 
-  return { update, show: on => el.hud.classList.toggle('hidden', !on) };
+  /** Forget the cached labels so the next update() rebuilds them in the current locale. */
+  function refresh() { barKey = ''; leagueKey = ''; }
+  const stopListening = onLocaleChange(refresh);
+
+  return { update, refresh, dispose: stopListening, show: on => el.hud.classList.toggle('hidden', !on) };
 }

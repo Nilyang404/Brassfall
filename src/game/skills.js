@@ -2,6 +2,7 @@
 import { TAU, clamp, rand } from '../core/util.js';
 import { slotDown } from '../core/input.js';
 import { sfx } from '../core/audio.js';
+import { t } from '../core/i18n.js';
 import { SKILLS, SLOT_KEYS } from '../data/skills.js';
 import { rollHit } from '../systems/damage.js';
 import { radiusOf } from '../systems/stats.js';
@@ -101,7 +102,7 @@ function spend(g, cost, sheet) {
   if (blood) {
     if (p.life > cost + 1) { p.life -= cost; return true; }
   } else if (p.mana >= cost) { p.mana -= cost; return true; }
-  if (p.noManaT <= 0) { p.noManaT = 0.6; sfx('deny'); g.toasts.push(blood ? 'Not enough life' : 'Not enough mana'); }
+  if (p.noManaT <= 0) { p.noManaT = 0.6; sfx('deny'); g.toasts.push(blood ? t('Not enough life') : t('Not enough mana')); }
   return false;
 }
 

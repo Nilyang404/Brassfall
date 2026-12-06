@@ -1,6 +1,7 @@
 // The Unseaming: touching the tear rips a widening circle in the floor. Things crawl out of
 // its edge as it grows; every kill holds it open a little longer before it snaps shut.
 import { sfx } from '../../core/audio.js';
+import { t } from '../../core/i18n.js';
 import { LEAGUES } from '../../data/leagues.js';
 import { addFx, shake } from '../../fx/effects.js';
 import { addProp, begin, finish, liveMobs, payout, playerNear, ringSpot, rollType, secs, spawnMob } from './common.js';
@@ -17,7 +18,7 @@ export function init(g, m) {
 }
 
 function start(g, m) {
-  begin(g, m, `${D.name} — the floor comes apart. Kill to hold it open!`);
+  begin(g, m, t('{name} — the floor comes apart. Kill to hold it open!', { name: t(D.name) }));
   m.life = D.life0;
   m.tear.active = true;
   sfx('portal');
@@ -36,11 +37,11 @@ function collapse(g, m) {
   shake(g, 0.35);
   sfx('boom');
   if (m.kills === 0) {
-    finish(g, m, 'failed', `${D.name} — the tear closes on nothing.`);
+    finish(g, m, 'failed', t('{name} — the tear closes on nothing.', { name: t(D.name) }));
     return;
   }
   payout(g, m, m.x, m.y, Math.min(1, m.kills / D.killsFull));
-  finish(g, m, 'done', `${D.name} snaps shut — ${m.kills} dragged out of the seam.`);
+  finish(g, m, 'done', t('{name} snaps shut — {kills} dragged out of the seam.', { name: t(D.name), kills: m.kills }));
 }
 
 export function update(g, m, dt) {
@@ -61,9 +62,9 @@ export function update(g, m, dt) {
   const left = Math.min(m.life, D.hardCap - m.t);
   m.tear.r = m.radius;
   m.tear.progress = Math.max(0, Math.min(1, left / D.life0));
-  m.tear.label = `${secs(left)} · ${m.kills} slain`;
+  m.tear.label = t('{time} · {kills} slain', { time: secs(left), kills: m.kills });
   m.hud.progress = Math.min(1, m.kills / D.killsFull);
-  m.hud.hint = `${m.kills} slain · closes in ${secs(left)}`;
+  m.hud.hint = t('{kills} slain · closes in {time}', { kills: m.kills, time: secs(left) });
   if (left <= 0) collapse(g, m);
 }
 

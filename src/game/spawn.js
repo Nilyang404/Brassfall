@@ -23,11 +23,12 @@ export function spawnEnemy(g, type, x, y, rarity = 'normal') {
     life *= md.life || 1; dmg *= md.dmg || 1; speed *= md.speed || 1; atkMul *= md.atk || 1;
   }
   if (T) { life *= T.life; dmg *= T.dmg; speed *= T.speed; }
+  const nameParts = rarity === 'rare' ? [pick(NAME_A), pick(NAME_B)] : null;
   const script = def.ai === 'boss' ? BOSSES[type] || DEFAULT_BOSS : null;
   const e = {
     type, def, x, y, r: def.r * R.scale, life, maxLife: life, dmg, speed, atkMul, rarity, mods,
     xp: def.xp * XP_GROWTH ** (L - 1) * R.xp,
-    name: rarity === 'rare' ? `${pick(NAME_A)}${pick(NAME_B)}` : def.name,
+    name: nameParts ? nameParts.join('') : def.name, nameParts, // parts let enemyDisplayName localise it
     awake: false, wakeT: rand(0.3), los: false, losT: 0, atkT: rand(0.4, 1.4),
     state: 'idle', st: 0, flash: 0, kx: 0, ky: 0, ang: rand(TAU), anim: rand(10),
     burn: null, wither: null, chill: 0, shock: 0, dead: false, strafe: Math.random() < 0.5 ? 1 : -1,

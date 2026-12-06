@@ -54,7 +54,7 @@
 /* drag and drop */
 .cell[draggable="true"] { cursor: grab; }
 body.dragging-item .panel .cell { outline: 1px dashed rgba(255,213,138,.35); outline-offset: -2px; }
-body.dragging-item::after { content: 'Drop outside the panel to throw the item on the ground'; position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 80; padding: 8px 18px; font: 14px var(--serif); color: #ffd58a; background: rgba(10,8,6,.92); border: 1px solid #8a6a2e; border-radius: 4px; pointer-events: none; }
+body.dragging-item::after { content: attr(data-drag-hint); position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 80; padding: 8px 18px; font: 14px var(--serif); color: #ffd58a; background: rgba(10,8,6,.92); border: 1px solid #8a6a2e; border-radius: 4px; pointer-events: none; }
 
 /* loot filter tab */
 .char-grid.tab-filter { grid-template-columns: 212px 356px 384px; }

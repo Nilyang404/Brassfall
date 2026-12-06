@@ -10,6 +10,7 @@ import { sanitizeFilter } from '../systems/lootFilter.js';
 import { CLASSES, DEFAULT_CLASS, classSources } from '../data/classes.js';
 import { sanitizeAscension } from '../systems/ascend.js';
 import { emptyLoom, sanitizeLoom } from '../systems/loom.js';
+import { newRun, sanitizeRun } from '../systems/ladder.js';
 import { CAMPAIGN, HUB } from '../data/zones.js';
 
 const SAVE_KEY = 'theomachia-save-v1';
@@ -37,7 +38,7 @@ export function newPlayer(classId = DEFAULT_CLASS) {
     currency: {}, stash: emptyStash(),
     filter: sanitizeFilter(null), filterSeq: 0, sheetSeq: 0,
     classId: cls.id, ascendancy: null, ascNodes: [], ascPoints: 0, ascDepths: [],
-    story: newStory(), loom: emptyLoom(), chillT: 0, castType: null,
+    story: newStory(), loom: emptyLoom(), run: newRun(), chillT: 0, castType: null,
     // context for conditional modifiers (see game/conditions.js)
     conds: {}, counts: {}, ctxKey: '', ctxT: 0, killTimes: [], lastHurt: -99, buffs: [], cds: {},
     dead: false, sheet: null, skillSheets: {}, manaCap: 1,
@@ -82,7 +83,7 @@ export function recompute(p) {
 export function serializeGame(g) {
   const p = g.player;
   return {
-    v: SAVE_VERSION, story: p.story, loom: p.loom, level: p.level, xp: p.xp, slots: p.slots, supports: p.supports,
+    v: SAVE_VERSION, story: p.story, loom: p.loom, run: p.run, level: p.level, xp: p.xp, slots: p.slots, supports: p.supports,
     heralds: p.heralds, skin: p.skin, equip: p.equip, inv: p.inv, passives: p.passives,
     currency: p.currency, stash: p.stash, filter: p.filter,
     classId: p.classId, ascendancy: p.ascendancy, ascNodes: p.ascNodes, ascDepths: p.ascDepths,
@@ -198,6 +199,7 @@ export function parseSave(raw) {
   p.loom = sanitizeLoom(d.loom);
   if (p.loom.opened && int(isObj(d.story) ? d.story.cleared : 0, 0, 99, 0) < CAMPAIGN.length) p.loom = { ...p.loom, opened: false };
   p.story = loadStory(d.story, p.loom.opened);
+  p.run = sanitizeRun(d.run);
   return { player: p, zone: p.story.at };
 }
 

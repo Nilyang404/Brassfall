@@ -1,6 +1,7 @@
 // Loom rules: rolling, weaving and spending threads; shards and tokens for the pinnacle
 // bosses. Every function is pure — it returns a new loom state and never mutates its input.
 import { CAMPAIGN, PINNACLES, ZONE_BY_ID } from '../data/zones.js';
+import { t } from '../core/i18n.js';
 import {
   BASE_LEVEL, FINAL_BOSS, MAX_THREADS, MAX_TIER, PINNACLE, PINNACLE_IDS, SHARDS_NEEDED, THREAD_MODS, THREAD_MOD_IDS, WEAVE_COST,
 } from '../data/loom.js';
@@ -43,7 +44,7 @@ export const threadLevel = thread => BASE_LEVEL + clampTier(thread.tier);
 export function threadZone(thread) {
   const base = ZONE_BY_ID[thread.zone] || CAMPAIGN[0];
   return {
-    ...base, id: `thread:${base.id}`, act: 4, level: threadLevel(thread), name: `${base.name} · Thread ${thread.tier}`,
+    ...base, id: `thread:${base.id}`, act: 4, level: threadLevel(thread), name: t('{zone} · Thread {tier}', { zone: t(base.name), tier: thread.tier }),
     ascend: false, finale: false, intro: null, thread: { tier: thread.tier, mods: thread.mods, ...threadEffect(thread) },
   };
 }

@@ -3,6 +3,7 @@
 // replacing arrays; callers recompute the sheet afterwards.
 import { ASCENDANCIES, CLASSES, ascendancyOf } from '../data/classes.js';
 import { ASCEND_LEVELS } from '../data/zones.js';
+import { t } from '../core/i18n.js';
 
 /** Zone levels whose boss grants one point the first time it dies (Hydra, the Eagle, Cerberus, Hades, Ares, Zeus). */
 export const ASC_DEPTHS = ASCEND_LEVELS;
@@ -37,8 +38,8 @@ export function awardAscendancy(g, depth) {
   const p = g.player;
   if (!grantAscendancyPoint(p, depth)) return false;
   g.toasts.push(p.ascendancy
-    ? `Ascendancy point earned (${ascPointsLeft(p)} unspent) — press P`
-    : 'Ascendancy point earned — press P to choose your path');
+    ? t('Ascendancy point earned ({n} unspent) — press P', { n: ascPointsLeft(p) })
+    : t('Ascendancy point earned — press P to choose your path'));
   g.dirty = true;
   return true;
 }
@@ -61,14 +62,14 @@ export function chooseAscendancy(p, id) {
 export function allocBlocker(p, nodeId) {
   const asc = ascendancyOf(p);
   const node = nodeIn(asc, nodeId);
-  if (!node) return 'Not part of your ascendancy';
+  if (!node) return t('Not part of your ascendancy');
   const have = taken(p);
-  if (have.includes(nodeId)) return 'Already allocated';
-  if (!node.requires.every(r => have.includes(r))) return 'Requires the previous node';
+  if (have.includes(nodeId)) return t('Already allocated');
+  if (!node.requires.every(r => have.includes(r))) return t('Requires the previous node');
   if (node.kind === 'capstone' && asc.nodes.some(n => n.kind === 'capstone' && have.includes(n.id))) {
-    return 'Only one capstone may be taken';
+    return t('Only one capstone may be taken');
   }
-  if (node.cost > ascPointsLeft(p)) return `Needs ${node.cost} point${node.cost === 1 ? '' : 's'}`;
+  if (node.cost > ascPointsLeft(p)) return t(node.cost === 1 ? 'Needs {n} point' : 'Needs {n} points', { n: node.cost });
   return null;
 }
 
