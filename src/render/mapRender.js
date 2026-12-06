@@ -10,10 +10,15 @@ const THEMES = [
   { floor: [166, 112, 100], wall: '#a8604e', hi: '#e09478', face: '#1f1212', glow: '#ff4a4a', inlay: '#c96a50' },
 ];
 
-export function buildLevelCanvas(L) {
+/**
+ * pack: a painted texture pack (see packs.js) or null. With a pack the canvas becomes a
+ * transparent overlay — shadows, vents and inlays — laid over the pack's floor texture.
+ */
+export function buildLevelCanvas(L, pack = null) {
   const { w, h, tiles } = L;
   const T = TILE;
-  const theme = THEMES[(L.depth - 1) % THEMES.length];
+  const bare = !!pack;
+  const theme = bare ? { ...THEMES[(L.depth - 1) % THEMES.length], glow: pack.glow, inlay: pack.inlay } : THEMES[(L.depth - 1) % THEMES.length];
   const rng = mulberry32(L.seed ^ 0x9e3779b9);
   const canvas = document.createElement('canvas');
   canvas.width = w * T; canvas.height = h * T;
@@ -21,8 +26,7 @@ export function buildLevelCanvas(L) {
   const floorAt = (x, y) => x >= 0 && y >= 0 && x < w && y < h && tiles[y * w + x] === 1;
   const vents = [];
 
-  c.fillStyle = '#06070a';
-  c.fillRect(0, 0, canvas.width, canvas.height);
+  if (!bare) { c.fillStyle = '#06070a'; c.fillRect(0, 0, canvas.width, canvas.height); }
 
   // floor plates
   for (let y = 0; y < h; y++) {
@@ -30,6 +34,7 @@ export function buildLevelCanvas(L) {
       if (!floorAt(x, y)) continue;
       const px = x * T, py = y * T;
       const v = Math.floor(rng() * 22) - 11;
+      if (!bare) {
       c.fillStyle = `rgb(${theme.floor[0] + v},${theme.floor[1] + v},${theme.floor[2] + v})`;
       c.fillRect(px, py, T, T);
       // painted bevel: a lighter wedge toward the light, a darker one away from it
@@ -41,8 +46,9 @@ export function buildLevelCanvas(L) {
       c.fillRect(px, py + T - 2, T, 2); c.fillRect(px + T - 2, py, 2, T);
       c.fillStyle = 'rgba(0,0,0,0.45)';
       for (const [ox, oy] of [[5, 5], [T - 7, 5], [5, T - 7], [T - 7, T - 7]]) c.fillRect(px + ox, py + oy, 2, 2);
+      }
       const roll = rng();
-      if (roll < 0.05) {
+      if (roll < 0.05 && !bare) {
         c.fillStyle = 'rgba(0,0,0,0.5)';
         for (let i = 0; i < 5; i++) c.fillRect(px + 8, py + 9 + i * 6, T - 16, 3);
       } else if (roll < 0.072) {
@@ -51,12 +57,12 @@ export function buildLevelCanvas(L) {
         c.fillStyle = hexA(theme.glow, 0.75);
         for (let i = 0; i < 4; i++) c.fillRect(px + 10, py + 11 + i * 6, T - 20, 2);
         vents.push((x + 0.5) * T, (y + 0.5) * T);
-      } else if (roll < 0.09) {
+      } else if (roll < 0.09 && !bare) {
         c.strokeStyle = hexA(theme.inlay, 0.22);
         c.lineWidth = 2;
         cogPath(c, px + T / 2, py + T / 2, 15, 8, 4, rng() * TAU);
         c.stroke();
-      } else if (roll < 0.16) {
+      } else if (roll < 0.16 && !bare) {
         c.fillStyle = 'rgba(0,0,0,0.16)';
         c.beginPath();
         c.ellipse(px + rng() * T, py + rng() * T, 8 + rng() * 14, 5 + rng() * 9, rng() * TAU, 0, TAU);
@@ -68,8 +74,8 @@ export function buildLevelCanvas(L) {
   // great cog inlays in each chamber
   for (const room of L.rooms) {
     const cx = (room.x + 0.5) * T, cy = (room.y + 0.5) * T, r = room.r * T * 0.62;
-    c.strokeStyle = hexA(theme.inlay, 0.2);
-    c.lineWidth = 3;
+    c.strokeStyle = hexA(theme.inlay, bare ? 0.34 : 0.2);
+    c.lineWidth = bare ? 4 : 3;
     cogPath(c, cx, cy, r, Math.round(r / 11), 9, rng() * TAU); c.stroke();
     c.lineWidth = 1.5;
     c.beginPath(); c.arc(cx, cy, r * 0.72, 0, TAU); c.stroke();
@@ -84,7 +90,7 @@ export function buildLevelCanvas(L) {
   }
 
   // walls (drawn over any inlay overflow)
-  for (let y = 0; y < h; y++) {
+  for (let y = 0; !bare && y < h; y++) {
     for (let x = 0; x < w; x++) {
       if (floorAt(x, y)) continue;
       const px = x * T, py = y * T;
@@ -115,7 +121,7 @@ export function buildLevelCanvas(L) {
       const px = x * T, py = y * T;
       if (!floorAt(x, y - 1)) {
         const g = c.createLinearGradient(0, py, 0, py + 20);
-        g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        g.addColorStop(0, 'rgba(8,4,16,0.6)'); g.addColorStop(1, 'rgba(8,4,16,0)');
         c.fillStyle = g; c.fillRect(px, py, T, 20);
       }
       if (!floorAt(x - 1, y)) {
@@ -133,5 +139,5 @@ export function buildLevelCanvas(L) {
   m.fillStyle = hexA(theme.inlay, 0.55);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (floorAt(x, y)) m.fillRect(x * 2, y * 2, 2, 2);
 
-  L.canvas = canvas; L.ctx = c; L.vents = vents; L.mini = mini; L.theme = theme;
+  L.canvas = canvas; L.ctx = c; L.vents = vents; L.mini = mini; L.theme = theme; L.pack = pack;
 }

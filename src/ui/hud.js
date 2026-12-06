@@ -5,6 +5,7 @@ import { xpToNext } from '../systems/damage.js';
 import { depthName } from '../game/game.js';
 import { pointsLeft } from '../game/state.js';
 import { TILE } from '../game/world.js';
+import { flaskIconUrl, skillIconUrl } from './icons.js';
 
 const $ = id => document.getElementById(id);
 export const GLYPH = { rivet: '⁂', saw: '✹', tesla: 'ϟ', mortar: '☄', cyclone: '⟳', sentry: '♜', dash: '➤', hammer: '⚒', lunge: '⤞', jet: '♨', rain: '☔', nova: '✺', orb: '◉', mine: '✸', overclock: '⏻' };
@@ -24,9 +25,10 @@ export function createHud() {
   function buildBar(p) {
     el.bar.replaceChildren();
     slotEls = {};
-    const make = (key, label, glyph, name, cls = '') => {
+    const make = (key, label, glyph, name, cls = '', iconUrl = '') => {
       const d = document.createElement('div');
-      d.className = `slot ${cls}`;
+      d.className = `slot ${cls}${iconUrl ? ' has-icon' : ''}`;
+      if (iconUrl) d.style.backgroundImage = `url(${iconUrl})`;
       for (const [c, t] of [['key', label], ['glyph', glyph], ['nm', name], ['cd', '']]) {
         const s = document.createElement('div');
         s.className = c; s.textContent = t;
@@ -35,15 +37,15 @@ export function createHud() {
       el.bar.appendChild(d);
       slotEls[key] = d;
     };
-    make('f1', '1', '3', 'Life', 'small flask life');
-    make('f2', '2', '3', 'Mana', 'small flask mana');
+    make('f1', '1', '3', 'Life', 'small flask life', flaskIconUrl('life'));
+    make('f2', '2', '3', 'Mana', 'small flask mana', flaskIconUrl('mana'));
     const sep = document.createElement('div'); sep.className = 'sep'; el.bar.appendChild(sep);
     for (const k of SLOT_KEYS) {
       const id = p.slots[k];
-      make(k, SLOT_LABEL[k], id ? GLYPH[id] : '', id ? SKILLS[id].name.split(' ')[0] : '—');
+      make(k, SLOT_LABEL[k], id ? GLYPH[id] : '', id ? SKILLS[id].name.split(' ')[0] : '—', '', id ? skillIconUrl(id) : '');
     }
     const sep2 = document.createElement('div'); sep2.className = 'sep'; el.bar.appendChild(sep2);
-    make('dash', 'SPC', GLYPH.dash, 'Dash', 'small');
+    make('dash', 'SPC', GLYPH.dash, 'Dash', 'small', skillIconUrl('dash'));
   }
 
   function update(g) {

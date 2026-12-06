@@ -1,4 +1,5 @@
 // Item icons, tooltips and the "what changes if I equip this" comparison.
+import { itemIcon } from './icons.js';
 import { describeMods, describeSources, sourceLines } from '../data/text.js';
 import { AFFIX_LIMITS, affixDef, affixSource, countType, tierDef } from '../systems/affixes.js';
 import { equipTarget } from '../systems/inventory.js';
@@ -17,7 +18,7 @@ const ICON_PATHS = {
   amulet: 'M6 3c0 6 3 9 6 10 3-1 6-4 6-10h-2c0 4-2 7-4 8-2-1-4-4-4-8z M12 13l4 4-4 5-4-5z',
 };
 
-export const icon = slot => svg('svg', { viewBox: '0 0 24 24' }, svg('path', { d: ICON_PATHS[slot], 'fill-rule': 'evenodd' }));
+export const icon = slot => itemIcon(slot);
 
 const title = s => s.charAt(0).toUpperCase() + s.slice(1);
 

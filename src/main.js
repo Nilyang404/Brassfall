@@ -48,6 +48,7 @@ function begin(player, depth) {
   g = createGame(player);
   g.state = 'play';
   g.onLevelBuilt = R.setLevel;
+  g.setPack = R.setPack;
   startDepth(g, depth);
   $('title').classList.add('hidden');
   hud.show(true);

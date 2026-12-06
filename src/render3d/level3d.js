@@ -25,16 +25,42 @@ function wallTexture() {
   return t;
 }
 
+const FLOOR_SPAN = 230; // world units one floor texture covers
+const WALL_SPAN = 190;
+
 export function buildLevel3D(scene, L, maxAnisotropy) {
   const { w, h, tiles } = L;
   const T = TILE;
   const group = new THREE.Group();
 
+  const pack = L.pack;
+  const disposables = [];
+  const painted = img => {
+    const t = new THREE.Texture(img);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; // hides any seam the generator left
+    t.anisotropy = Math.min(8, maxAnisotropy);
+    t.needsUpdate = true;
+    disposables.push(t);
+    return t;
+  };
   const tex = new THREE.CanvasTexture(L.canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = Math.min(8, maxAnisotropy);
   const floorGeo = new THREE.PlaneGeometry(w * T, h * T).rotateX(-Math.PI / 2);
-  const floorMat = new THREE.MeshLambertMaterial({ map: tex });
+  let floorMat;
+  if (pack) {
+    const ftex = painted(pack.floor);
+    ftex.repeat.set((w * T) / FLOOR_SPAN, (h * T) / FLOOR_SPAN);
+    floorMat = new THREE.MeshLambertMaterial({ map: ftex });
+    floorMat.color.setScalar(pack.gain[0]);
+    // shadows, vents and inlays ride on a transparent overlay just above the painted floor
+    const overlayMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+    const overlay = new THREE.Mesh(floorGeo, overlayMat);
+    overlay.position.set((w * T) / 2, 0.3, (h * T) / 2);
+    group.add(overlay);
+    disposables.push(overlayMat);
+  } else floorMat = new THREE.MeshLambertMaterial({ map: tex });
   const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.position.set((w * T) / 2, 0, (h * T) / 2);
   floor.receiveShadow = true;
@@ -49,8 +75,18 @@ export function buildLevel3D(scene, L, maxAnisotropy) {
   for (let i = 0; i < tiles.length; i++) if (!tiles[i]) count++;
 
   const wallGeo = new THREE.BoxGeometry(T, 1, T).translate(0, 0.5, 0);
-  const wallTex = wallTexture();
+  const wallTex = pack ? painted(pack.wall) : wallTexture();
   const wallMat = toon(0xffffff, { map: wallTex });
+  if (pack) {
+    // map the painted wall in world space so bricks run continuously across blocks
+    wallMat.onBeforeCompile = shader => {
+      shader.vertexShader = shader.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
+#ifdef USE_MAP
+  vec4 wallPos = modelMatrix * instanceMatrix * vec4(position, 1.0);
+  vMapUv = (abs(normal.y) > 0.5 ? wallPos.xz : (abs(normal.x) > 0.5 ? vec2(wallPos.z, wallPos.y) : vec2(wallPos.x, wallPos.y))) / ${WALL_SPAN.toFixed(1)};
+#endif`);
+    };
+  }
   const walls = new THREE.InstancedMesh(wallGeo, wallMat, count);
   const dummy = new THREE.Object3D();
   const base = new THREE.Color(L.theme.wall), hi = new THREE.Color(L.theme.hi), dark = new THREE.Color(0x181a2a), c = new THREE.Color();
@@ -63,7 +99,9 @@ export function buildLevel3D(scene, L, maxAnisotropy) {
       dummy.scale.set(1, edge ? 56 + r * 30 : 88, 1);
       dummy.updateMatrix();
       walls.setMatrixAt(n, dummy.matrix);
-      if (edge) c.copy(base).lerp(hi, r * 0.6).multiplyScalar(1.1 + r * 0.6); else c.copy(dark);
+      if (!edge) c.copy(dark);
+      else if (pack) c.setScalar((0.9 + r * 0.25) * pack.gain[1]);
+      else c.copy(base).lerp(hi, r * 0.6).multiplyScalar(1.1 + r * 0.6);
       walls.setColorAt(n++, c);
     }
   }
@@ -76,7 +114,7 @@ export function buildLevel3D(scene, L, maxAnisotropy) {
   return {
     dispose() {
       scene.remove(group);
-      tex.dispose(); wallTex.dispose(); floorGeo.dispose(); floorMat.dispose(); wallGeo.dispose(); wallMat.dispose(); walls.dispose();
+      tex.dispose(); wallTex.dispose(); for (const d of disposables) d.dispose(); floorGeo.dispose(); floorMat.dispose(); wallGeo.dispose(); wallMat.dispose(); walls.dispose();
     },
   };
 }

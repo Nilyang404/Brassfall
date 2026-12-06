@@ -11,7 +11,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const THREE = join(ROOT, 'node_modules', 'three');
 const VENDOR = join(DIST, 'vendor', 'three');
-const SITE_FILES = ['style.css', 'style-items.css', 'style-classes.css'];
+const SITE_FILES = ['style.css', 'style-items.css', 'style-classes.css', 'style-art.css'];
 const IMPORT_RE = /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]/g;
 
 /** Every file under src/ (as absolute paths). */
@@ -62,6 +62,7 @@ async function main() {
 
   await cp(join(ROOT, 'src'), join(DIST, 'src'), { recursive: true });
   for (const f of SITE_FILES) await cp(join(ROOT, f), join(DIST, f));
+  await cp(join(ROOT, 'assets'), join(DIST, 'assets'), { recursive: true });
 
   const vendored = await threeFiles(await sourceFiles());
   for (const file of vendored) {

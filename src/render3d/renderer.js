@@ -8,6 +8,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { input } from '../core/input.js';
 import { fxLights, skinOf } from '../fx/effects.js';
 import { buildLevelCanvas } from '../render/mapRender.js';
+import { loadPacks, resolvePack, selectPack, selectedPack } from '../render/packs.js';
 import { col } from './gfx.js';
 import { buildLevel3D } from './level3d.js';
 import { createVfx } from './vfx.js';
@@ -89,11 +90,18 @@ export function createRenderer(canvas, overlayCanvas) {
   };
 
   /** Build floor texture and wall geometry for a freshly generated level. */
+  let currentLevel = null;
   R.setLevel = L => {
-    buildLevelCanvas(L);
+    currentLevel = L;
+    buildLevelCanvas(L, resolvePack(selectedPack(), L.depth));
     if (level3d) level3d.dispose();
     level3d = buildLevel3D(scene, L, gl.capabilities.getMaxAnisotropy());
   };
+
+  /** Switch texture pack and redraw the current level with it. */
+  R.setPack = id => { selectPack(id); if (currentLevel) R.setLevel(currentLevel); };
+  // painted packs load in the background; redraw once they arrive
+  loadPacks().then(() => { if (currentLevel) R.setLevel(currentLevel); });
 
   /** World position under the cursor (at weapon height, so aiming matches what you see). */
   R.updateMouse = g => {

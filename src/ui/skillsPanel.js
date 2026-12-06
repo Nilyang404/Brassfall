@@ -2,6 +2,8 @@
 import { sfx } from '../core/audio.js';
 import { HERALDS, SKILLS, SKILL_IDS, SLOT_KEYS, SLOT_LABEL, SUPPORTS, socketCount, supportFits } from '../data/skills.js';
 import { SKINS } from '../data/skins.js';
+import { heraldIcon, skillIcon } from './icons.js';
+import { PACKS, PACK_IDS, selectPack, selectedPack } from '../render/packs.js';
 import { sourceLines } from '../data/text.js';
 import { recompute } from '../game/state.js';
 import { h, hideTip, withTip } from './dom.js';
@@ -55,7 +57,7 @@ export function renderSkillsPanel(root, g, close) {
     }
     const cost = def ? Math.round(def.cost * p.skillSheets[id].costMult) : 0;
     return h('div', { class: 'skillrow' },
-      h('div', { class: 'keycap' }, SLOT_LABEL[slot]),
+      h('div', { class: 'slotico' }, id && skillIcon(id), h('span', {}, SLOT_LABEL[slot])),
       h('div', {}, skillSel, def && h('div', { class: 'tags' }, `${def.tags.join(' · ')} · ${cost} mana`)),
       h('div', {}, h('div', { class: 'sockets' }, socketEls), def && h('div', { class: 'desc' }, def.desc)));
   };
@@ -63,9 +65,9 @@ export function renderSkillsPanel(root, g, close) {
   const herald = id => {
     const d = HERALDS[id];
     return h('button', {
-      class: `toggle ${p.heralds[id] ? 'on' : ''}`, style: `--c:${d.color}`,
+      class: `toggle has-ico ${p.heralds[id] ? 'on' : ''}`, style: `--c:${d.color}`,
       onclick: () => { p.heralds = { ...p.heralds, [id]: !p.heralds[id] }; sfx('rare'); refresh(); },
-    }, h('b', {}, `${p.heralds[id] ? '◉' : '○'} ${d.name}`), h('span', {}, `${d.desc} Reserves 25% mana.`));
+    }, heraldIcon(id), h('b', {}, `${p.heralds[id] ? '◉' : '○'} ${d.name}`), h('span', {}, `${d.desc} Reserves 25% mana.`));
   };
 
   const skin = id => {
@@ -77,6 +79,15 @@ export function renderSkillsPanel(root, g, close) {
     h('div', { class: 'swatches' }, [s.primary, s.secondary, s.accent, s.metal].map(c => h('i', { style: `background:${c}` }))));
   };
 
+  const pack = id => {
+    const d = PACKS[id];
+    return h('button', {
+      class: `toggle ${selectedPack() === id ? 'on' : ''}`,
+      onclick: () => { if (g.setPack) g.setPack(id); else selectPack(id); sfx('ui'); refresh(); },
+    }, h('b', {}, d.name), h('span', {}, d.desc),
+    d.swatch && h('div', { class: 'swatches' }, d.swatch.map(c => h('i', { style: `background:${c}` }))));
+  };
+
   root.replaceChildren(
     h('button', { class: 'close', onclick: close }, '×'),
     h('h2', {}, 'SKILLS & SKINS', h('small', {}, `${sockets} of ${MAX_SOCKETS} support sockets unlocked`)),
@@ -84,5 +95,7 @@ export function renderSkillsPanel(root, g, close) {
     h('h3', {}, 'Heralds'),
     h('div', { class: 'row' }, Object.keys(HERALDS).map(herald)),
     h('h3', {}, 'Skill skin — applies to every skill and herald'),
-    h('div', { class: 'row' }, Object.keys(SKINS).map(skin)));
+    h('div', { class: 'row' }, Object.keys(SKINS).map(skin)),
+    h('h3', {}, 'World textures'),
+    h('div', { class: 'row' }, PACK_IDS.map(pack)));
 }

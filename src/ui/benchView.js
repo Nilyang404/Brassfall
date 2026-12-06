@@ -1,4 +1,5 @@
 // Crafting bench column and the compact currency ledger.
+import { currencyIcon } from './icons.js';
 import { BASIC_IDS, CURRENCY, LEAGUE_IDS } from '../data/currency.js';
 import { h, withTip } from './dom.js';
 
@@ -15,7 +16,7 @@ export function renderLedger(p) {
   return h('div', { class: 'ledger' },
     h('span', { class: 'ledger-title' }, 'Currency'),
     ids.map(id => withTip(h('span', { class: `chip${count(p, id) ? '' : ' none'}` },
-      h('i', { style: `background:${CURRENCY[id].color}` }), String(count(p, id))), currencyTip(id, count(p, id)))));
+      currencyIcon(id), String(count(p, id))), currencyTip(id, count(p, id)))));
 }
 
 function currencyButton(ctx, id) {
@@ -25,7 +26,7 @@ function currencyButton(ctx, id) {
     class: `cur${held ? ' held' : ''}`, disabled: n < 1, style: `--c:${CURRENCY[id].color}`,
     onclick: () => ctx.hold(held ? null : id),
   },
-  h('i', {}), h('b', {}, CURRENCY[id].name), h('em', {}, `×${n}`), h('span', {}, CURRENCY[id].desc));
+  currencyIcon(id), h('b', {}, CURRENCY[id].name), h('em', {}, `×${n}`), h('span', {}, CURRENCY[id].desc));
 }
 
 /** Bench column: pick up a currency here, then click an item in the bag or on the character. */

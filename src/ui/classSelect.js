@@ -3,10 +3,12 @@ import { ASCENDANCIES, CLASSES, CLASS_IDS } from '../data/classes.js';
 import { HERALDS, SKILLS, SLOT_KEYS, SLOT_LABEL } from '../data/skills.js';
 import { describeSources } from '../data/text.js';
 import { $, h } from './dom.js';
+import { portrait } from './icons.js';
 
 function classCard(cls, pick) {
   const skills = SLOT_KEYS.filter(k => cls.slots[k] && SKILLS[cls.slots[k]]);
   return h('button', { class: 'class-card', style: `--c:${cls.color}`, onclick: () => pick(cls.id) },
+    portrait(cls.id),
     h('b', {}, cls.name),
     h('span', { class: 'fiction' }, cls.desc),
     h('span', { class: 'label' }, 'Innate'),
