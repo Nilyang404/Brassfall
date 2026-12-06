@@ -1,7 +1,8 @@
 // Builds a self-contained, statically hostable copy of the game in dist/.
-// Run: node tools/build-release.mjs
-// The only runtime dependency (three.js) is copied into dist/vendor, following its imports,
-// so the result needs no npm install and works on any static host.
+//   node tools/build-release.mjs            build dist/
+//   node tools/build-release.mjs --vendor   refresh vendor/three from node_modules
+// The only runtime dependency (three.js) is committed under vendor/three — just the files
+// the game reaches — so the repository itself runs on any static host with no install step.
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -10,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const THREE = join(ROOT, 'node_modules', 'three');
-const VENDOR = join(DIST, 'vendor', 'three');
+const VENDOR = join(ROOT, 'vendor', 'three');
 const SITE_FILES = ['style.css', 'style-items.css', 'style-classes.css', 'style-art.css'];
 const IMPORT_RE = /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]/g;
 
@@ -55,7 +56,23 @@ async function threeFiles(sources) {
   return [...seen];
 }
 
+/** Copy the three.js files the game uses out of node_modules into vendor/three. */
+async function vendor() {
+  const files = await threeFiles(await sourceFiles());
+  await rm(VENDOR, { recursive: true, force: true });
+  for (const file of files) {
+    const to = join(VENDOR, relative(THREE, file));
+    await mkdir(dirname(to), { recursive: true });
+    await cp(file, to);
+  }
+  await cp(join(THREE, 'LICENSE'), join(VENDOR, 'LICENSE'));
+  process.stdout.write(`Vendored ${files.length} three.js files into vendor/three
+`);
+}
+
 async function main() {
+  if (process.argv.includes('--vendor')) { await vendor(); return; }
+  if (!existsSync(join(VENDOR, 'build', 'three.module.js'))) throw new Error('vendor/three is missing — run: npm install && npm run vendor');
   const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
   await rm(DIST, { recursive: true, force: true });
   await mkdir(DIST, { recursive: true });
@@ -64,19 +81,10 @@ async function main() {
   for (const f of SITE_FILES) await cp(join(ROOT, f), join(DIST, f));
   await cp(join(ROOT, 'assets'), join(DIST, 'assets'), { recursive: true });
 
-  const vendored = await threeFiles(await sourceFiles());
-  for (const file of vendored) {
-    const to = join(VENDOR, relative(THREE, file));
-    await mkdir(dirname(to), { recursive: true });
-    await cp(file, to);
-  }
-  await cp(join(THREE, 'LICENSE'), join(VENDOR, 'LICENSE'));
-
+  await cp(join(ROOT, 'vendor'), join(DIST, 'vendor'), { recursive: true });
   const html = await readFile(join(ROOT, 'index.html'), 'utf8');
-  const map = '{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }';
-  const rewritten = html.replace(/\{\s*"imports"[^<]*\}/, map);
-  if (rewritten === html || !rewritten.includes('./vendor/three/')) throw new Error('import map not found in index.html');
-  await writeFile(join(DIST, 'index.html'), rewritten.replace('<title>Brassfall</title>', `<title>Brassfall — demo v${pkg.version}</title>`));
+  if (!html.includes('./vendor/three/')) throw new Error('index.html import map does not point at vendor/three');
+  await writeFile(join(DIST, 'index.html'), html.replace('<title>Brassfall</title>', `<title>Brassfall — demo v${pkg.version}</title>`));
 
   // Offline play: ES modules need http, so ship the tiny static server and a launcher.
   await cp(join(ROOT, 'server.js'), join(DIST, 'server.js'));
@@ -99,7 +107,7 @@ async function main() {
   ].join('\r\n'));
   await writeFile(join(DIST, '.nojekyll'), '');
 
-  process.stdout.write(`Built dist/ (v${pkg.version}): ${vendored.length} three.js files vendored\n`);
+  process.stdout.write(`Built dist/ (v${pkg.version})\n`);
 }
 
 main().catch(err => { process.stderr.write(`Build failed: ${err.message}\n`); process.exitCode = 1; });
