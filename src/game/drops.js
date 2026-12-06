@@ -16,6 +16,13 @@ export function dropItem(g, x, y, item) {
   if (item.rarity === 'unique') sfx('unique'); else if (item.rarity === 'rare') sfx('rare');
 }
 
+/** Drop an item the player threw away: it lies where it lands until picked up with F. */
+export function dropByHand(g, item) {
+  const p = g.player;
+  const spot = landingSpot(g, p.x, p.y);
+  g.loot.push({ x0: p.x, y0: p.y, x: spot.x, y: spot.y, t: 0, item, manual: true });
+}
+
 export function dropCurrency(g, x, y, id, count = 1) {
   if (!isCurrency(id) || !(count >= 1)) return;
   const spot = landingSpot(g, x, y);

@@ -122,3 +122,36 @@ export const scrapOne = (p, idx, rng = Math.random) => scrapBag(p, it => it === 
 export function describeGains(gained) {
   return Object.keys(gained).filter(isCurrency).map(id => `+${gained[id]} ${CURRENCY[id].name}`).join(', ');
 }
+
+const equipKind = slot => (slot === 'ring1' || slot === 'ring2' ? 'ring' : slot);
+
+/** Whether a location exists and could hold this item (equipment slots only take their own kind). */
+function accepts(p, loc, item) {
+  if (!loc) return false;
+  if (loc.area === 'inv') return Number.isInteger(loc.idx) && loc.idx >= 0 && loc.idx < p.inv.length;
+  if (loc.area === 'equip') return EQUIP_SLOTS.includes(loc.slot) && (!item || equipKind(loc.slot) === item.slot);
+  if (loc.area === 'stash') return validTab(loc.tab) && Number.isInteger(loc.idx) && loc.idx >= 0 && loc.idx < STASH_SIZE;
+  return false;
+}
+
+const sameLoc = (a, b) => a.area === b.area && a.idx === b.idx && a.slot === b.slot && a.tab === b.tab;
+
+/** Drag-and-drop move: put the item at `from` into `to`, swapping with whatever is there. */
+export function moveItem(p, from, to) {
+  const item = itemAt(p, from);
+  if (!item) return fail('Nothing there.');
+  if (!accepts(p, to, item)) return fail(to && to.area === 'equip' ? `That is not a ${equipKind(to.slot)}.` : 'It cannot go there.');
+  if (sameLoc(from, to)) return done({});
+  const other = itemAt(p, to);
+  if (other && !accepts(p, from, other)) return fail('Those two cannot swap places.');
+  const mid = { ...p, ...patchAt(p, from, other) };
+  const end = { ...mid, ...patchAt(mid, to, item) };
+  return done({ inv: end.inv, equip: end.equip, stash: end.stash });
+}
+
+/** Remove the item at a location (to drop it on the ground). The item is returned as `item`. */
+export function takeItem(p, loc) {
+  const item = itemAt(p, loc);
+  if (!item) return fail('Nothing there.');
+  return done(patchAt(p, loc, null), { item });
+}

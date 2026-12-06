@@ -6,6 +6,7 @@ import { CURRENCY_IDS, MAX_CURRENCY } from '../data/currency.js';
 import { PASSIVES } from '../data/passives.js';
 import { HERALDS, HERALD_RESERVE, SKILLS, SKILL_IDS, SLOT_KEYS, SUPPORTS, socketCount, supportFits } from '../data/skills.js';
 import { SKINS } from '../data/skins.js';
+import { sanitizeFilter } from '../systems/lootFilter.js';
 import { CLASSES, DEFAULT_CLASS, classSources } from '../data/classes.js';
 import { sanitizeAscension } from '../systems/ascend.js';
 
@@ -30,6 +31,7 @@ export function newPlayer(classId = DEFAULT_CLASS) {
     walk: 0, moving: false, healT: 0, manaT: 0, noManaT: 0,
     flasks: { life: 3, mana: 3, prog: 0 },
     currency: {}, stash: emptyStash(),
+    filter: sanitizeFilter(null), filterSeq: 0, sheetSeq: 0,
     classId: cls.id, ascendancy: null, ascNodes: [], ascPoints: 0, ascDepths: [],
     // context for conditional modifiers (see game/conditions.js)
     conds: {}, counts: {}, ctxKey: '', ctxT: 0, killTimes: [], lastHurt: -99, buffs: [], cds: {},
@@ -59,6 +61,7 @@ export function sheetSources(p, equip = p.equip) {
 
 /** Rebuild every derived stat from passives, gear, heralds and supports. */
 export function recompute(p) {
+  p.sheetSeq = (p.sheetSeq || 0) + 1;
   const sources = sheetSources(p);
   const ctx = { conds: p.conds || {}, counts: p.counts || {} };
   p.sheet = computeSheet(sources, p.level, ctx);
@@ -76,7 +79,7 @@ export function serializeGame(g) {
   return {
     v: SAVE_VERSION, depth: g.depth, level: p.level, xp: p.xp, slots: p.slots, supports: p.supports,
     heralds: p.heralds, skin: p.skin, equip: p.equip, inv: p.inv, passives: p.passives,
-    currency: p.currency, stash: p.stash,
+    currency: p.currency, stash: p.stash, filter: p.filter,
     classId: p.classId, ascendancy: p.ascendancy, ascNodes: p.ascNodes, ascDepths: p.ascDepths,
   };
 }
@@ -170,6 +173,7 @@ export function parseSave(raw) {
   }
   if (Array.isArray(d.inv)) p.inv = p.inv.map((_, i) => sanitizeItem(d.inv[i]));
   p.stash = loadStash(d.stash);
+  p.filter = sanitizeFilter(d.filter);
   p.currency = loadCurrency(d.currency);
   if (Array.isArray(d.passives)) {
     const unique = [...new Set(d.passives.filter(id => known(PASSIVES, id) && id !== 'start'))];

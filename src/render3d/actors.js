@@ -196,6 +196,7 @@ export function createActors(scene, vfx) {
     gems.begin();
     for (const l of g.loot) {
       const pos = lootPos(l), c2 = col(lootColor(l));
+      if (l.hidden) { gems.add(pos.x, pos.h, pos.y, 0, l.x, 3.4, 0.32, 0.33, 0.38); continue; }
       const notable = l.currency || (l.item.rarity !== 'normal' && l.item.rarity !== 'magic');
       gems.add(pos.x, pos.h + 4 + Math.sin(time * 4 + l.x) * 2.5, pos.y, 0, time * 2 + l.x, l.currency ? 5 : 6.5, c2.r, c2.g, c2.b);
       if (notable && l.t > 0.35) {

@@ -9,8 +9,10 @@ export function renderStash(ctx) {
   const list = p.stash[tab];
 
   const cell = (item, idx) => {
-    if (!item) return h('div', { class: 'cell empty' });
+    const loc = { area: 'stash', tab, idx };
+    if (!item) return h('div', { class: 'cell empty', ...ctx.dropOn(loc) });
     const el = h('div', {
+      ...ctx.dropOn(loc), ...ctx.drag(loc),
       class: `cell ${item.rarity}`,
       onclick: () => ctx.act(stashToBag(p, tab, idx), 'ui'),
       oncontextmenu: ev => ev.preventDefault(),

@@ -8,6 +8,7 @@ import { CURRENCY, addCurrency, isCurrency } from '../data/currency.js';
 import { equipSlotOf, recompute } from './state.js';
 import { updateCasting } from './skills.js';
 import { refreshConditions } from './conditions.js';
+import { passesFilter } from '../systems/lootFilter.js';
 
 const CAST_MOVE = 0.78; // movement speed kept while a skill is firing
 const FLASK_BURST = 0.15; // share of maximum healed the instant a flask is drunk
@@ -87,11 +88,41 @@ export function giveItem(g, item) {
   return true;
 }
 
+const MANUAL_REACH = 90;
+
+/** Mark each ground item as filtered or not; recomputed only when the filter or gear changes. */
+function applyFilter(g) {
+  const p = g.player, key = p.filterSeq * 1e6 + p.sheetSeq;
+  for (const l of g.loot) {
+    if (!l.item || l.fkey === key) continue;
+    l.fkey = key;
+    l.hidden = !passesFilter(l.item, p.filter, p.equip);
+  }
+}
+
+/** F picks up the nearest item that is not collected automatically (filtered or dropped by hand). */
+function takeByHand(g) {
+  const p = g.player;
+  let best = -1, bd = MANUAL_REACH;
+  g.loot.forEach((l, i) => {
+    if (!l.item || !(l.hidden || l.manual) || l.t < 0.35) return;
+    const d = Math.hypot(p.x - l.x, p.y - l.y);
+    if (d < bd) { bd = d; best = i; }
+  });
+  if (best < 0) return;
+  if (giveItem(g, g.loot[best].item)) { g.loot.splice(best, 1); sfx('pickup'); }
+  else { sfx('deny'); g.toasts.push('Inventory full'); }
+}
+
 export function updateLoot(g, dt) {
   const p = g.player;
+  applyFilter(g);
+  if (!p.dead && input.pressed.has('f')) takeByHand(g);
   for (let i = g.loot.length - 1; i >= 0; i--) {
     const l = g.loot[i];
     l.t += dt;
+    l.near = !!l.item && (l.hidden || l.manual) && Math.hypot(p.x - l.x, p.y - l.y) < MANUAL_REACH;
+    if (l.item && (l.hidden || l.manual)) continue;
     if (p.dead || l.t < 0.5 || Math.hypot(p.x - l.x, p.y - l.y) > 54) continue;
     if (l.currency) {
       const { id, count } = l.currency;

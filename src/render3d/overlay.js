@@ -42,10 +42,12 @@ export function drawOverlay(ctx, w, h, g, project) {
 
   ctx.font = `13px ${FONT}`;
   for (const l of g.loot) {
-    if (l.t < 0.35 || (l.item && l.item.rarity === 'normal')) continue;
+    if (l.t < 0.35) continue;
+    // filtered items stay unlabelled until you stand next to them; plain normals never get a label
+    if (l.item && !l.near && (l.hidden || (l.item.rarity === 'normal' && !l.manual))) continue;
     const s = project(l.x, 34, l.y);
     if (!s.ok) continue;
-    const text = l.item ? l.item.name : `${l.currency.count > 1 ? l.currency.count + '× ' : ''}${(CURRENCY[l.currency.id] || {}).name || l.currency.id}`;
+    const text = l.item ? `${l.near ? '[F] ' : ''}${l.item.name}` : `${l.currency.count > 1 ? l.currency.count + '× ' : ''}${(CURRENCY[l.currency.id] || {}).name || l.currency.id}`;
     const color = lootColor(l), tw = ctx.measureText(text).width + 12;
     ctx.fillStyle = 'rgba(0,0,0,0.78)';
     ctx.fillRect(s.x - tw / 2, s.y - 13, tw, 18);

@@ -2,8 +2,11 @@
 import { sfx } from '../core/audio.js';
 import { CURRENCY, isCurrency } from '../data/currency.js';
 import {
-  bagToStash, craftAt, craftBlockerAt, describeGains, equipFromBag, equipTarget, scrapBag, scrapOne, sortBag, unequipToBag,
+  bagToStash, craftAt, craftBlockerAt, describeGains, equipFromBag, equipTarget, moveItem, scrapBag, scrapOne, sortBag, takeItem, unequipToBag,
 } from '../systems/inventory.js';
+import { sanitizeFilter } from '../systems/lootFilter.js';
+import { dropByHand } from '../game/drops.js';
+import { renderFilter } from './filterView.js';
 import { itemScore } from '../systems/loot.js';
 import { equipSlotOf, recompute } from '../game/state.js';
 import { h, hideTip, withTip } from './dom.js';
@@ -14,11 +17,23 @@ import { renderStash } from './stashView.js';
 export { itemTip };
 
 const EQUIP_LAYOUT = [null, 'helm', 'amulet', 'weapon', 'body', 'gloves', 'ring1', 'boots', 'ring2'];
-const TABS = [['char', 'Attributes'], ['stash', 'Stash'], ['bench', 'Crafting']];
+const TABS = [['char', 'Attributes'], ['stash', 'Stash'], ['bench', 'Crafting'], ['filter', 'Loot filter']];
 const SCRAP_RARITIES = ['normal', 'magic', 'rare'];
 
 // View state survives re-renders and reopening the panel; it is never saved.
-const ui = { tab: 'char', stashTab: 0, held: null, armed: null, msg: null };
+const ui = { tab: 'char', stashTab: 0, held: null, armed: null, msg: null, drag: null };
+
+// Dropping a dragged item anywhere outside the panel throws it on the ground. The window
+// listeners are installed once; `discard` always points at the latest render's handler.
+let discard = null, discardInstalled = false;
+const setDragging = on => { if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('dragging-item', on); };
+function installDiscard(root) {
+  if (discardInstalled || typeof window === 'undefined' || !window.addEventListener) return;
+  discardInstalled = true;
+  const outside = ev => ui.drag && !(root.contains && root.contains(ev.target));
+  window.addEventListener('dragover', ev => { if (outside(ev)) ev.preventDefault(); });
+  window.addEventListener('drop', ev => { if (outside(ev) && discard) { ev.preventDefault(); discard(); } });
+}
 
 const pct = v => `${Math.round(v)}%`;
 
@@ -41,7 +56,9 @@ const HINTS = {
   char: 'Click a bag item to equip it, Shift-click to stash it, right-click to scrap it. ▲ marks a likely upgrade; hover to see exactly what would change.',
   stash: 'Click a bag item to store it in the open stash tab, Shift-click to equip it, right-click to scrap it.',
   bench: 'With a currency held, click an item to use it. Green items accept it; dimmed ones do not, and their tooltip says why.',
+  filter: 'The filter decides what you pick up by walking over it. Nothing is destroyed: filtered items stay on the ground, dimmed.',
 };
+const DRAG_HINT = ' Drag items to rearrange, equip or stash them; drag one out of the panel to drop it on the ground.';
 
 export function renderCharPanel(root, g, close) {
   const p = g.player;
@@ -66,8 +83,35 @@ export function renderCharPanel(root, g, close) {
     refresh();
     return res.ok;
   };
+  // drag and drop: any cell is a target; cells holding an item are also sources
+  const endDrag = () => { ui.drag = null; setDragging(false); };
+  const drag = loc => (crafting ? {} : {
+    draggable: 'true',
+    ondragstart: ev => { ui.drag = loc; if (ev.dataTransfer) { ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', 'item'); } hideTip(); setDragging(true); },
+    ondragend: endDrag,
+  });
+  const dropOn = loc => ({
+    ondragover: ev => { if (ui.drag) { ev.preventDefault(); if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move'; } },
+    ondrop: ev => {
+      if (!ui.drag) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const from = ui.drag;
+      endDrag();
+      act(moveItem(p, from, loc), 'ui');
+    },
+  });
+  discard = () => {
+    const from = ui.drag;
+    endDrag();
+    const res = takeItem(p, from);
+    if (res.ok) dropByHand(g, res.item);
+    act(res, 'thump', res.ok ? `Dropped ${res.item.name} at your feet. Press F beside it to pick it back up.` : null);
+  };
+  installDiscard(root);
+  const setFilter = patch => { p.filter = sanitizeFilter({ ...p.filter, ...patch }); p.filterSeq++; g.dirty = true; sfx('ui'); rerender(); };
+
   const ctx = {
-    p, g, ui, act,
+    p, g, ui, act, drag, dropOn, setFilter,
     hold: id => { ui.held = id; ui.armed = null; say(null); sfx('ui'); rerender(); },
     setStashTab: t => { ui.stashTab = t; sfx('ui'); rerender(); },
   };
@@ -97,6 +141,7 @@ export function renderCharPanel(root, g, close) {
     const loc = { area: 'equip', slot };
     const cs = item && craftState(loc);
     const cell = h('div', {
+      ...dropOn(loc), ...(item ? drag(loc) : {}),
       class: `cell ${item ? item.rarity : 'empty'}${cs ? cs.cls : ''}`,
       onclick: () => { if (!item) return; if (crafting) craft(loc); else act(unequipToBag(p, slot), 'ui'); },
       oncontextmenu: ev => { ev.preventDefault(); if (crafting) ctx.hold(null); },
@@ -105,7 +150,7 @@ export function renderCharPanel(root, g, close) {
   };
 
   const bagCell = (item, idx) => {
-    if (!item) return h('div', { class: 'cell empty' });
+    if (!item) return h('div', { class: 'cell empty', ...dropOn({ area: 'inv', idx }) });
     const loc = { area: 'inv', idx };
     const cs = craftState(loc);
     const target = equipTarget(p, item);
@@ -115,6 +160,7 @@ export function renderCharPanel(root, g, close) {
     const heading = cs ? cs.heading : ui.tab === 'stash' ? 'Click to stash · Shift-click to equip · right-click to scrap'
       : 'Click to equip · Shift-click to stash · right-click to scrap';
     const cell = h('div', {
+      ...dropOn(loc), ...drag(loc),
       class: `cell ${item.rarity}${cs ? cs.cls : ''}`,
       onclick: ev => {
         if (crafting) craft(loc);
@@ -133,7 +179,7 @@ export function renderCharPanel(root, g, close) {
       ui.armed === rarity ? `Confirm ${n}` : `${rarity} (${n})`);
   };
 
-  const side = ui.tab === 'stash' ? renderStash(ctx) : ui.tab === 'bench' ? renderBench(ctx)
+  const side = ui.tab === 'stash' ? renderStash(ctx) : ui.tab === 'bench' ? renderBench(ctx) : ui.tab === 'filter' ? renderFilter(ctx)
     : h('div', {}, h('h3', {}, 'Attributes'), h('div', { class: 'stats' }, statRows(p).map(([k, v]) => h('div', {}, h('span', {}, k), h('span', {}, String(v))))));
 
   root.replaceChildren(
@@ -148,7 +194,7 @@ export function renderCharPanel(root, g, close) {
         h('div', { class: 'inv-tools' },
           h('button', { class: 'btn', onclick: () => act(sortBag(p), 'ui') }, 'Sort'),
           h('span', {}, 'Scrap all:'), SCRAP_RARITIES.map(scrapButton)),
-        h('div', { class: 'hint' }, `${HINTS[ui.tab]} Scrapping sometimes salvages basic currency. Items are picked up by walking over them.`)),
+        h('div', { class: 'hint' }, `${HINTS[ui.tab]}${ui.tab === 'bench' ? '' : DRAG_HINT}`)),
       side),
     renderLedger(p));
 }
