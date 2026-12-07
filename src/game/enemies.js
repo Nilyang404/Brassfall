@@ -2,13 +2,14 @@
 import { TAU, rand, randInt, weighted } from '../core/util.js';
 import { HOSTILE } from '../data/skins.js';
 import { THREAD_PACKS } from '../data/zones.js';
-import { burst, emit } from '../fx/particles.js';
+import { burst } from '../fx/particles.js';
 import { TILE, hasLOS, moveCircle, openPointNear } from './world.js';
-import { hurtPlayer, killEnemy } from './combat.js';
+import { hurtPlayer, killEnemy, tickAilments, updateMonsterMods } from './combat.js';
 import { spawnEnemy } from './spawn.js';
-import { step } from './moves.js';
+import { chillOf, step } from './moves.js';
 import { AI } from './ai.js';
 import { bossAI } from './bosses.js';
+import { allyTurn, catchProjectile, playerUnseen } from './allyAggro.js';
 
 export { spawnEnemy };
 
@@ -64,21 +65,9 @@ export function populate(g) {
   spawnEndFight(g, zone);
 }
 
-/** Damage-over-time effects. Returns true if the monster died. */
-function tickAilments(g, e, dt) {
-  if (e.invuln) { e.burn = null; e.wither = null; return false; }
-  if (e.burn) {
-    e.life -= e.burn.dps * dt;
-    e.burn.t -= dt;
-    if (Math.random() < dt * 14) emit(g.ps, { x: e.x + rand(-e.r, e.r), y: e.y + rand(-e.r, e.r), vx: rand(-15, 15), vy: rand(-90, -40), life: 0.45, size: 9, kind: 'glow', color: '#ff7a2a', drag: 1, rot: 0, vr: 0 });
-    if (e.burn.t <= 0) e.burn = null;
-  }
-  if (e.wither) {
-    e.life -= e.wither.dps * dt;
-    e.wither.t -= dt;
-    if (Math.random() < dt * 8) emit(g.ps, { x: e.x + rand(-e.r, e.r), y: e.y + rand(-e.r, e.r), vx: rand(-10, 10), vy: rand(20, 60), life: 0.5, size: 7, kind: 'smoke', color: '#3fd0c0', drag: 1, rot: 0, vr: 0 });
-    if (e.wither.t <= 0) e.wither = null;
-  }
+/** Ailment timers and damage over time. Returns true if the monster died. */
+function tickDots(g, e, dt) {
+  tickAilments(g, e, dt);
   if (e.life > 0) return false;
   killEnemy(g, e);
   return true;
@@ -88,7 +77,12 @@ function tickAilments(g, e, dt) {
 function tickFrozen(g, e, dt) {
   e.flash -= dt;
   e.kx = 0; e.ky = 0;
-  tickAilments(g, e, dt);
+  if (e.freeze > 0) e.freeze -= dt;
+  tickDots(g, e, dt);
+}
+
+function sparkShock(g, e, dt) {
+  if (e.shock > 0 && Math.random() < dt * 6) burst(g.ps, e.x, e.y, { n: 1, kind: 'spark', color: '#8fe0ff', speed: [80, 200], life: [0.1, 0.2], size: [2, 4] });
 }
 
 /** Scripted walk for league monsters: e.march = { x, y, stop } replaces the normal AI. */
@@ -103,26 +97,27 @@ export function updateEnemies(g, dt) {
   const p = g.player, L = g.level;
   const awake = [];
   let anyDead = false;
+  updateMonsterMods(g, dt);
   for (const e of g.enemies) {
     if (e.dead) { anyDead = true; continue; }
-    if (e.frozen) { tickFrozen(g, e, dt); continue; }
+    if (e.frozen || e.freeze > 0) { tickFrozen(g, e, dt); continue; }
     const d = Math.hypot(p.x - e.x, p.y - e.y);
     if (!e.awake) {
       e.wakeT -= dt;
       if (e.wakeT <= 0) {
         e.wakeT = 0.3;
-        if (d < 620 && (d < 240 || hasLOS(L, e.x, e.y, p.x, p.y))) e.awake = true;
+        if (d < 620 && !playerUnseen(g) && (d < 240 || hasLOS(L, e.x, e.y, p.x, p.y))) e.awake = true;
       }
       if (!e.awake) continue;
     }
     if (d > 1700 && e.def.ai !== 'boss' && !e.march) { e.awake = false; continue; }
     awake.push(e);
-    e.anim += dt; e.flash -= dt; e.atkT -= dt * (e.chill > 0 ? 0.75 : 1); e.shock -= dt;
+    e.anim += dt; e.flash -= dt; e.atkT -= dt * chillOf(e);
     e.losT -= dt;
     if (e.losT <= 0) { e.losT = rand(0.2, 0.35); e.los = hasLOS(L, e.x, e.y, p.x, p.y); }
-    e.chill -= dt;
-    if ((e.burn || e.wither) && tickAilments(g, e, dt)) continue;
-    if (e.shock > 0 && Math.random() < dt * 6) burst(g.ps, e.x, e.y, { n: 1, kind: 'spark', color: '#8fe0ff', speed: [80, 200], life: [0.1, 0.2], size: [2, 4] });
+    const x0 = e.x, y0 = e.y;
+    if (tickDots(g, e, dt)) continue;
+    sparkShock(g, e, dt);
     if (e.kx || e.ky) {
       moveCircle(L, e, e.kx * dt, e.ky * dt);
       const k = Math.max(0, 1 - 9 * dt);
@@ -130,7 +125,8 @@ export function updateEnemies(g, dt) {
       if (Math.abs(e.kx) + Math.abs(e.ky) < 4) { e.kx = 0; e.ky = 0; }
     }
     if (e.march) march(g, e, dt);
-    else if (!p.dead) BEHAVIOUR[e.def.ai](g, e, dt, d);
+    else if (!p.dead && !allyTurn(g, e, dt, d)) BEHAVIOUR[e.def.ai](g, e, dt, d);
+    e.mv = e.x !== x0 || e.y !== y0; // bleeding hurts more while moving
   }
   // soft separation so packs spread instead of stacking
   for (let i = 0; i < awake.length; i++) {
@@ -160,9 +156,11 @@ export function updateEnemyProjectiles(g, dt) {
     if (tx < 0 || ty < 0 || tx >= L.w || ty >= L.h || !L.tiles[ty * L.w + tx]) {
       dead = true;
       burst(g.ps, b.x, b.y, { n: 3, kind: 'spark', color: b.color || HOSTILE.primary, speed: [60, 200], life: [0.1, 0.25], size: [2, 4] });
+    } else if (catchProjectile(g, b)) {
+      dead = true; // a minion or totem stood in the way
     } else if (!p.dead && p.iframes <= 0 && Math.hypot(p.x - b.x, p.y - b.y) < b.r + p.r * 0.75) {
       dead = true;
-      hurtPlayer(g, b.dmg, b.el || 'phys');
+      hurtPlayer(g, b.dmg, b.el || 'phys', b.kind || 'attack', b.src || null);
     }
     if (dead) { g.eproj[i] = g.eproj[g.eproj.length - 1]; g.eproj.pop(); }
   }

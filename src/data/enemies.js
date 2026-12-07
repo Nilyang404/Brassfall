@@ -46,7 +46,7 @@ export const ENEMIES = {
   hydra: boss('Hydra of Lerna', 'Keeper of the First Fire', 1500, 12, 0, 60, 180, '#1f4a44', '#ff9a3a'),
   minotaur: boss('Asterion the Minotaur', 'Keeper of the Second Fire', 1700, 15, 95, 40, 220, '#3a2a22', '#ffb04a'),
   medusa: boss('Medusa', 'Keeper of the Third Fire', 1400, 16, 115, 30, 240, '#7f9a8c', '#ffe27a'),
-  eagle: boss('Aetos Kaukasios', "Zeus's Instrument", 2600, 17, 180, 55, 400, '#a9772f', '#bfe9ff'),
+  eagle: boss('Aetos Kaukasios', "Zeus's Instrument", 2200, 17, 180, 55, 400, '#a9772f', '#bfe9ff'),
   charon: boss('Charon', 'The Ferryman', 1500, 14, 90, 34, 280, '#6b6256', '#7dff9a'),
   cerberus: boss('Cerberus', 'Warden of the Gate', 2200, 16, 130, 60, 360, '#17151a', '#ff6a1f'),
   erinyes: boss('The Erinyes', 'Hunters of Oathbreakers', 2400, 15, 150, 26, 420, '#151316', '#c22f2f'),
@@ -70,7 +70,8 @@ export const BOSS_IDS = Object.keys(ENEMIES).filter(id => ENEMIES[id].ai === 'bo
 
 // Per-level growth. Life and experience follow the design's numbers table (DesignDoc/docs/08);
 // damage grows slower than its 1.10 because player life here comes mostly from gear and levels.
-export const LIFE_GROWTH = 1.15;
+// v0.4: 1.15 → 1.14, because monsters now resist and wear armour (≈ 10–30% mitigation by Act III).
+export const LIFE_GROWTH = 1.14;
 export const DMG_GROWTH = 1.075;
 export const XP_GROWTH = 1.13;
 
@@ -81,9 +82,6 @@ export const RARITY = {
   boss: { life: 1, dmg: 1, scale: 1, xp: 1, mods: 0 },
 };
 
-export const MONSTER_MODS = {
-  fast: { name: 'Fast', speed: 1.4, atk: 0.7 },
-  tough: { name: 'Tough', life: 1.6 },
-  deadly: { name: 'Deadly', dmg: 1.4 },
-  volatile: { name: 'Volatile' },
-};
+// Resistances, armour and damage mixes: data/monsterProfiles.js. Magic/rare modifiers: data/monsterMods.js.
+export { MONSTER_MODS, MONSTER_MOD_IDS } from './monsterMods.js';
+export { PROFILES, profileOf } from './monsterProfiles.js';

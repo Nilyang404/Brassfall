@@ -1,0 +1,479 @@
+{
+ "settings": "MOSS-Image int8 + KOOK LoRA 1.0, 25 steps, cfg 3, er_sde, 1024x1024 -> 256x256 JPEG q90; see tools/texture-prompts.md",
+ "icons": {
+  "achillesHeel": {
+   "file": "achillesHeel.jpg",
+   "seed": 10357,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a bare human heel and ankle, no shoe, pierced through by a single arrow, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": true
+  },
+  "aconite": {
+   "file": "aconite.jpg",
+   "seed": 9364,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a purple wolfsbane flower with a dripping root, painted in teal, sickly sea-green and black. The background inside and outside the ring is flat dark teal-black.",
+   "regenerated": false
+  },
+  "antaeus": {
+   "file": "antaeus.jpg",
+   "seed": 9350,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: two arms locked in a wrestling grip over cracked earth, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "antiphon": {
+   "file": "antiphon.jpg",
+   "seed": 9310,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: two facing singing masks with a doubled sound wave, painted in white and electric violet with deep indigo. The background inside and outside the ring is flat dark indigo.",
+   "regenerated": false
+  },
+  "atropos": {
+   "file": "atropos.jpg",
+   "seed": 9349,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a pair of golden shears cutting a thread, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "barbedBronze": {
+   "file": "barbedBronze.jpg",
+   "seed": 9363,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a barbed bronze spearhead dripping red, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "bloodLibation": {
+   "file": "bloodLibation.jpg",
+   "seed": 9331,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a bronze bowl collecting a drop of blood, painted in ember orange, deep red and charcoal. The background inside and outside the ring is flat dark red-brown.",
+   "regenerated": false
+  },
+  "boreasBreath": {
+   "file": "boreasBreath.jpg",
+   "seed": 9336,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a puffing north wind face blowing ice flakes, painted in pale ice blue, white and deep navy. The background inside and outside the ring is flat dark navy blue.",
+   "regenerated": false
+  },
+  "briareos": {
+   "file": "briareos.jpg",
+   "seed": 10325,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: three muscular arms with clenched fists radiating outward from one centre point like a fan, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": true
+  },
+  "chain": {
+   "file": "chain.jpg",
+   "seed": 9315,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: three links of a bronze chain bending around, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "chargeCoupling": {
+   "file": "chargeCoupling.jpg",
+   "seed": 9348,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a running greave with motion lines, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "closeQuarters": {
+   "file": "closeQuarters.jpg",
+   "seed": 9320,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: an arrowhead touching a target with a bull-eye ring, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "combustion": {
+   "file": "combustion.jpg",
+   "seed": 9339,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a branding iron with a flaming tip, painted in ember orange, deep red and charcoal. The background inside and outside the ring is flat dark red-brown.",
+   "regenerated": false
+  },
+  "cyclopeanForce": {
+   "file": "cyclopeanForce.jpg",
+   "seed": 9345,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a huge single eye above a massive stone block, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "deadfall": {
+   "file": "deadfall.jpg",
+   "seed": 9304,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a propped log deadfall trap with a trigger stick, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "delphicInsight": {
+   "file": "delphicInsight.jpg",
+   "seed": 9358,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a bronze tripod with a curl of oracle vapour, painted in white and electric violet with deep indigo. The background inside and outside the ring is flat dark indigo.",
+   "regenerated": false
+  },
+  "desperation": {
+   "file": "desperation.jpg",
+   "seed": 9352,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a cracked heart with a dagger, painted in ember orange, deep red and charcoal. The background inside and outside the ring is flat dark red-brown.",
+   "regenerated": false
+  },
+  "discharge": {
+   "file": "discharge.jpg",
+   "seed": 9361,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a thunderbolt striking a crackling bronze rod, painted in white and electric violet with deep indigo. The background inside and outside the ring is flat dark indigo.",
+   "regenerated": false
+  },
+  "dragonsTeeth": {
+   "file": "dragonsTeeth.jpg",
+   "seed": 10301,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a single large curved pointed white dragon fang tooth half buried point-up in dark soil, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": true
+  },
+  "earthbornVigour": {
+   "file": "earthbornVigour.jpg",
+   "seed": 9372,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a sprouting seed with a bone root, painted in bone white and pale bone-green with dark olive-black. The background inside and outside the ring is flat dark green-black.",
+   "regenerated": false
+  },
+  "echo": {
+   "file": "echo.jpg",
+   "seed": 10326,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a heavy fist-shaped crack of split earth in the middle with two jagged shockwave rings spreading out around it, seen from above, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": true
+  },
+  "emberOffering": {
+   "file": "emberOffering.jpg",
+   "seed": 9335,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a burning ember coal in a small offering dish, painted in ember orange, deep red and charcoal. The background inside and outside the ring is flat dark red-brown.",
+   "regenerated": false
+  },
+  "fieldOfHerms": {
+   "file": "fieldOfHerms.jpg",
+   "seed": 9379,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: three small stone herm pillars in a row, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "finisher": {
+   "file": "finisher.jpg",
+   "seed": 9355,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: an axe blade over a nearly cut thread, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "flashCycle": {
+   "file": "flashCycle.jpg",
+   "seed": 9368,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a short candle with a big flame, painted in ember orange, deep red and charcoal. The background inside and outside the ring is flat dark red-brown.",
+   "regenerated": false
+  },
+  "frostbite": {
+   "file": "frostbite.jpg",
+   "seed": 9362,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a frozen hand with frost-bitten fingertips, painted in pale ice blue, white and deep navy. The background inside and outside the ring is flat dark navy blue.",
+   "regenerated": false
+  },
+  "furiesLash": {
+   "file": "furiesLash.jpg",
+   "seed": 9373,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a coiled whip with snake-headed lashes, painted in bone white and pale bone-green with dark olive-black. The background inside and outside the ring is flat dark green-black.",
+   "regenerated": false
+  },
+  "gastraphetes": {
+   "file": "gastraphetes.jpg",
+   "seed": 10303,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a loaded ancient Greek crossbow with a curved bow arm and a bolt, mounted on a short wooden post, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": true
+  },
+  "hailOfShafts": {
+   "file": "hailOfShafts.jpg",
+   "seed": 9314,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: five arrowheads in a wide fan, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "hairTrigger": {
+   "file": "hairTrigger.jpg",
+   "seed": 9377,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: an open watchful eye over a sprung trap, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "heavyShaft": {
+   "file": "heavyShaft.jpg",
+   "seed": 9319,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a thick arrow with a heavy bronze weight on it, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "heavySwing": {
+   "file": "heavySwing.jpg",
+   "seed": 9346,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a heavy bronze mace head with impact lines, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "hundredHands": {
+   "file": "hundredHands.jpg",
+   "seed": 9311,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: many arms fanning out from one shoulder each holding a fist, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "hydraFork": {
+   "file": "hydraFork.jpg",
+   "seed": 9317,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: an arrow splitting into two serpent heads, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "ichor": {
+   "file": "ichor.jpg",
+   "seed": 9343,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a single golden drop of divine blood, painted in white and electric violet with deep indigo. The background inside and outside the ring is flat dark indigo.",
+   "regenerated": false
+  },
+  "kairos": {
+   "file": "kairos.jpg",
+   "seed": 10305,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a bronze hourglass split exactly in the middle by a jagged lightning bolt, painted in white and electric violet with deep indigo. The background inside and outside the ring is flat dark indigo.",
+   "regenerated": true
+  },
+  "keraunosShard": {
+   "file": "keraunosShard.jpg",
+   "seed": 9337,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a broken shard of a thunderbolt, painted in white and electric violet with deep indigo. The background inside and outside the ring is flat dark indigo.",
+   "regenerated": false
+  },
+  "keres": {
+   "file": "keres.jpg",
+   "seed": 9306,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a dark winged death spirit diving with claws, painted in teal, sickly sea-green and black. The background inside and outside the ring is flat dark teal-black.",
+   "regenerated": false
+  },
+  "lastLibation": {
+   "file": "lastLibation.jpg",
+   "seed": 9309,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a tipped libation bowl pouring dark wine, painted in teal, sickly sea-green and black. The background inside and outside the ring is flat dark teal-black.",
+   "regenerated": false
+  },
+  "lethe": {
+   "file": "lethe.jpg",
+   "seed": 9342,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a dark river wave curling inside the ring, painted in teal, sickly sea-green and black. The background inside and outside the ring is flat dark teal-black.",
+   "regenerated": false
+  },
+  "lynkeus": {
+   "file": "lynkeus.jpg",
+   "seed": 9356,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a keen eye with a crosshair-like star pupil, painted in white and electric violet with deep indigo. The background inside and outside the ring is flat dark indigo.",
+   "regenerated": false
+  },
+  "lyssa": {
+   "file": "lyssa.jpg",
+   "seed": 9359,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a snarling rabid wolf head, painted in ember orange, deep red and charcoal. The background inside and outside the ring is flat dark red-brown.",
+   "regenerated": false
+  },
+  "maenadFrenzy": {
+   "file": "maenadFrenzy.jpg",
+   "seed": 9374,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a wild-haired maenad mask with ivy and torn cloth, painted in bone white and pale bone-green with dark olive-black. The background inside and outside the ring is flat dark green-black.",
+   "regenerated": false
+  },
+  "magnify": {
+   "file": "magnify.jpg",
+   "seed": 9322,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: concentric rings expanding outward, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "massedRanks": {
+   "file": "massedRanks.jpg",
+   "seed": 9318,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: three arrows flying side by side in parallel, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "mastersTouch": {
+   "file": "mastersTouch.jpg",
+   "seed": 9332,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: an open palm with a laurel sprig above it, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "multishot": {
+   "file": "multishot.jpg",
+   "seed": 9313,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: three arrowheads fanning out from one point, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "museBreath": {
+   "file": "museBreath.jpg",
+   "seed": 9333,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a pan flute with a curl of breath, painted in white and electric violet with deep indigo. The background inside and outside the ring is flat dark indigo.",
+   "regenerated": false
+  },
+  "nekyia": {
+   "file": "nekyia.jpg",
+   "seed": 9371,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a blood-filled pit with ghostly hands reaching up, painted in bone white and pale bone-green with dark olive-black. The background inside and outside the ring is flat dark green-black.",
+   "regenerated": false
+  },
+  "nemesisDue": {
+   "file": "nemesisDue.jpg",
+   "seed": 9308,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a balance scale with a sword through one pan, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "nessosBlood": {
+   "file": "nessosBlood.jpg",
+   "seed": 9365,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a centaur-hoof shaped vial leaking dark blood, painted in teal, sickly sea-green and black. The background inside and outside the ring is flat dark teal-black.",
+   "regenerated": false
+  },
+  "nostos": {
+   "file": "nostos.jpg",
+   "seed": 9321,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a curved arrow looping back toward its origin like a returning ship, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "nousSurge": {
+   "file": "nousSurge.jpg",
+   "seed": 9334,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a stylised eye with a spiral wave rising from it, painted in white and electric violet with deep indigo. The background inside and outside the ring is flat dark indigo.",
+   "regenerated": false
+  },
+  "overpressure": {
+   "file": "overpressure.jpg",
+   "seed": 9330,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a crown placed above a mountain peak, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "overstock": {
+   "file": "overstock.jpg",
+   "seed": 9376,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a row of small spears standing in ranks, painted in bone white and pale bone-green with dark olive-black. The background inside and outside the ring is flat dark green-black.",
+   "regenerated": false
+  },
+  "pierce": {
+   "file": "pierce.jpg",
+   "seed": 9316,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: an arrow passing through three rings, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "pressureFeed": {
+   "file": "pressureFeed.jpg",
+   "seed": 9370,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a lyre string vibrating with growing waves, painted in pale ice blue, white and deep navy. The background inside and outside the ring is flat dark navy blue.",
+   "regenerated": false
+  },
+  "pyrrhicStep": {
+   "file": "pyrrhicStep.jpg",
+   "seed": 9328,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a dancing foot with a small round shield, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "quickTongue": {
+   "file": "quickTongue.jpg",
+   "seed": 9329,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a stylised open mouth with a fast spiral of breath, painted in white and electric violet with deep indigo. The background inside and outside the ring is flat dark indigo.",
+   "regenerated": false
+  },
+  "ramrod": {
+   "file": "ramrod.jpg",
+   "seed": 9347,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a ram-headed battering ram, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "restlessShades": {
+   "file": "restlessShades.jpg",
+   "seed": 9375,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a small hooded shade rising out of a struck shield, painted in bone white and pale bone-green with dark olive-black. The background inside and outside the ring is flat dark green-black.",
+   "regenerated": false
+  },
+  "rimeTemper": {
+   "file": "rimeTemper.jpg",
+   "seed": 9341,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a blade with a thick frost crust on its edge, painted in pale ice blue, white and deep navy. The background inside and outside the ring is flat dark navy blue.",
+   "regenerated": false
+  },
+  "rollingThunder": {
+   "file": "rollingThunder.jpg",
+   "seed": 9351,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a stack of three skulls, painted in ember orange, deep red and charcoal. The background inside and outside the ring is flat dark red-brown.",
+   "regenerated": false
+  },
+  "scatterSeed": {
+   "file": "scatterSeed.jpg",
+   "seed": 9378,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a hand scattering three seeds in an arc, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "scythingSweep": {
+   "file": "scythingSweep.jpg",
+   "seed": 9324,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a curved scythe blade sweeping a wide arc, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "sealedPithos": {
+   "file": "sealedPithos.jpg",
+   "seed": 9312,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a large sealed clay storage jar with three wax seals, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "siphon": {
+   "file": "siphon.jpg",
+   "seed": 9369,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a bronze cup catching a red stream, painted in ember orange, deep red and charcoal. The background inside and outside the ring is flat dark red-brown.",
+   "regenerated": false
+  },
+  "slowBurn": {
+   "file": "slowBurn.jpg",
+   "seed": 9367,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a long burning candle, painted in ember orange, deep red and charcoal. The background inside and outside the ring is flat dark red-brown.",
+   "regenerated": false
+  },
+  "sophrosyne": {
+   "file": "sophrosyne.jpg",
+   "seed": 9344,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a balanced pair of scales with a single candle, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "stoke": {
+   "file": "stoke.jpg",
+   "seed": 9360,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a hand feeding a log into flames, painted in ember orange, deep red and charcoal. The background inside and outside the ring is flat dark red-brown.",
+   "regenerated": false
+  },
+  "stormcall": {
+   "file": "stormcall.jpg",
+   "seed": 9340,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a spear tip caught by a lightning bolt, painted in white and electric violet with deep indigo. The background inside and outside the ring is flat dark indigo.",
+   "regenerated": false
+  },
+  "strophe": {
+   "file": "strophe.jpg",
+   "seed": 9307,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a lyre with a looping circular arrow of sound, painted in pale ice blue, white and deep navy. The background inside and outside the ring is flat dark navy blue.",
+   "regenerated": false
+  },
+  "stygianDraught": {
+   "file": "stygianDraught.jpg",
+   "seed": 9338,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a black cup brimming with dark teal river water, painted in teal, sickly sea-green and black. The background inside and outside the ring is flat dark teal-black.",
+   "regenerated": false
+  },
+  "swift": {
+   "file": "swift.jpg",
+   "seed": 10327,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a bare human foot in mid-run with a small white feathered wing at the ankle, speed lines, no shoes, painted in white and electric violet with deep indigo. The background inside and outside the ring is flat dark indigo.",
+   "regenerated": true
+  },
+  "tantalos": {
+   "file": "tantalos.jpg",
+   "seed": 9366,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a fruit branch just out of reach above a hand, painted in teal, sickly sea-green and black. The background inside and outside the ring is flat dark teal-black.",
+   "regenerated": false
+  },
+  "tightTolerance": {
+   "file": "tightTolerance.jpg",
+   "seed": 9323,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: rings collapsing inward to a single point, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "unbowed": {
+   "file": "unbowed.jpg",
+   "seed": 9353,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: an unbroken laurel crown, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "wardensBane": {
+   "file": "wardensBane.jpg",
+   "seed": 9354,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a toppled giant helm with a spear through it, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  },
+  "waysideHerm": {
+   "file": "waysideHerm.jpg",
+   "seed": 9302,
+   "prompt": "Game icon. Stylised American comic book toon game icon, dark ancient Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold clean black ink outlines, centred and filling most of the square, and inside the ring one simple bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes, minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no text, no letters, no UI. The symbol inside the ring: a small square stone herm pillar with a carved face, painted in warm bronze and bone ivory with dark umber. The background inside and outside the ring is flat dark umber brown.",
+   "regenerated": false
+  }
+ }
+}

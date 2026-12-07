@@ -22,7 +22,7 @@ function skyBolt(g, e) {
     addFx(g, { kind: 'flash', dur: 0.2, x, y, r: CASTER_R * 1.4, color });
     addFx(g, { kind: 'ring', dur: 0.3, x, y, r0: 10, r1: CASTER_R, color, width: 4, style: 'smooth', rot: 0, spin: 0 });
     sfx('zap');
-    if (Math.hypot(g.player.x - x, g.player.y - y) < CASTER_R + g.player.r * 0.5) hurtPlayer(g, dmg, el);
+    if (Math.hypot(g.player.x - x, g.player.y - y) < CASTER_R + g.player.r * 0.5) hurtPlayer(g, dmg, el, 'spell', e);
   });
 }
 
@@ -85,7 +85,7 @@ export const AI = {
       e.st -= dt;
       if (e.st > 0) return;
       explode(g, e.x, e.y, BOMB_R, HOSTILE, 0.8);
-      if (d < BOMB_R + g.player.r) hurtPlayer(g, e.dmg, 'fire');
+      if (d < BOMB_R + g.player.r) hurtPlayer(g, e.dmg, 'fire', 'spell', e);
       e.life = 0;
       killEnemy(g, e);
     } else if (d < 62) {
@@ -117,7 +117,7 @@ export const AI = {
       cooldown(e);
       const p = g.player;
       addFx(g, { kind: 'shell', dur: 0.75, x0: e.x, y0: e.y, x: p.x, y: p.y, h: 170, r: BOULDER_R, color: boltOf(e) });
-      strikeAt(g, p.x, p.y, BOULDER_R, 0.75, e.dmg * 1.3, e.el, boltOf(e));
+      strikeAt(g, p.x, p.y, BOULDER_R, 0.75, e.dmg * 1.3, e.el, boltOf(e), 1, e);
       sfx('thump');
     } else if (melee(g, e, dt, d, { wind: 0.6, mul: 1.6, extra: 30 })) { /* swinging */ }
     else if (e.def.range && e.los && d > 190 && d < e.def.range && e.atkT <= 0) { e.state = 'aim'; e.st = 0.8; }

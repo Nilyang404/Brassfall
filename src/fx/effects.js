@@ -1,13 +1,14 @@
 // Timed visual effects and the composite "explode" used by every skill and herald.
 import { TAU, clamp, lerp, rand } from '../core/util.js';
-import { SKINS } from '../data/skins.js';
+import { SKINS, resolveSkinId } from '../data/skins.js';
 import { burst, emit } from './particles.js';
 import { sfx } from '../core/audio.js';
 import { solid } from '../game/world.js';
 
 const MAX_FX = 400;
 
-export const skinOf = s => (typeof s === 'string' ? SKINS[s] || SKINS.automaton : s);
+/** A skin object for a skin id (current or legacy) or an inline skin such as HOSTILE. */
+export const skinOf = s => (s && typeof s === 'object' ? s : SKINS[resolveSkinId(s)]);
 
 export function addFx(g, f) {
   if (g.fx.length >= MAX_FX) return;
@@ -47,7 +48,7 @@ export function boltFx(g, x0, y0, x1, y1, color, width = 3) {
 
 const MAX_DECALS = 220;
 
-/** Record a scorch mark (and optional cog imprint); the renderer draws them as floor decals. */
+/** Record a scorch mark (and optional wreath imprint); the renderer draws them as floor decals. */
 export function stampDecal(g, x, y, r, skin) {
   if (solid(g.level, x, y)) return;
   if (g.decals.length >= MAX_DECALS) g.decals.shift();
@@ -62,11 +63,11 @@ export function explode(g, x, y, R, skinRef, power = 1) {
   addFx(g, { kind: 'flash', dur: 0.24, x, y, r: R * 1.7, color: s.primary });
   addFx(g, { kind: 'ring', dur: 0.46, x, y, r0: R * 0.2, r1: R, color: s.primary, width: 5, style: s.ring, rot: rand(TAU), spin: 2.6 });
   addFx(g, { kind: 'ring', dur: 0.36, x, y, r0: R * 0.08, r1: R * 0.6, color: s.accent, width: 3, style: s.ring, rot: rand(TAU), spin: -4.5 });
-  addFx(g, { kind: 'spikes', dur: 0.62, x, y, r: R, n: Math.round(9 + 5 * power), color: s.primary, accent: s.accent, metal: s.metal, pistons: !!s.pistons, seed: Math.random() * 1000 });
-  if (s.pistons) addFx(g, { kind: 'pistons', dur: 0.4, x, y, r: R * 0.95, n: 8, color: s.metal, accent: s.accent, rot: rand(TAU) });
+  addFx(g, { kind: 'spikes', dur: 0.62, x, y, r: R, n: Math.round(9 + 5 * power), color: s.primary, accent: s.accent, metal: s.metal, crown: s.crown, seed: Math.random() * 1000 });
   burst(ps, x, y, { n: Math.round(16 * power), kind: 'spark', colors: [s.primary, s.secondary, '#ffffff'], speed: [R * 2, R * 6], life: [0.2, 0.5], size: [3, 6], drag: 4 });
   burst(ps, x, y, { n: Math.round(7 * power), kind: 'glow', colors: [s.accent, s.primary], speed: [20, R * 2.2], life: [0.25, 0.6], size: [10, 22], drag: 4 });
-  burst(ps, x, y, { n: Math.round(7 * power), kind: s.debris, color: s.metal, speed: [R * 1.2, R * 4], life: [0.6, 1.2], size: [5, 10], drag: 3, add: s.debrisAdd });
+  burst(ps, x, y, { n: Math.round(7 * power), kind: s.debris, color: s.metal, speed: [R * 1.2, R * 4], life: [0.6, 1.2], size: [5, 10] });
+  if (s.dust) burst(ps, x, y, { n: Math.round(5 * power), kind: s.dust, color: s.dustColor || s.secondary, speed: [R * 0.8, R * 3], life: [0.7, 1.4], size: [3, 7] });
   burst(ps, x, y, { n: Math.round(5 * power), kind: 'smoke', speed: [R * 0.5, R * 1.6], life: [0.55, 1.0], size: [R * 0.28, R * 0.5], drag: 3 });
   stampDecal(g, x, y, R * 0.8, s);
   shake(g, 0.16 * power);

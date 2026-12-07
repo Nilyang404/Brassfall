@@ -57,13 +57,20 @@ test('behaviour stats reach the sheet with sane clamps', () => {
 
 test('every skill has an executor and can be used in a real fight', () => {
   for (const id of SKILL_IDS) {
-    const g = bootGame(2);
-    const p = g.player;
-    p.slots = { lmb: id, rmb: null, q: null, e: null, r: null };
-    recompute(p);
-    let fight = null;
-    assert.doesNotThrow(() => { fight = fightFor(g, 12); }, `skill ${id}`);
+    // maps are random: a placed or lobbed skill can land behind a wall, so a skill gets up to
+    // three fresh fights to deal damage before it counts as broken
+    let g, p, fight = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      g = bootGame(2);
+      p = g.player;
+      p.slots = { lmb: id, rmb: null, q: null, e: null, r: null };
+      recompute(p);
+      assert.doesNotThrow(() => { fight = fightFor(g, 12); }, `skill ${id}`);
+      if (fight.dealt || !Object.keys(SKILLS[id].base).length) break;
+      input.keys.clear(); input.mouse.lmb = false; input.mouse.rmb = false;
+    }
     if (Object.keys(SKILLS[id].base).length) assert.ok(fight.dealt, `${id} dealt damage (kills ${fight.kills})`);
+    else if (SKILLS[id].kind === 'curse') assert.ok(g.enemies.some(e => (e.debuffs || []).some(d => d.curse)), `${id} cursed something`);
     else assert.ok(p.buffs.length > 0 || (p.cds[id] || 0) > 0, `${id} applied its buff`);
     assert.ok(Number.isFinite(p.life) && Number.isFinite(p.x) && Number.isFinite(p.mana), `${id} left sane state`);
     input.keys.clear(); input.mouse.lmb = false; input.mouse.rmb = false;

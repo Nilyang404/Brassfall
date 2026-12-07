@@ -1,0 +1,25 @@
+// English display text for context-keyed sources ('class|spear', 'family|ar'). Plain English
+// sources need no entry: they are their own text.
+export default {
+  'class|spear': 'Spear',
+  'class|sword': 'Sword',
+  'class|axe': 'Axe',
+  'class|mace': 'Mace',
+  'class|dagger': 'Dagger',
+  'class|wand': 'Wand',
+  'class|sceptre': 'Sceptre',
+  'class|bow': 'Bow',
+  'class|staff': 'Staff',
+  'class|spear2h': 'Two-handed spear',
+  'class|axe2h': 'Two-handed axe',
+  'class|mace2h': 'Two-handed mace',
+  'class|shield': 'Shield',
+  'class|quiver': 'Quiver',
+  'class|focus': 'Focus',
+  'family|ar': 'Armour',
+  'family|ev': 'Evasion',
+  'family|ae': 'Aegis',
+  'family|ar_ev': 'Armour/Evasion',
+  'family|ar_ae': 'Armour/Aegis',
+  'family|ev_ae': 'Evasion/Aegis',
+};

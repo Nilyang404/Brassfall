@@ -72,7 +72,7 @@ function resume(g, m) {
     e.kx = 0; e.ky = 0;
     e.awake = true;
   }
-  addFx(g, { kind: 'ring', dur: 0.7, x: m.x, y: m.y, r0: 20, r1: D.fieldR, color: D.color, width: 6, style: 'cog', rot: 0, spin: -2 });
+  addFx(g, { kind: 'ring', dur: 0.7, x: m.x, y: m.y, r0: 20, r1: D.fieldR, color: D.color, width: 6, style: 'rosette', rot: 0, spin: -2 });
   shake(g, 0.4);
   sfx('boom');
   if (m.freed === 0) {

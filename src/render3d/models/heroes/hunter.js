@@ -1,6 +1,15 @@
 // Huntress: one-shoulder deerskin chiton, wolf pelt, braid, recurve bow and quiver.
 import { G, chain, group, lathe, lit, paint, part } from '../../modelkit.js';
-import { HALF, brows, figure, tube, gait, setArm, skirt, swaySkirt, trimMetal } from './common.js';
+import { HALF, brows, figure, tube, skirt, swaySkirt, trimMetal } from './common.js';
+import { heroRig } from './rig.js';
+
+// bow held low in the left hand, canted; feet a little staggered
+const STANCE = {
+  hold: { 'upperArm.L': [0.12, 0, 0.25], 'lowerArm.L': [0, 0, 0.45] },
+  run: 0.3,
+  idle: { 'thigh.L': [0, 0, 0.14], 'thigh.R': [0, 0, -0.14], 'foot.L': [0, 0, -0.14], 'foot.R': [0, 0, 0.14] },
+  bowTilt: 0.5,
+};
 
 const BODICE = [[4.1, -2], [4, 1], [4.8, 5], [5.1, 8.4], [4.6, 9.6]];
 const BOW = [[1.6, -16, 0], [-0.8, -14, 0], [-3, -9.5, 0], [-1.6, -4.5, 0], [0, 0, 0], [-1.6, 4.5, 0], [-3, 9.5, 0], [-0.8, 14, 0], [1.6, 16, 0]];
@@ -79,7 +88,7 @@ export function hunter() {
   part(chest, G.torus, leather, [0, 6.6, 0], [5.2, 7, 5.2], [1.2, 0, -0.45]);
 
   // recurve bow in the left hand; string in two halves so it can be drawn
-  const bow = group(armL.end, 0.2, -1.7, 0);
+  const bow = group(armL.socket);
   part(bow, tube('hunBow', BOW, [0.6, 0.95, 1.25, 1.3, 1.4, 1.3, 1.25, 0.95, 0.6]), wood, [0, 0, 0]);
   part(bow, G.cyl, leather, [0, 0, 0], [1.9, 4.4, 1.9]);
   for (const s of [-1, 1]) part(bow, G.torus, metal, [-2.9, s * 9.5, 0], [1.7, 1.7, 1.7], [HALF, 0, 0]);
@@ -93,26 +102,18 @@ export function hunter() {
   part(arrow, G.wedge, steel, [19, 0, 0], [1.1, 3.4, 0.6], [0, 0, -HALF]);
   part(arrow, G.blade, fletch, [1.6, 0, 0], [2.4, 1.3, 4]);
 
+  const drawString = d => {
+    const len = Math.sqrt(d * d + TIP_Y * TIP_Y), ang = Math.atan2(d, TIP_Y);
+    strings[0].rotation.z = -ang; strings[1].rotation.z = ang;
+    strings[0].scale.y = strings[1].scale.y = len;
+    arrow.visible = d > 0.2;
+    arrow.position.x = TIP_X - d;
+  };
+  const rig = heroRig(f, metal, { main: 'bow', mainObj: bow, bow: { obj: bow, draw: k => drawString(DRAW * k) }, off: 'quiver', offObj: quiver }, { stance: STANCE, flutter: [braid.root, dress.back] });
   return {
-    root: f.root, metal, accent,
+    root: f.root, metal, accent, rig,
     anim(p, time) {
-      const k = gait(f, p, time, { stagger: 0.14, lean: 0.2 });
-      const e = k.ease, aim = Math.max(e, p.channel ? 1 : 0), rest = 1 - aim;
-      // bow arm straight out, string hand back to the cheek
-      const pitch = setArm(armL, (0.25 - k.sw * 0.5 * k.walk - k.dash * 0.8) * rest + aim * 1.5, 0.12 * rest, 0.45 * rest + aim * 0.06);
-      bow.rotation.z = -pitch + (0.5 + k.walk * 0.3 + k.dash * 0.6) * rest;
-      bow.rotation.x = 0.3 * rest;
-      setArm(armR, (k.sw * 0.6 * k.walk - k.dash * 0.9) * rest + aim * 1.25, -0.1 + aim * 0.3, 0.3 * rest + k.walk * 0.4 + aim * 2.1);
-      const pull = Math.max(0, k.cast - 0.62) / 0.38, d = DRAW * pull * pull;
-      const len = Math.sqrt(d * d + TIP_Y * TIP_Y), ang = Math.atan2(d, TIP_Y);
-      strings[0].rotation.z = -ang; strings[1].rotation.z = ang;
-      strings[0].scale.y = strings[1].scale.y = len;
-      arrow.visible = pull > 0.02;
-      arrow.position.x = TIP_X - d;
-      f.chest.rotation.y -= aim * 0.3;
-      f.head.rotation.y += aim * 0.3;
-      f.body.rotation.z += aim * 0.05;
-      if (p.channel) f.body.rotation.y = -p.spin;
+      const k = rig.update(p, time);
       swaySkirt(dress, f, k, time);
       const lag = k.walk * 0.25 + k.dash * 0.5;
       braid.root.rotation.z = -HALF - 0.25 + lag + Math.sin(time * 2.2) * 0.04;
@@ -121,7 +122,7 @@ export function hunter() {
         braid.joints[i].rotation.y = Math.sin(time * 4.4 - i * 0.7) * 0.08 * (1 + k.walk * 2);
       }
       tail.rotation.x = Math.sin(time * 6) * 0.2 * (k.walk + k.dash);
-      quiver.rotation.z = 0.3 + Math.sin(p.walk * 2) * 0.05 * k.walk;
+      quiver.rotation.z = 0.3 + Math.sin((p.walk || 0) * 2) * 0.05 * k.walk;
     },
   };
 }

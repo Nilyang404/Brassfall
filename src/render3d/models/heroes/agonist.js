@@ -1,6 +1,17 @@
 // Agonist: bare oiled athlete, studded boxing thongs, discus and javelins on the back.
 import { G, drape, group, lit, paint, part } from '../../modelkit.js';
-import { HALF, brows, detail, figure, gait, setArm, trimMetal } from './common.js';
+import { HALF, brows, detail, figure, trimMetal } from './common.js';
+import { heroRig } from './rig.js';
+
+// boxer's guard: fists up, crouched, left foot forward
+const STANCE = {
+  hold: {
+    'upperArm.L': [0.2, -0.4, 1], 'lowerArm.L': [0, 0, 2.1], 'upperArm.R': [-0.2, 0.4, 1], 'lowerArm.R': [0, 0, 2],
+    chest: [0, -0.3, 0], head: [0, 0.25, 0],
+  },
+  run: 0.45,
+  idle: { 'thigh.L': [0.2, 0, 0.32], 'thigh.R': [-0.2, 0, -0.32], 'foot.L': [0, 0, -0.32], 'foot.R': [0, 0, 0.32], drop: -1.6 },
+};
 
 export function agonist() {
   const skin = paint('skin', 0xc89a6e), thong = paint('leather', 0xd0a070), leather = paint('leather', 0x7a4a2a);
@@ -79,34 +90,15 @@ export function agonist() {
   }
   part(legs[1].end, G.torus, thong, [0, 0.8, 0], [2.9, 2.9, 2.9], [HALF, 0, 0]);
 
-  let lead = 1, last = 0; // which fist throws the next punch
+  const rig = heroRig(f, metal, { main: null, off: null }, { stance: STANCE, flutter: [flapB] });
   return {
-    root: f.root, metal, accent,
+    root: f.root, metal, accent, rig,
     anim(p, time) {
-      const k = gait(f, p, time, { crouch: 0.3, stagger: 0.32, spread: 0.2, lean: 0.22 });
-      if (k.cast > last + 0.3) lead = -lead;
-      last = k.cast;
-      const e = k.ease, type = p.castType, bob = Math.sin(time * 5);
-      const throwing = type === 'boomerang' ? e : 0, leap = type === 'lunge' ? e : 0, roar = type === 'buff' || type === 'nova' ? e : 0;
-      const slam = type === 'slam' ? e : 0, jab = throwing || leap || roar || slam ? 0 : e;
-      const guard0 = k.idle * (1 - roar);
-      for (let i = 0; i < 2; i++) {
-        const a = i ? armR : armL, side = i ? 1 : -1, hit = side === lead ? jab : 0, run = (i ? k.sw : -k.sw) * 0.9 * k.walk;
-        const z = 1 * guard0 + run + 0.3 * k.walk - k.dash * 1 + hit * 0.6 + roar * 2.9 + slam * 1.5 + leap * (i ? -1.2 : 1.5) + throwing * (i ? 1.7 : -0.8) + bob * 0.03;
-        const el = 2 * guard0 + 1.5 * k.walk + k.dash * 0.6 - hit * 1.9 - slam * 1.6 - leap * 1.6 - throwing * 1.9 + (i ? 0 : 0.12);
-        setArm(a, z, -side * (0.2 + roar * 0.3 + throwing * (i ? 0.5 : 0.3)), Math.max(0.05, el));
-        a.root.rotation.y = side * 0.4 * guard0 * (1 - hit);
-      }
-      f.chest.rotation.y += -0.3 * k.idle + jab * lead * 0.6 + throwing * 0.95 + leap * -0.3;
-      f.body.rotation.z += -jab * 0.14 - leap * 0.45 - slam * 0.3 - throwing * 0.2 + roar * 0.12;
-      f.body.position.y += leap * 5 - slam * 3 + bob * 0.3 * k.idle;
-      f.head.rotation.y += 0.25 * k.idle - throwing * 0.5;
-      f.head.rotation.z += roar * 0.3;
-      if (p.channel) f.body.rotation.y = -p.spin;
-      const a0 = legs[0].root.rotation.z, a1 = legs[1].root.rotation.z;
+      const k = rig.update(p, time);
+      const a0 = legs[0].root.rotation.z, a1 = legs[1].root.rotation.z, bob = Math.sin(time * 5);
       flapF.rotation.z = Math.max(a0, a1, 0) * 0.7 + bob * 0.02;
       flapB.rotation.z = Math.min(a0, a1, 0) * 0.6 - k.dash * 0.7 - k.walk * 0.25;
-      discus.rotation.x = Math.sin(p.walk * 2) * 0.06 * k.walk;
+      discus.rotation.x = Math.sin((p.walk || 0) * 2) * 0.06 * k.walk;
     },
   };
 }

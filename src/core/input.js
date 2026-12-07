@@ -5,7 +5,7 @@ export const input = {
   mouse: { x: 0, y: 0, lmb: false, rmb: false },
 };
 
-const GAME_KEYS = new Set(['w', 'a', 's', 'd', 'q', 'e', 'r', ' ', '1', '2', 'f', 'tab']);
+const GAME_KEYS = new Set(['w', 'a', 's', 'd', 'q', 'e', 'r', 't', ' ', '1', '2', 'f', 'tab']); // t: detonate mines
 
 export function initInput(canvas) {
   window.addEventListener('keydown', ev => {

@@ -178,14 +178,24 @@ export const toon = (color, extra) => new THREE.MeshToonMaterial({ color, gradie
 // ---------- shared geometry ----------
 const TAU = Math.PI * 2;
 
-export function outline(style, r, teeth = 16) {
-  const pts = [];
-  if (style === 'cog') {
-    const n = teeth * 4;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU, rr = i % 4 < 2 ? r : r * 0.87;
-      pts.push(new THREE.Vector2(Math.cos(a) * rr, Math.sin(a) * rr));
-    }
+// Radius profile (0..1 of r) around the circle for each ring style; `a` is the angle, `n` a lobe count.
+const PROFILE = {
+  // flame tongues of uneven height
+  ember: a => { const u = (a / TAU) * 13, f = u - Math.floor(u); return 0.8 + 0.2 * (1 - f) ** 2 * (0.55 + 0.45 * hash(Math.floor(u))); },
+  // a wreath: leaves that swell slowly and end in a point, all leaning one way
+  laurel: a => { const u = (a / TAU) * 16, f = u - Math.floor(u); return 0.84 + 0.16 * Math.sin(f * Math.PI * 0.5) ** 1.5; },
+  // ripples on water
+  wave: a => 0.95 + 0.05 * Math.sin(a * 9),
+  // a rosette of rounded petals (phiale / shield boss)
+  rosette: (a, n) => 0.87 + 0.13 * Math.abs(Math.sin(a * n * 0.5)),
+};
+const ALIAS = { eclipse: 'smooth' }; // legacy style names
+
+export function outline(style, r, lobes = 12) {
+  const pts = [], profile = PROFILE[ALIAS[style] || style];
+  if (profile) {
+    const n = 144;
+    for (let i = 0; i < n; i++) { const a = (i / n) * TAU, rr = r * profile(a, lobes); pts.push(new THREE.Vector2(Math.cos(a) * rr, Math.sin(a) * rr)); }
   } else if (style === 'jag' || style === 'star') {
     const points = style === 'jag' ? 11 : 8, inner = style === 'jag' ? 0.8 : 0.66;
     for (let i = 0; i < points * 2; i++) {
@@ -204,22 +214,31 @@ const cached = (key, make) => { let g = geoCache.get(key); if (!g) { g = make();
 /** Flat band following a ring style, unit radius, lying on the ground plane. */
 export const bandGeo = (style, inner = 0.9) => cached(`band${style}${inner}`, () => {
   const shape = new THREE.Shape(outline(style, 1));
-  shape.holes.push(new THREE.Path(outline(style, inner)));
+  const hole = outline(style, inner);
+  // an eclipse is a crescent: the dark disc sits off-centre inside the bright one
+  if (style === 'eclipse') for (const p of hole) p.x += (1 - inner) * 0.7;
+  shape.holes.push(new THREE.Path(hole));
   return new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2);
 });
 
 export const fillGeo = style => cached(`fill${style}`, () => new THREE.ShapeGeometry(new THREE.Shape(outline(style, 1))).rotateX(-Math.PI / 2));
 
-/** Solid cog, unit radius, axis +Y, centred. */
-export const gearGeo = (teeth = 10, depth = 0.25, hole = 0.3) => cached(`gear${teeth}:${depth}:${hole}`, () => {
-  const shape = new THREE.Shape(outline('cog', 1, teeth));
-  if (hole > 0) shape.holes.push(new THREE.Path(outline('smooth', hole)));
+/** Solid petalled disc (a bronze phiale or shield boss), unit radius, axis +Y, centred. */
+export const medallionGeo = (lobes = 10, depth = 0.25, hole = 0.3) => cached(`medal${lobes}:${depth}:${hole}`, () => {
+  const shape = new THREE.Shape(outline('rosette', 1, lobes));
+  if (hole > 0) shape.holes.push(new THREE.Path(outline('smooth', hole * 0.6)));
   return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, -depth / 2, 0);
 });
 
 export const unitBeamGeo = () => cached('beam', () => new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0, 0));
 export const spikeGeo = () => cached('spike', () => new THREE.ConeGeometry(0.5, 1, 5).translate(0, 0.5, 0).rotateZ(-Math.PI / 2));
-export const prismGeo = () => cached('prism', () => new THREE.CylinderGeometry(0.5, 0.5, 1, 6).translate(0, 0.5, 0).rotateZ(-Math.PI / 2));
+/** Flat leaf-shaped blade (a spear head or a shard of plate), along +X like spikeGeo. */
+export const bladeGeo = () => cached('blade', () => new THREE.ConeGeometry(0.5, 1, 4).scale(1, 1, 0.28).translate(0, 0.5, 0).rotateZ(-Math.PI / 2));
+/** A rising spout of water: thick at the foot, rounded at the head, along +X. */
+export const spoutGeo = () => cached('spout', () => {
+  const pts = [[0.5, 0], [0.34, 0.25], [0.3, 0.6], [0.36, 0.82], [0.26, 0.95], [0, 1]].map(([x, y]) => new THREE.Vector2(x, y));
+  return new THREE.LatheGeometry(pts, 10).rotateZ(-Math.PI / 2);
+});
 
 /** Flat comic impact star (unit radius) in the XY plane, for billboards. */
 export const starGeo = (points = 8, inner = 0.38) => cached(`star${points}:${inner}`, () => {

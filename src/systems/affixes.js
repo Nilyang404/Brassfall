@@ -1,17 +1,17 @@
-// Affix definitions and pure rolling helpers.
-// Every affix is a prefix or a suffix and comes in tiers (tier 1 is the best). A tier can
-// only roll once the item level reaches its gate, and within the reachable window the
-// better tiers are rarer.
+// Affix engine: definitions built from data/items/affixes*.js and pure rolling helpers.
+// Every affix is a prefix or a suffix and comes in tiers (tier 1 is the best). A tier can only
+// roll once the item level reaches its gate. Which families can roll on an item is decided by
+// spawn weights keyed by the tags of the item's base (first matching tag wins, 0 excludes).
+//
+// Functions that take a `target` accept an item (its base decides the tags), a base, or a bare
+// slot name (then a family counts if it could roll on any base of that slot).
 import { weighted } from '../core/util.js';
+import { BASES, ITEM_SLOTS, baseByName } from '../data/items/bases.js';
+import { DEFENCE_AFFIXES } from '../data/items/affixesDefence.js';
+import { OFFENCE_AFFIXES } from '../data/items/affixesOffence.js';
+import { META_AFFIXES, UTILITY_AFFIXES } from '../data/items/affixesUtility.js';
 
-const ARMOUR = ['helm', 'body', 'gloves', 'boots'];
-const JEWEL = ['ring', 'amulet'];
 const P = 'prefix', S = 'suffix';
-
-// Item-level gates, worst tier first.
-const G10 = [1, 2, 4, 6, 9, 12, 16, 20, 25, 30];
-const G5 = [1, 5, 10, 17, 25];
-const G3 = [1, 10, 22];
 
 /** Per-rarity cap on prefixes and suffixes. */
 export const AFFIX_LIMITS = {
@@ -22,91 +22,81 @@ export const AFFIX_LIMITS = {
 };
 export const AFFIX_TYPES = [P, S];
 
-// min/max are the [lo, hi] rolls of the worst and best tier; tiers in between interpolate.
-// A scoped affix has its own `key` but feeds another stat under a scope: `stat` names the stat
-// it grants and `tag` the skill tag it is limited to (see affixSource).
-const RAW = [
-  { key: 'life', type: P, name: 'Sturdy', slots: [...ARMOUR, ...JEWEL], w: 10, gates: G10, min: [8, 14], max: [80, 120] },
-  { key: 'mana', type: P, name: 'Inspired', slots: [...JEWEL, 'helm'], w: 5, gates: G10, min: [6, 12], max: [45, 70] },
-  { key: 'incLife', type: P, name: 'Vital', slots: ['body', 'amulet'], w: 3, gates: G5, min: [3, 5], max: [11, 15] },
-  { key: 'armour', type: P, name: 'Plated', slots: ARMOUR, w: 7, gates: G10, min: [12, 24], max: [150, 230] },
-  { key: 'incArmour', type: P, name: 'Tempered', slots: ARMOUR, w: 4, gates: G5, min: [8, 14], max: [40, 60] },
-  { key: 'incDamage', type: P, name: 'Honed', slots: ['weapon', ...JEWEL], w: 7, gates: G5, min: [6, 10], max: [22, 30] },
-  { key: 'incPhys', type: P, name: 'Brutal', slots: ['weapon', 'ring', 'gloves'], w: 5, gates: G5, min: [10, 16], max: [36, 50] },
-  { key: 'incFire', type: P, name: 'Smouldering', slots: ['weapon', 'ring', 'amulet'], w: 5, gates: G5, min: [10, 16], max: [36, 50] },
-  { key: 'incLightning', type: P, name: 'Crackling', slots: ['weapon', 'ring', 'amulet'], w: 5, gates: G5, min: [10, 16], max: [36, 50] },
-  { key: 'addPhys', type: P, name: 'Jagged', slots: ['weapon', 'ring', 'gloves', 'amulet'], w: 6, gates: G10, min: [1, 3], max: [18, 26] },
-  { key: 'addFire', type: P, name: 'Molten', slots: ['weapon', 'ring', 'gloves', 'amulet'], w: 5, gates: G10, min: [2, 4], max: [20, 30] },
-  { key: 'addLightning', type: P, name: 'Arcing', slots: ['weapon', 'ring', 'gloves', 'amulet'], w: 5, gates: G10, min: [2, 4], max: [20, 30] },
-  { key: 'physAsFire', type: P, name: 'Forgefired', slots: ['weapon'], w: 1.5, gates: [8, 16, 26], min: [6, 10], max: [16, 24] },
-  { key: 'physAsLightning', type: P, name: 'Thunderous', slots: ['weapon'], w: 1.5, gates: [8, 16, 26], min: [6, 10], max: [16, 24] },
-  { key: 'incProjDamage', stat: 'incDamage', tag: 'projectile', type: P, name: 'Ballistic', slots: ['weapon', 'gloves', 'ring'], w: 3, gates: G5, min: [8, 14], max: [30, 42] },
-  { key: 'incAreaDamage', stat: 'incDamage', tag: 'area', type: P, name: 'Concussive', slots: ['weapon', 'amulet', 'ring'], w: 3, gates: G5, min: [8, 14], max: [30, 42] },
-  { key: 'incMeleeDamage', stat: 'incDamage', tag: 'melee', type: P, name: "Pugilist's", slots: ['weapon', 'gloves', 'amulet'], w: 3, gates: G5, min: [8, 14], max: [30, 42] },
-  { key: 'incConstructDamage', stat: 'incDamage', tag: 'construct', type: P, name: "Commander's", slots: ['weapon', 'helm', 'amulet'], w: 3, gates: G5, min: [10, 16], max: [34, 46] },
-  { key: 'incChannelDamage', stat: 'incDamage', tag: 'channel', type: P, name: 'Unrelenting', slots: ['weapon', 'gloves', 'ring'], w: 3, gates: G5, min: [10, 16], max: [34, 46] },
-  { key: 'incChainDamage', stat: 'incDamage', tag: 'chain', type: P, name: 'Forked', slots: ['weapon', 'ring'], w: 2, gates: G5, min: [10, 16], max: [34, 46] },
-  { key: 'dodge', type: P, name: 'Elusive', slots: ARMOUR, w: 3, gates: G5, min: [2, 3], max: [7, 10] },
-
-  { key: 'allRes', type: S, name: 'of Warding', slots: [...ARMOUR, ...JEWEL], w: 6, gates: G5, min: [4, 7], max: [14, 18] },
-  { key: 'moveSpeed', type: S, name: 'of Haste', slots: ['boots'], w: 9, gates: G5, min: [6, 10], max: [22, 30] },
-  { key: 'incSpeed', type: S, name: 'of Tempo', slots: ['weapon', 'gloves'], w: 6, gates: G5, min: [4, 6], max: [13, 18] },
-  { key: 'critChance', type: S, name: 'of Precision', slots: ['weapon', 'amulet', 'gloves'], w: 5, gates: G5, min: [10, 18], max: [36, 50] },
-  { key: 'critMulti', type: S, name: 'of Ruin', slots: ['weapon', 'amulet', 'ring'], w: 4, gates: G5, min: [8, 14], max: [30, 40] },
-  { key: 'incArea', type: S, name: 'of Reach', slots: ['weapon', 'amulet'], w: 4, gates: G5, min: [6, 10], max: [20, 28] },
-  { key: 'lifeRegen', type: S, name: 'of Mending', slots: [...ARMOUR, 'ring'], w: 4, gates: G10, min: [1, 2], max: [10, 16] },
-  { key: 'lifeOnKill', type: S, name: 'of Spoils', slots: ['weapon', 'gloves', 'ring'], w: 4, gates: G10, min: [2, 4], max: [12, 20] },
-  { key: 'manaOnKill', type: S, name: 'of Recovery', slots: ['weapon', 'ring', 'amulet'], w: 3, gates: G5, min: [1, 2], max: [6, 9] },
-  { key: 'leech', type: S, name: 'of the Leech', slots: ['weapon', 'ring', 'gloves'], w: 3, gates: G3, min: [0.3, 0.6], max: [1, 1.6], dec: 1 },
-  { key: 'incHerald', type: S, name: 'of Heralding', slots: ['helm', 'amulet', 'ring'], w: 5, gates: G5, min: [10, 16], max: [32, 45] },
-  { key: 'incRarity', type: S, name: 'of Fortune', slots: ['ring', 'amulet', 'helm', 'boots'], w: 4, gates: G5, min: [6, 10], max: [22, 30] },
-  { key: 'incCdr', type: S, name: 'of Renewal', slots: ['boots', 'helm'], w: 3, gates: G5, min: [5, 8], max: [16, 22] },
-  { key: 'incManaRegen', type: S, name: 'of the Wellspring', slots: ['helm', 'body', 'ring', 'amulet'], w: 4, gates: G5, min: [10, 16], max: [40, 55] },
-  { key: 'igniteChance', type: S, name: 'of Embers', slots: ['weapon', 'gloves'], w: 3, gates: G5, min: [6, 10], max: [18, 25] },
-  { key: 'shockChance', type: S, name: 'of Sparks', slots: ['weapon', 'gloves'], w: 3, gates: G5, min: [6, 10], max: [18, 25] },
-  { key: 'incProjSpeed', type: S, name: 'of Flight', slots: ['weapon', 'gloves'], w: 3, gates: G5, min: [8, 14], max: [30, 42] },
-  { key: 'pierce', type: S, name: 'of Piercing', slots: ['weapon'], w: 2, gates: [3, 18], min: [1, 1], max: [2, 2] },
-  { key: 'projectiles', type: S, name: 'of Splitting', slots: ['weapon'], w: 1, gates: [4], min: [1, 1], max: [1, 1] },
-  { key: 'incDuration', type: S, name: 'of Persistence', slots: ['helm', 'ring', 'amulet'], w: 3, gates: G5, min: [6, 10], max: [22, 30] },
-  { key: 'incMoveCdr', stat: 'incCdr', tag: 'movement', type: S, name: 'of Hermes', slots: ['boots'], w: 3, gates: G5, min: [10, 15], max: [30, 40] },
-  { key: 'lifeOnHit', type: S, name: 'of Blooddrinking', slots: ['weapon', 'gloves', 'ring'], w: 3, gates: G5, min: [1, 1], max: [4, 6] },
-  { key: 'manaOnHit', type: S, name: 'of the Muse', slots: ['weapon', 'ring', 'amulet'], w: 3, gates: G3, min: [1, 1], max: [2, 3] },
-  { key: 'moreVsBurning', type: S, name: 'of the Pyre', slots: ['weapon', 'amulet'], w: 2, gates: G5, min: [4, 6], max: [12, 16] },
-  { key: 'moreVsShocked', type: S, name: 'of the Surge', slots: ['weapon', 'amulet'], w: 2, gates: G5, min: [4, 6], max: [12, 16] },
-  { key: 'moreVsElite', type: S, name: 'of the Hunt', slots: ['weapon', 'gloves', 'amulet'], w: 2, gates: G5, min: [4, 6], max: [12, 16] },
-  { key: 'shockEffect', type: S, name: 'of Thunderclap', slots: ['weapon', 'ring'], w: 2, gates: G5, min: [5, 8], max: [18, 25] },
-  { key: 'incIgnite', type: S, name: 'of Cinders', slots: ['weapon', 'amulet'], w: 3, gates: G5, min: [8, 12], max: [30, 40] },
-  { key: 'incKnockback', type: S, name: 'of the Ram', slots: ['weapon', 'gloves'], w: 2, gates: G5, min: [10, 15], max: [35, 50] },
-];
-
 const roundTo = (v, dec = 0) => { const k = 10 ** dec; return Math.round(v * k) / k; };
+
+/** Default tier weights: every tier 1000, the best 400 and the second best 700 on long ladders. */
+function tierWeight(raw, i, n) {
+  if (raw.tw) return raw.tw[i] ?? 1000;
+  if (n >= 4 && i === n - 1) return 400;
+  if (n >= 6 && i === n - 2) return 700;
+  return 1000;
+}
 
 function buildTiers(raw) {
   const n = raw.gates.length;
   return raw.gates.map((ilvl, i) => {
     const f = n > 1 ? i / (n - 1) : 1;
     const at = j => roundTo(raw.min[j] + (raw.max[j] - raw.min[j]) * f, raw.dec || 0);
-    return Object.freeze({ tier: n - i, ilvl, lo: at(0), hi: at(1) });
+    return Object.freeze({ tier: n - i, ilvl, lo: at(0), hi: at(1), w: tierWeight(raw, i, n) });
   });
 }
 
-/** Affix definitions. `tiers` is ordered worst (highest tier number) to best (tier 1). */
-export const AFFIXES = Object.freeze(RAW.map(raw => Object.freeze({
-  key: raw.key, stat: raw.stat || raw.key, tag: raw.tag || null, type: raw.type, name: raw.name, slots: Object.freeze([...raw.slots]),
-  w: raw.w, dec: raw.dec || 0, tiers: Object.freeze(buildTiers(raw)),
-})));
+const weightOn = (weights, tags) => {
+  for (const k of Object.keys(weights)) if (tags.includes(k)) return weights[k];
+  return 0;
+};
 
-const BY_KEY = new Map(AFFIXES.map(a => [a.key, a]));
-export const affixDef = key => BY_KEY.get(key) || null;
+function build(raw) {
+  const grants = Object.freeze([...(raw.grants || [raw.key])]);
+  const weights = Object.freeze({ ...raw.w });
+  const slots = ITEM_SLOTS.filter(s => BASES[s].some(b => weightOn(weights, b.tags) > 0));
+  const maxW = Math.max(0, ...Object.values(weights));
+  return Object.freeze({
+    key: raw.key, stat: grants[0], grants, tag: raw.tag || null, type: raw.type, name: raw.name,
+    local: !!raw.local, meta: raw.meta || null, weights, slots: Object.freeze(slots), w: maxW / 1000,
+    dec: raw.dec || 0, tiers: Object.freeze(buildTiers(raw)),
+  });
+}
+
+/** Every naturally rolling affix family. `tiers` is ordered worst (highest tier number) to best (tier 1). */
+export const AFFIXES = Object.freeze([...DEFENCE_AFFIXES, ...OFFENCE_AFFIXES, ...UTILITY_AFFIXES].map(build));
+/** Seals: crafted only, never rolled. */
+export const META_DEFS = Object.freeze(META_AFFIXES.map(build));
+
+const BY_KEY = new Map([...AFFIXES, ...META_DEFS].map(a => [a.key, a]));
+export const affixDef = key => (typeof key === 'string' && BY_KEY.get(key)) || null;
+
+/** Tags of a target, or null for a bare slot. */
+function targetTags(target) {
+  if (!target || typeof target === 'string') return null;
+  if (Array.isArray(target.tags)) return target.tags;
+  const base = baseByName(target.base);
+  return base ? base.tags : [];
+}
+const targetSlot = target => (typeof target === 'string' ? target : target && target.slot);
+
+const slotCache = new Map();
+/** Spawn weight of a family on a target (0 = cannot roll there). */
+export function weightFor(def, target) {
+  if (def.meta) return 0;
+  const tags = targetTags(target);
+  if (tags) return weightOn(def.weights, tags);
+  const key = `${def.key}|${target}`;
+  if (!slotCache.has(key)) slotCache.set(key, Math.max(0, ...(BASES[target] || []).map(b => weightOn(def.weights, b.tags))));
+  return slotCache.get(key);
+}
 
 /**
- * The modifier source a stored affix `{ key, val }` contributes: a plain `{ stat: val }`, or a
- * scoped source for tag-limited affixes. Unknown keys fall back to a plain source.
+ * The modifier source a stored affix `{ key, val }` contributes to the stat sheet: a plain
+ * bundle, or a scoped source for tag-limited affixes. Local and meta affixes contribute nothing
+ * here (local ones are folded into the item by systems/itemStats.js). Unknown keys fall back
+ * to a plain source.
  */
 export function affixSource(affix) {
   const def = affixDef(affix.key);
   if (!def) return { [affix.key]: affix.val };
-  const mods = { [def.stat]: affix.val };
+  if (def.local || def.meta) return {};
+  const mods = Object.fromEntries(def.grants.map(s => [s, affix.val]));
   return def.tag ? { mods, tag: def.tag } : mods;
 }
 
@@ -116,14 +106,12 @@ export const bestTier = def => def.tiers[def.tiers.length - 1];
 /** Tiers an item of this level can roll, worst first. */
 export const tiersForIlvl = (def, ilvl) => def.tiers.filter(t => t.ilvl <= ilvl);
 
-const TIER_WINDOW = 4; // outdated tiers stop rolling once four better ones are unlocked
-
-/** Pick a tier for an item level: the best reachable tier is the rarest. */
-export function rollTier(def, ilvl, rng = Math.random) {
-  const reachable = tiersForIlvl(def, ilvl).slice(-TIER_WINDOW);
+/** Pick a tier for an item level, by tier weight. opts.upper keeps only the better half. */
+export function rollTier(def, ilvl, rng = Math.random, opts = {}) {
+  let reachable = tiersForIlvl(def, ilvl);
   if (!reachable.length) return null;
-  const n = reachable.length;
-  return weighted(reachable.map((t, i) => ({ t, w: 2 ** (n - 1 - i) })), rng).t;
+  if (opts.upper) reachable = reachable.slice(Math.floor(reachable.length / 2));
+  return weighted(reachable, rng);
 }
 
 /** Roll a value inside a tier's range. */
@@ -133,25 +121,38 @@ export function rollValue(def, tier, rng = Math.random) {
   return roundTo(t.lo + (t.hi - t.lo) * rng(), def.dec);
 }
 
-/** Roll one affix instance. opts.best forces the best tier the item level allows. */
+/** Roll one affix instance. opts.best forces the best tier the item level allows; opts.upper the better half. */
 export function rollAffix(def, ilvl, rng = Math.random, opts = {}) {
   const reachable = tiersForIlvl(def, ilvl);
   if (!reachable.length) return null;
-  const t = opts.best ? reachable[reachable.length - 1] : rollTier(def, ilvl, rng);
+  const t = opts.best ? reachable[reachable.length - 1] : rollTier(def, ilvl, rng, opts);
   return { key: def.key, val: rollValue(def, t.tier, rng), type: def.type, tier: t.tier };
 }
 
-/** Affix definitions that may roll on a slot at an item level. */
-export function affixPool(slot, ilvl, type, excludeKeys = []) {
-  return AFFIXES.filter(a => a.type === type && a.slots.includes(slot)
-    && a.tiers[0].ilvl <= ilvl && !excludeKeys.includes(a.key));
+/** Affix families that may roll on a target at an item level. */
+export function affixPool(target, ilvl, type, excludeKeys = []) {
+  return AFFIXES.filter(a => a.type === type && a.tiers[0].ilvl <= ilvl
+    && !excludeKeys.includes(a.key) && weightFor(a, target) > 0);
+}
+
+/** Weighted pick of one family from the pool, or null when it is empty. */
+export function pickAffixDef(target, ilvl, type, excludeKeys = [], rng = Math.random) {
+  const pool = affixPool(target, ilvl, type, excludeKeys).map(d => ({ d, w: weightFor(d, target) }));
+  return pool.length ? weighted(pool, rng).d : null;
 }
 
 export const countType = (affixes, type) => affixes.filter(a => a.type === type).length;
 
-/** How many more prefixes/suffixes fit on an item of the given rarity. */
+/** Prefix/suffix caps of an item: its rarity's, plus one extra slot granted by a Styx dip. */
+export function limitsFor(item) {
+  const lim = AFFIX_LIMITS[item && item.rarity] || AFFIX_LIMITS.normal;
+  const extra = item && (item.styx === P || item.styx === S) ? item.styx : null;
+  return extra ? { ...lim, [extra]: lim[extra] + 1 } : lim;
+}
+
+/** How many more prefixes/suffixes fit on an item of the given rarity (or limits object). */
 export function openSlots(affixes, rarity) {
-  const lim = AFFIX_LIMITS[rarity] || AFFIX_LIMITS.normal;
+  const lim = typeof rarity === 'string' ? (AFFIX_LIMITS[rarity] || AFFIX_LIMITS.normal) : rarity;
   return {
     prefix: Math.max(0, lim.prefix - countType(affixes, P)),
     suffix: Math.max(0, lim.suffix - countType(affixes, S)),
@@ -159,22 +160,22 @@ export function openSlots(affixes, rarity) {
 }
 
 /** Types that both have room and still have something left to roll. */
-export function addableTypes(affixes, slot, ilvl, rarity) {
+export function addableTypes(affixes, target, ilvl, rarity) {
   const open = openSlots(affixes, rarity);
   const keys = affixes.map(a => a.key);
-  return AFFIX_TYPES.filter(t => open[t] > 0 && affixPool(slot, ilvl, t, keys).length > 0);
+  return AFFIX_TYPES.filter(t => open[t] > 0 && affixPool(target, ilvl, t, keys).length > 0);
 }
 
 /**
  * Return a new affix list with one more random affix, or null when nothing fits.
- * opts: { type: force prefix/suffix, best: force the best reachable tier }
+ * opts: { type: force prefix/suffix, best / upper: tier bias (see rollAffix) }
  */
-export function addRandomAffix(affixes, slot, ilvl, rarity, rng = Math.random, opts = {}) {
-  const types = addableTypes(affixes, slot, ilvl, rarity).filter(t => !opts.type || t === opts.type);
+export function addRandomAffix(affixes, target, ilvl, rarity, rng = Math.random, opts = {}) {
+  const types = addableTypes(affixes, target, ilvl, rarity).filter(t => !opts.type || t === opts.type);
   if (!types.length) return null;
   const type = types[Math.floor(rng() * types.length)];
-  const def = weighted(affixPool(slot, ilvl, type, affixes.map(a => a.key)), rng);
-  return [...affixes, rollAffix(def, ilvl, rng, opts)];
+  const def = pickAffixDef(target, ilvl, type, affixes.map(a => a.key), rng);
+  return def ? [...affixes, rollAffix(def, ilvl, rng, opts)] : null;
 }
 
 const RARE_COUNTS = [{ n: 3, w: 40 }, { n: 4, w: 35 }, { n: 5, w: 18 }, { n: 6, w: 7 }];
@@ -188,20 +189,20 @@ export function rollAffixCount(rarity, rng = Math.random, min = 0) {
 
 /**
  * Roll a full affix set. opts: { keep: affixes carried over untouched, min: minimum total }.
- * Stops early if the slot runs out of rollable affixes.
+ * Stops early if the target runs out of rollable affixes.
  */
-export function rollAffixSet(slot, ilvl, rarity, rng = Math.random, opts = {}) {
+export function rollAffixSet(target, ilvl, rarity, rng = Math.random, opts = {}) {
   let out = [...(opts.keep || [])];
-  const target = Math.max(out.length, rollAffixCount(rarity, rng, opts.min || 0));
-  while (out.length < target) {
-    const next = addRandomAffix(out, slot, ilvl, rarity, rng);
+  const goal = Math.max(out.length, rollAffixCount(rarity, rng, opts.min || 0));
+  while (out.length < goal) {
+    const next = addRandomAffix(out, target, ilvl, rarity, rng);
     if (!next) break;
     out = next;
   }
   return out;
 }
 
-/** Best-fitting tier for a bare value (used when migrating items saved without tiers). */
+/** Best-fitting tier for a bare value (used when an item arrives without a valid tier). */
 export function inferTier(def, val) {
   const hit = def.tiers.filter(t => val >= t.lo && val <= t.hi).pop();
   if (hit) return hit.tier;

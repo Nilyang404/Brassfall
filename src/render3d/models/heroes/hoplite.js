@@ -1,6 +1,14 @@
 // Hoplite: Corinthian helm with a red crest, muscle cuirass, aspis and dory.
 import { G, fan, group, lathe, lit, paint, part } from '../../modelkit.js';
-import { HALF, detail, figure, gait, grip, setArm, skirt, swaySkirt, trimMetal } from './common.js';
+import { HALF, detail, figure, grip, skirt, swaySkirt, trimMetal } from './common.js';
+import { heroRig } from './rig.js';
+
+// spear carried upright, aspis held across the body; feet staggered
+const STANCE = {
+  hold: { 'upperArm.R': [-0.22, 0, 0.25], 'lowerArm.R': [0, 0, 0.5], 'upperArm.L': [0.2, -0.4, 0.35], 'lowerArm.L': [0, 0, 1.25] },
+  run: 0.7,
+  idle: { 'thigh.L': [0.05, 0, 0.12], 'thigh.R': [-0.05, 0, -0.12], 'foot.L': [0, 0, -0.12], 'foot.R': [0, 0, 0.12] },
+};
 
 const ASPIS = [[0.01, 3], [4, 2.7], [8, 1.8], [11, 0.6], [12.6, 0.3], [12.6, -0.5], [0.01, -0.5]];
 const HELM = [[5.9, -2.2], [6.1, 0], [6, 2.6], [5, 5], [3, 6.3], [0.01, 6.7]];
@@ -87,29 +95,13 @@ export function hoplite() {
   part(spear.slide, G.wedge, metal, [0, -19.6, 0], [1.3, 3.2, 1.3], [Math.PI, 0, 0]);
   part(spear.slide, G.cyl, leather, [0, 0, 0], [1.15, 4, 1.15]);
 
+  const rig = heroRig(f, metal, { main: 'spear', grip: spear.rot, mainObj: spear.slide, off: 'shield', offObj: shield }, { stance: STANCE, flutter: [crest.root, kilt.back] });
   return {
-    root: f.root, metal, accent,
+    root: f.root, metal, accent, rig,
     anim(p, time) {
-      const k = gait(f, p, time, { spread: 0.12, stagger: 0.12 });
-      const e = k.ease, type = p.castType, bash = type === 'slam' ? e : 0, butt = type === 'nova' ? e : 0;
-      const thrust = bash || butt ? 0 : e, spin = p.channel ? 1 : 0;
-      // spear arm: carried upright, levelled to thrust
-      const az = k.sw * 0.3 * k.walk + 0.25 + thrust * 1.25 + butt * 0.9 - k.dash * 0.6 - spin * 0.2;
-      const el = 0.5 - thrust * 0.42 + butt * 0.5 + k.dash * 0.5;
-      const pitch = setArm(armR, az, -0.22 - spin * 1.1, el);
-      const level = Math.max(thrust, spin, k.dash * 0.8, k.walk * 0.22);
-      spear.rot.rotation.z = -HALF * level - pitch;
-      spear.rot.rotation.x = 0.22 * (1 - level);
-      spear.slide.position.y = thrust * 9 - butt * 6;
-      // shield arm
-      setArm(armL, 0.35 - k.sw * 0.2 * k.walk + bash * 0.95, 0.2, 1.25 - bash * 0.5);
-      armL.root.rotation.y = -0.4 + bash * 0.4 - thrust * 0.2;
-      f.chest.rotation.y += thrust * 0.45 - bash * 0.55;
-      f.body.rotation.z += -thrust * 0.16 - bash * 0.14;
-      f.body.position.y -= butt * 2.4;
-      if (spin) f.body.rotation.y = -p.spin;
+      const k = rig.update(p, time);
       swaySkirt(kilt, f, k, time);
-      crest.root.rotation.x = Math.sin(time * 6 + p.walk) * 0.05 * (1 + k.walk * 2);
+      crest.root.rotation.x = Math.sin(time * 6 + (p.walk || 0)) * 0.05 * (1 + k.walk * 2);
       for (let i = 0; i < crest.feathers.length; i++) crest.feathers[i].rotation.y = Math.sin(time * 5 - i * 0.6) * 0.07 * (1 + k.walk + k.dash * 2) + k.dash * 0.1;
     },
   };

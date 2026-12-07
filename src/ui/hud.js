@@ -7,7 +7,8 @@ import { pointsLeft } from '../game/state.js';
 import { TILE } from '../game/world.js';
 import { getLocale, onLocaleChange, t } from '../core/i18n.js';
 import { enemyDisplayName } from '../systems/names.js';
-import { flaskIconUrl, skillIconUrl } from './icons.js';
+import { flaskIconUrl, skillIconUrl, whenIconMissing } from './icons.js';
+import { createCombatHud, lifeText } from './hudCombat.js';
 
 const $ = id => document.getElementById(id);
 // Fallback glyphs by skill type, shown under the painted icon while it loads.
@@ -27,6 +28,7 @@ export function createHud() {
     top: $('topinfo'), boss: $('bossbar'), mini: $('minimap'), toasts: $('toasts'), leagues: $('leagues'), hurt: $('hurt'), badge: $('points-badge'),
   };
   const mctx = el.mini.getContext('2d');
+  const combat = createCombatHud(el.life, el.bar.parentElement);
   let slotEls = {}, barKey = '';
 
   function buildBar(p) {
@@ -35,7 +37,11 @@ export function createHud() {
     const make = (key, label, glyph, name, cls = '', iconUrl = '') => {
       const d = document.createElement('div');
       d.className = `slot ${cls}${iconUrl ? ' has-icon' : ''}`;
-      if (iconUrl) d.style.backgroundImage = `url(${iconUrl})`;
+      if (iconUrl) {
+        d.style.backgroundImage = `url(${iconUrl})`;
+        // not painted yet: drop the background so the slot shows its glyph instead of a blank tile
+        whenIconMissing(iconUrl, () => { d.classList.remove('has-icon'); d.style.backgroundImage = ''; });
+      }
       for (const [c, text] of [['key', label], ['glyph', glyph], ['nm', name], ['cd', '']]) {
         const s = document.createElement('div');
         s.className = c; s.textContent = text;
@@ -61,7 +67,8 @@ export function createHud() {
     if (key !== barKey) { barKey = key; buildBar(p); }
 
     setStyle(el.life.children[0], 'height', `${clamp(p.life / s.maxLife, 0, 1) * 100}%`);
-    setText(el.life.lastElementChild, `${Math.ceil(p.life)} / ${s.maxLife}`);
+    setText(el.life.lastElementChild, lifeText(p));
+    combat.update(g);
     setStyle(el.mana.children[0], 'height', `${clamp(p.mana / s.maxMana, 0, 1) * 100}%`);
     setStyle(el.mana.children[1], 'height', `${(1 - p.manaCap / s.maxMana) * 100}%`);
     setText(el.mana.lastElementChild, `${Math.floor(p.mana)} / ${p.manaCap}`);
@@ -151,7 +158,7 @@ export function createHud() {
   }
 
   /** Forget the cached labels so the next update() rebuilds them in the current locale. */
-  function refresh() { barKey = ''; leagueKey = ''; }
+  function refresh() { barKey = ''; leagueKey = ''; combat.refresh(); }
   const stopListening = onLocaleChange(refresh);
 
   return { update, refresh, dispose: stopListening, show: on => el.hud.classList.toggle('hidden', !on) };

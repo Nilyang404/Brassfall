@@ -7,6 +7,9 @@ import { hasTranslation } from '../src/core/i18n.js';
 import ZH_CN from '../src/locales/zh-CN/index.js';
 import zhClasses from '../src/locales/zh-CN/classes.js';
 import zhSkills from '../src/locales/zh-CN/skills.js';
+import zhSkillsRanged from '../src/locales/zh-CN/skillsRanged.js';
+import zhSkillsMelee from '../src/locales/zh-CN/skillsMelee.js';
+import zhSkillsSupports from '../src/locales/zh-CN/skillsSupports.js';
 import zhPassives from '../src/locales/zh-CN/passives.js';
 import zhItems from '../src/locales/zh-CN/items.js';
 import zhWorld from '../src/locales/zh-CN/world.js';
@@ -15,13 +18,14 @@ import { CURRENCY } from '../src/data/currency.js';
 import { ENEMIES, MONSTER_MODS } from '../src/data/enemies.js';
 import { LEAGUES } from '../src/data/leagues.js';
 import { PINNACLE, THREAD_MODS } from '../src/data/loom.js';
-import { PASSIVES, TREE_LABELS } from '../src/data/passives.js';
-import { HERALDS, SKILLS, SLOT_LABEL, SUPPORTS } from '../src/data/skills.js';
+import { CLUSTERS, PASSIVES, TREE_LABELS } from '../src/data/passives.js';
+import { RESERVATIONS, SKILLS, SLOT_LABEL, SUPPORTS } from '../src/data/skills/index.js';
 import { SKINS } from '../src/data/skins.js';
 import { LEAGUE_UNIQUES, UNIQUES } from '../src/data/uniques.js';
 import { ACT_NAMES, CAMPAIGN, HUB, PINNACLES } from '../src/data/zones.js';
-import { AFFIXES, AFFIX_TYPES } from '../src/systems/affixes.js';
-import { BASES, EQUIP_SLOTS, ITEM_SLOTS, RARE_A, RARE_B, RARITIES } from '../src/systems/loot.js';
+import { AFFIXES, AFFIX_TYPES, META_DEFS } from '../src/systems/affixes.js';
+import { ALL_BASES, FAMILY_IDS, OFFHAND_KINDS, WEAPON_CLASSES } from '../src/data/items/bases.js';
+import { EQUIP_SLOTS, ITEM_SLOTS, RARE_A, RARE_B, RARITIES } from '../src/systems/loot.js';
 
 const LOCALE = 'zh-CN';
 const PLACEHOLDER = /\{\w+\}/g;
@@ -31,6 +35,11 @@ const strings = list => [...new Set(list.filter(s => typeof s === 'string' && s.
 
 // Generated item names are composed by systems/names.js from these context-keyed entries.
 const ITEM_NAME_KEYS = ['item-name|magic', 'item-name|rare', ...[...RARE_A, ...RARE_B].map(word => `item-name|${word}`)];
+// Weapon classes, offhand kinds and defence families are shown under their own contexts.
+const ITEM_KIND_KEYS = [
+  ...[...Object.keys(WEAPON_CLASSES), ...OFFHAND_KINDS].map(id => `class|${id}`),
+  ...FAMILY_IDS.map(id => `family|${id}`),
+];
 
 const ALL_ZONES = [...CAMPAIGN, HUB, ...values(PINNACLES)];
 
@@ -45,12 +54,12 @@ const CONTENT = {
     ]),
   },
   skills: {
-    catalog: zhSkills,
+    catalog: { ...zhSkills, ...zhSkillsRanged, ...zhSkillsMelee, ...zhSkillsSupports }, // per-area skill catalogs merge here
     strings: strings([
       ...fields(values(SKILLS), 'name', 'desc'),
       ...values(SKILLS).flatMap(skill => skill.tags),
-      ...fields(values(SUPPORTS), 'name', 'desc'),
-      ...fields(values(HERALDS), 'name', 'desc'),
+      ...fields(values(SUPPORTS), 'name', 'desc', 'trade'),
+      ...fields(values(RESERVATIONS), 'name', 'desc'), // heralds, auras
       ...fields(values(SKINS), 'name', 'desc'),
       ...values(SLOT_LABEL).filter(label => label.length > 1), // single key letters stay as they are
     ]),
@@ -58,7 +67,8 @@ const CONTENT = {
   passives: {
     catalog: zhPassives,
     strings: strings([
-      ...fields(values(PASSIVES), 'name', 'desc', 'theme', 'kind'),
+      ...fields(values(PASSIVES), 'name', 'theme'), // kinds and mastery titles are panel text (ui.js)
+      ...fields(values(CLUSTERS), 'name'),
       ...fields(TREE_LABELS, 'name'),
     ]),
   },
@@ -67,10 +77,10 @@ const CONTENT = {
     strings: strings([
       ...fields([...UNIQUES, ...LEAGUE_UNIQUES], 'name', 'flavor', 'desc'),
       ...fields(values(CURRENCY), 'name', 'desc'),
-      ...fields(values(BASES).flat(), 'name'),
-      ...fields(AFFIXES, 'name'),
+      ...fields(ALL_BASES, 'name'),
+      ...fields([...AFFIXES, ...META_DEFS], 'name'),
       ...ITEM_SLOTS, ...EQUIP_SLOTS, ...RARITIES, ...AFFIX_TYPES,
-      ...ITEM_NAME_KEYS,
+      ...ITEM_NAME_KEYS, ...ITEM_KIND_KEYS,
     ]),
   },
   world: {

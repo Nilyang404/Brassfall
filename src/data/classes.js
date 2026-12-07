@@ -14,7 +14,7 @@ export const CLASSES = {
     desc: 'The last man standing of the Kadmeian shield wall. He trusts what a shield can stop, and has learned what it cannot.',
     mods: [{ life: 20, armour: 30, dodge: 5 }, tagged('melee', { incArea: 10 })],
     slots: { lmb: 'spearThrust', rmb: 'shieldBash', q: 'phalanx', e: 'earthshaker', r: null },
-    heralds: ['gear'],
+    heralds: ['bronze'],
     ascendancies: ['spartiate', 'myrmidon', 'titanblood'],
   },
   hunter: {
@@ -22,7 +22,7 @@ export const CLASSES = {
     desc: 'A lone hunter of the Arcadian hills. She gave the goddess ninety-nine pelts. The hundredth will be different game.',
     mods: [{ dodge: 10, moveSpeed: 6 }, tagged('projectile', { incDamage: 12 })],
     slots: { lmb: 'splitShot', rmb: 'piercingArrow', q: 'snare', e: 'houndCall', r: null },
-    heralds: ['gear'],
+    heralds: ['bronze'],
     ascendancies: ['stalker', 'amazon', 'sunpiercer'],
   },
   mystes: {
@@ -38,7 +38,7 @@ export const CLASSES = {
     desc: 'Four times champion of the sacred games. The prize for a life made into a weapon was a crown of leaves. He burned all four.',
     mods: [{ life: 12, incSpeed: 8 }, per('recentKills', 5, { incDamage: 3 })],
     slots: { lmb: 'pankration', rmb: 'discus', q: 'leap', e: 'warPaean', r: null },
-    heralds: ['gear'],
+    heralds: ['bronze'],
     ascendancies: ['pankratiast', 'laureate', 'argonaut'],
   },
   rhapsode: {

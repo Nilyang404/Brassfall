@@ -40,7 +40,7 @@ globalThis.window = { innerWidth: 1280, innerHeight: 800 };
 const { renderCharPanel } = await import('../src/ui/charPanel.js');
 const { newPlayer } = await import('../src/game/state.js');
 const { rollItem, rollLeagueUnique } = await import('../src/systems/loot.js');
-const { CURRENCY, CURRENCY_IDS } = await import('../src/data/currency.js');
+const { BASIC_IDS, CURRENCY, ESSENCE_IDS, LEAGUE_IDS, RESPEC_CURRENCY } = await import('../src/data/currency.js');
 
 function setup() {
   const p = newPlayer();
@@ -51,7 +51,7 @@ function setup() {
     rollLeagueUnique('rift', 8, rng), rollItem(8, { slot: 'weapon', rarity: 'rare', rng }),
   ];
   p.inv = p.inv.map((_, i) => items[i] || null);
-  p.currency = { flux: 2, solvent: 1, stasis: 1 };
+  p.currency = { castalia: 2, lethe: 1, stasis: 1, tearZeus: 1, styxPhial: 1, asphodel: 3 };
   const g = { player: p, dirty: false, toasts: [] };
   const root = new El('div');
   const state = { closed: false };
@@ -71,13 +71,13 @@ test('character panel: equip, stash, craft and scrap through the real handlers',
 
   // attributes tab
   assert.equal(root.byClass('inv')[0].children.length, 30);
-  assert.equal(root.byClass('equip')[0].children.length, 9);
-  assert.equal(root.byClass('stats').length, 1);
+  assert.equal(root.byClass('equip')[0].children.length, 12, 'every equipment slot, offhand and belt included, in a 3 × 4 grid');
+  assert.equal(root.byClass('stats').length, 3, 'defence, offence and charges groups');
   assert.ok(root.byClass('ledger')[0].textContent.includes('Currency'));
   hoverAll();
   assert.ok(tooltip.children.length >= 1);
   bag()[2].fire('mouseenter');
-  assert.ok(tooltip.children[0].textContent.includes('prefix T') || tooltip.children[0].textContent.includes('suffix T'), 'tooltip shows affix kind and tier');
+  assert.match(tooltip.children[0].textContent, /[PS] · T\d/, 'tooltip shows affix kind and tier');
   assert.ok(tooltip.children[1].textContent.includes('If equipped'), 'tooltip shows the equip comparison');
   assert.ok(bag()[2].byClass('up').length === 1, 'empty body slot marks the armour as an upgrade');
 
@@ -115,9 +115,12 @@ test('character panel: equip, stash, craft and scrap through the real handlers',
   // bench: disabled when empty, hold then apply, failure reason is shown and nothing is spent
   button('Crafting').fire('click');
   const cur = name => root.all(e => e.tag === 'button' && e.className.includes('cur') && e.textContent.startsWith(name))[0];
-  const { flux, gilding, stasis, solvent } = CURRENCY; // display names were re-themed; ids are the contract
-  assert.equal(root.byClass('cur').length, CURRENCY_IDS.length);
-  for (const id of CURRENCY_IDS) assert.ok(cur(CURRENCY[id].name), `${id} has a bench button`);
+  const { castalia: flux, laurel: gilding, stasis, lethe: solvent } = CURRENCY; // display names were re-themed; ids are the contract
+  // basic and league currency always show; essences and seals only once owned; the respec currency never
+  const shown = [...BASIC_IDS, ...LEAGUE_IDS, 'tearZeus', 'styxPhial'];
+  assert.equal(root.byClass('cur').length, shown.length);
+  for (const id of shown) assert.ok(cur(CURRENCY[id].name), `${id} has a bench button`);
+  for (const id of [...ESSENCE_IDS.filter(id => id !== 'tearZeus'), RESPEC_CURRENCY]) assert.equal(cur(CURRENCY[id].name), undefined, `${id} is hidden`);
   assert.equal(cur(gilding.name).attrs.disabled, '');
   assert.equal(cur(flux.name).attrs.disabled, undefined);
   cur(flux.name).fire('click');
@@ -129,15 +132,15 @@ test('character panel: equip, stash, craft and scrap through the real handlers',
   bag()[uniqueIdx].fire('mouseenter');
   assert.ok(tooltip.children[0].textContent.includes('Unique items resist'));
   bag()[uniqueIdx].fire('click');
-  assert.equal(p.currency.flux, 2);
+  assert.equal(p.currency.castalia, 2);
   assert.match(status(), /Unique items resist/);
   assert.ok(root.byClass('status')[0].className.includes('bad'));
   bag()[normalIdx].fire('click');
   assert.equal(p.inv[normalIdx].rarity, 'magic');
-  assert.equal(p.currency.flux, 1);
+  assert.equal(p.currency.castalia, 1);
   assert.match(status(), /Tempered/);
   root.byClass('equip')[0].children[3].fire('click'); // equipped rare weapon: flux must fail
-  assert.equal(p.currency.flux, 1);
+  assert.equal(p.currency.castalia, 1);
   cur(stasis.name).fire('click');
   root.byClass('equip')[0].children[3].fire('click');
   assert.equal(p.equip.weapon.affixes.filter(a => a.locked).length, 1);

@@ -12,6 +12,7 @@ import { respawn } from '../src/game/game.js';
 import { initLeagues, pickLeagues } from '../src/game/leagues/index.js';
 import { generateLevel, openPointNear } from '../src/game/world.js';
 import { bootGame, runFor } from './helpers/sim.js';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const TERMINAL = ['done', 'failed'];
 
@@ -230,26 +231,28 @@ test('gauntlet: leaving mid-wave forfeits with no reward', () => {
   assertCleanedUp(g, 'gauntlet');
 });
 
-test('contagion: an undefended siphon is destroyed', () => {
+test('contagion: an undefended urn is destroyed', () => {
   const g = bootLeague('contagion');
   const m = g.leagueRun[0];
+  assert.equal(m.urn.kind, 'urn', 'the sealed urn is an urn prop');
+  assert.ok(g.props.every(q => q.kind !== 'pump'));
   const hud = runUntilTerminal(g, leagueBot(g, { fight: false, goto: () => ({ x: m.x, y: m.y }) }), 90);
   assert.equal(hud.state, 'failed');
   assert.ok(!m.paid);
   assertCleanedUp(g, 'contagion');
 });
 
-test('contagion: coils can be raised with oil and shoot walkers', () => {
+test('contagion: tripods can be raised with spore oil and shoot walkers', () => {
   const g = bootLeague('contagion');
   const m = g.leagueRun[0];
   runUntilTerminal(g, leagueBot(g));
-  assert.ok(m.cost > LEAGUES.contagion.cost, 'at least one coil was bought');
+  assert.ok(m.cost > LEAGUES.contagion.cost, 'at least one tripod was bought');
 });
 
 test('stasis: nothing freed means failure and bystanders thaw', () => {
   const g = bootLeague('stasis');
   // no heralds and no native packs: a wisp's suicide can chain-detonate statues free
-  g.player.heralds = { gear: false, storm: false, cinder: false };
+  g.player.heralds = { bronze: false, storm: false, cinder: false };
   g.enemies = g.enemies.filter(e => e.def.ai === 'boss');
   const hud = runUntilTerminal(g, leagueBot(g, { fight: false }), 40);
   assert.equal(hud.state, 'failed');
@@ -285,4 +288,11 @@ test('several mechanics on one depth coexist and re-init replaces them', () => {
   initLeagues(g, { force: ['rift'] });
   assert.equal(g.leagues.length, 1);
   assert.ok(g.props.every(p => p.kind === 'rift'));
+});
+
+test('league rings use the rosette outline, not the retired cog style', () => {
+  const dir = new URL('../src/game/leagues/', import.meta.url);
+  for (const f of readdirSync(dir).filter(n => n.endsWith('.js'))) {
+    assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /style: 'cog'|kind: 'pump'/, f);
+  }
 });

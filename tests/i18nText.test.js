@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../src/locales/index.js';
-import { DEFAULT_LOCALE, getLocale, setLocale } from '../src/core/i18n.js';
+import { DEFAULT_LOCALE, getLocale, setLocale, t } from '../src/core/i18n.js';
 import { STAT_TEXT, describeMods, describeSources, sourceLines } from '../src/data/text.js';
 import { mulberry32 } from '../src/core/util.js';
 import { CONDITIONS, COUNTERS, SKILL_TAGS } from '../src/systems/stats.js';
@@ -140,7 +140,7 @@ test('magic names are rebuilt from the affixes; hand-edited rare names and old s
   const magic = rollItem(20, { rarity: 'magic', slot: 'boots', rng: mulberry32(3) });
   assert.equal(itemDisplayName(magic), magic.name);
   zh(() => {
-    assert.ok(itemDisplayName(magic).endsWith('系带凉鞋'), itemDisplayName(magic));
+    assert.ok(isChinese(itemDisplayName(magic)) && itemDisplayName(magic).endsWith(t(magic.base)), itemDisplayName(magic));
     assert.equal(itemDisplayName({ name: 'Heirloom of Nobody', rarity: 'rare', affixes: [] }), 'Heirloom of Nobody');
     assert.equal(itemDisplayName(null), '');
   });
@@ -166,8 +166,8 @@ test('refusals, crafting results and summaries from game logic are Chinese in zh
   const normal = rollItem(10, { rarity: 'normal', slot: 'helm', rng: mulberry32(1) });
   const rare = rollItem(30, { rarity: 'rare', slot: 'weapon', rng: mulberry32(5) });
   assert.equal(travelTo({ player }, 'nowhere'), 'You have not reached that place');
-  assert.equal(craftBlocker(normal, 'gilding'), 'Only a magic item can be crowned.');
-  assert.equal(applyCurrency(normal, 'flux', mulberry32(2)).note, 'Tempered into a magic item.');
+  assert.equal(craftBlocker(normal, 'laurel'), 'Only a magic item can be crowned.');
+  assert.equal(applyCurrency(normal, 'castalia', mulberry32(2)).note, 'Tempered into a magic item.');
   assert.match(applyCurrency(rare, 'stasis', mulberry32(2)).note, /^"[A-Za-z' ]+" is frozen in place\.$/);
   assert.equal(allocBlocker({ classId: 'none' }, 'nope'), 'Not part of your ascendancy');
   assert.equal(describeFilter({ minRarity: 'rare', hideSlots: ['ring', 'boots'], upgradesOnly: true }),
@@ -176,9 +176,9 @@ test('refusals, crafting results and summaries from game logic are Chinese in zh
   zh(() => {
     for (const text of [
       travelTo({ player }, 'nowhere'),
-      craftBlocker(normal, 'gilding'),
-      craftBlocker(normal, 'prism'),
-      applyCurrency(normal, 'flux', mulberry32(2)).note,
+      craftBlocker(normal, 'laurel'),
+      craftBlocker(normal, 'themis'),
+      applyCurrency(normal, 'castalia', mulberry32(2)).note,
       applyCurrency(rare, 'stasis', mulberry32(2)).note,
       applyCurrency(rare, 'rift', mulberry32(2)).note,
       allocBlocker({ classId: 'none' }, 'nope'),

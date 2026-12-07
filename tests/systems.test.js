@@ -4,7 +4,7 @@ import { mulberry32 } from '../src/core/util.js';
 import { computeSheet, flattenSources, sumMods } from '../src/systems/stats.js';
 import { mitigate, rollHit, skillMult, xpToNext } from '../src/systems/damage.js';
 import { AFFIXES, ITEM_SLOTS, UNIQUES, itemMods, rollItem, rollRarity, validItem } from '../src/systems/loot.js';
-import { PASSIVES, canAllocate, canRefund } from '../src/data/passives.js';
+import { MASTERIES, PASSIVES } from '../src/data/passives.js';
 import { SKILLS, SUPPORTS, socketCount, supportFits } from '../src/data/skills.js';
 import { STAT_TEXT } from '../src/data/text.js';
 import { bfs, generateLevel } from '../src/game/world.js';
@@ -101,7 +101,7 @@ test('unique items resolve to their definition in every slot', () => {
   const u = rollItem(5, { rarity: 'unique', rng });
   assert.equal(u.rarity, 'unique');
   assert.ok(UNIQUES.some(d => d.id === u.unique));
-  assert.ok(itemMods(u).length === 2);
+  assert.ok(itemMods(u).length === 3);
   for (const slot of ITEM_SLOTS) {
     const it = rollItem(5, { rarity: 'unique', slot, rng });
     assert.equal(it.rarity, 'unique', slot);
@@ -141,26 +141,11 @@ test('every stat used by data has display text', () => {
   const keys = new Set();
   const collect = def => flattenSources([def]).forEach(src => Object.keys(src.mods && typeof src.mods === 'object' ? src.mods : src).forEach(k => keys.add(k)));
   for (const n of Object.values(PASSIVES)) collect(n.mods);
+  for (const m of Object.values(MASTERIES)) collect(m.mods);
   for (const s of Object.values(SUPPORTS)) collect(s.mods);
   for (const u of UNIQUES) collect(u.mods);
   for (const a of AFFIXES) keys.add(a.stat);
   for (const k of keys) assert.equal(typeof STAT_TEXT[k], 'function', `missing text for ${k}`);
-});
-
-test('passive tree is connected and allocation rules hold', () => {
-  const seen = new Set(['start']);
-  const queue = ['start'];
-  while (queue.length) for (const l of PASSIVES[queue.pop()].links) if (!seen.has(l)) { seen.add(l); queue.push(l); }
-  assert.equal(seen.size, Object.keys(PASSIVES).length);
-  assert.equal(seen.size, 103);
-  assert.equal(canAllocate('s0n0', []), true);
-  assert.equal(canAllocate('s0n1', []), false);
-  assert.equal(canAllocate('s0n1', ['s0n0']), true);
-  assert.equal(canAllocate('s0n0', ['s0n0']), false);
-  assert.equal(canRefund('s0n0', ['s0n0', 's0n1']), false);
-  assert.equal(canRefund('s0n1', ['s0n0', 's0n1']), true);
-  // a connector keeps a second spoke attached through the first
-  assert.equal(canRefund('s1n0', ['s0n0', 's0n1', 'c0', 's1n1', 's1n0']), true);
 });
 
 test('support compatibility', () => {
@@ -176,7 +161,11 @@ test('support compatibility', () => {
   assert.equal(supportFits('multishot', 'rivet'), false, 'skills from before the retelling are gone');
   assert.equal(socketCount(1), 2);
   assert.equal(socketCount(8), 3);
-  assert.equal(socketCount(16), 4);
+  assert.equal(socketCount(16), 3);
+  assert.equal(socketCount(18), 4);
+  assert.equal(socketCount(30), 5);
+  assert.equal(socketCount(45), 6);
+  assert.equal(socketCount(99), 6, 'six sockets at most');
   for (const s of Object.values(SKILLS)) assert.ok(s.cost >= 0 && s.castTime > 0);
   assert.ok(Object.values(SKILLS).some(s => s.cost === 0), 'some basic attacks are free');
 });

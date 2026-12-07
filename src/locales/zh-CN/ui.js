@@ -241,4 +241,81 @@ const world = {
   'The First Things': '太初之物',
 };
 
-export default { ...hud, ...slotsAndRarities, ...character, ...itemTips, ...stashBenchFilter, ...skills, ...passives, ...world };
+// Skill engine v0.4: skill and support books, links, forms and reservations (src/ui/skillsPanel.js, skillBook.js).
+const skillBook = {
+  'Requires level {n}': '需要等级 {n}',
+  'Known': '已掌握',
+  'Learn': '学习',
+  'Not enough unreserved mana': '未保留的魔力不足',
+  '{desc} Reserves {n}% mana.': '{desc}保留 {n}% 魔力。',
+  'Mana reserved: {n}%': '已保留魔力：{n}%',
+  'Placed as a totem': '以图腾放置',
+  'Sown as a mine — Detonate with {key}': '作为地雷播种 — 按 {key} 引爆',
+  'Thrown as a trap': '作为陷阱掷出',
+  '→ choose a skill to fire': '→ 选择要触发的技能',
+  'Triggered — cannot be used by hand': '触发技能 — 无法手动使用',
+  'Triggered by {skills}': '由 {skills} 触发',
+  'Detonate mines: {key}': '引爆地雷：{key}',
+  'Reservations': '保留',
+  'Skills': '技能',
+  'Supports': '辅助',
+  'This skill is triggered — it cannot be used by hand': '该技能为触发技能 — 无法手动使用',
+};
+
+// v0.4 combat: character sheet groups, HUD charges and ailments, avoidance pop-ups
+const combatSheet = {
+  'Defence': '防御',
+  'Offence': '进攻',
+  'Charges': '能量球',
+  'Aegis': '神盾',
+  'Physical damage reduction': '物理伤害减免',
+  'Evasion': '闪避值',
+  'Block chance': '格挡几率',
+  'Dodge chance': '闪避几率',
+  'Fire resistance': '火焰抗性',
+  'Cold resistance': '冰霜抗性',
+  'Lightning resistance': '闪电抗性',
+  'Styx resistance': '冥河抗性',
+  'Cold damage': '冰霜伤害',
+  'Styx damage': '冥河伤害',
+  'Damage over time': '持续伤害',
+  'Fury': '狂怒',
+  'Insight': '洞见',
+  'Resolve': '坚毅',
+  'Ignited': '点燃',
+  'Chilled': '冰缓',
+  'Shocked': '感电',
+  'Bleeding': '流血',
+  'Poisoned': '中毒',
+  'Evade': '回避',
+  'Block': '格挡',
+};
+
+// passive tree panel v0.4 (ui/treePanel.js, ui/treeTips.js)
+const passiveTree = {
+  'Small': '小型',
+  'Keystone': '基石',
+  'Mastery': '专精',
+  '{name} Mastery': '{name}专精',
+  'Search the tree…': '搜索天赋树…',
+  '{n} matches': '{n} 个匹配',
+  'Allocated — click to refund for {n} {currency}': '已分配 — 点击返还，花费 {n} {currency}',
+  'Refund blocked: other nodes depend on it': '无法返还：其他节点依赖于它',
+  'Refund blocked: clear the mastery first': '无法返还：请先清除专精',
+  'Needs {n} points — you have {left}': '需要 {n} 点 — 你只有 {left} 点',
+  'Click to allocate the path · {n} points': '点击分配整条路径 · {n} 点',
+  'Take any notable in this cluster to unlock its mastery.': '点亮此星团中任意核心天赋，即可解锁其专精。',
+  'Click to change or clear your choice.': '点击以更改或清除你的选择。',
+  'Click to choose a bonus · 1 point': '点击选择一项加成 · 1 点',
+  'Choose one bonus. Changing it later counts as a refund.': '择一项加成。日后更改视作一次返还。',
+  'Chosen': '已选择',
+  'Clear': '清除',
+  'Close': '关闭',
+  'No passive points left.': '已无可用天赋点。',
+  'Changing or clearing costs {n} {currency}.': '更改或清除需花费 {n} {currency}。',
+  'Drag to pan, wheel to zoom. Refunds are free for now.': '拖动平移，滚轮缩放。目前返还免费。',
+  'Drag to pan, wheel to zoom. Each refund costs 1 {currency} (you have {n}).': '拖动平移，滚轮缩放。每次返还花费 1 {currency}（你有 {n}）。',
+  'Reset all ({n} {currency})': '全部重置（{n} {currency}）',
+};
+
+export default { ...hud, ...slotsAndRarities, ...character, ...itemTips, ...stashBenchFilter, ...skills, ...passives, ...world, ...skillBook, ...combatSheet, ...passiveTree };

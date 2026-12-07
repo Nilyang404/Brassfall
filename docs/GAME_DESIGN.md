@@ -25,6 +25,7 @@ A zone takes 3–6 minutes. Death respawns you at the zone entrance; nothing is 
 | LMB / RMB / Q / E / R | Skill slots (hold to repeat) |
 | Space | Dash (i-frames) |
 | 1 / 2 | Life / Mana flask (recharge on kills) |
+| T | Detonate armed mines |
 | F | Interact (encounters, the Loom) |
 | C, P, G, L | Character & inventory, Passive tree, Skills & skins, World map & Loom |
 | K, O | Ladder, Settings (language, ladder name, sound) |
@@ -34,7 +35,7 @@ A zone takes 3–6 minutes. Death respawns you at the zone entrance; nothing is 
 
 All power comes from **modifiers** — flat, increased (additive %) and more (multiplicative %). Passives, items, supports and heralds are bundles of modifiers summed by one pure function (`src/systems/stats.js`), so anything can interact with anything.
 
-Damage types and their ailments:
+Hits, defences, charges, conditions and the full stat list are in `docs/COMBAT.md`. Weapons carry their own stats and skills scale from them. Damage types and their ailments:
 
 | Type | Ailment |
 |---|---|
@@ -63,7 +64,9 @@ Six classes (`src/data/classes.js`), each with an innate bundle, a starting load
 
 Ascendancy points come from the first kill of the trial bosses at levels 5, 10, 15, 19, 26 and 30.
 
-**Skills** are data (`src/data/skills.js`): a `type` picks an executor and tags decide which supports and scoped modifiers apply. Twenty-four skills, four per class; 28 supports; 3 heralds. **Passive tree**: 103 nodes, 13 keystones. **Uniques**: 27 plus 7 league-exclusive. Thirteen crafting currencies, a four-tab stash.
+**Skills** are data (`src/data/skills/`): a `type` picks an executor and tags decide which supports and scoped modifiers apply. The roster is 57 active skills, 79 supports and 11 reservations (auras and heralds); the full list is in `docs/ROSTER.md` and `docs/roster.json`. Supports are linked to a skill and each one costs something. Some change its form: a skill can become a totem, mine or trap, repeat, or fire as a trigger from an event. Triggers have an internal cooldown per support and share one global cap of 8 per second. Mines are set off with Detonate (T). Authoring rules and executor contracts are in `docs/SKILLS.md`.
+
+**Passive tree**: a rebuilt tree of clusters around the six class starts, with notables, mastery choices and keystones that pair a gain with a cost; see `docs/TREE.md`. **Items**: bases, affixes, uniques and crafting currency, plus a four-tab stash; see `docs/ITEMS.md`. Old saves are not carried over.
 
 ## World
 
@@ -79,7 +82,7 @@ Zones without a boss end on a named guardian (a rare with 2.2× life).
 
 ## Enemies
 
-Twenty-nine monsters across the three acts plus two encounter-only ones, driven by eight behaviours (`src/game/ai.js`): melee, ranged (volleys), charger, swooper, bomber, caster (telegraphed ground strikes), brute (boulder throw and heavy slam) and assassin (vanish and ambush). Magic and rare monsters roll modifiers.
+Twenty-nine monsters across the three acts plus two encounter-only ones, driven by eight behaviours (`src/game/ai.js`): melee, ranged (volleys), charger, swooper, bomber, caster (telegraphed ground strikes), brute (boulder throw and heavy slam) and assassin (vanish and ambush). Each monster has a profile (defences, resistances, behaviour weights), and magic and rare monsters roll from a pool of 21 elite modifiers (auras, extra elements, shields, splitting, regeneration and more); see `docs/COMBAT.md`.
 
 Seventeen bosses are scripted as data (`src/data/bosses.js`): life thresholds split a fight into phases, and each phase is a list of moves drawn from one pattern library (`src/game/bosses.js`) — chase, volley, spiral, nova, slam, rain, beam, charge, summon, blink. Bosses enrage in their last phase. Signature mechanics from the design briefs are approximated with these patterns rather than bespoke code.
 
@@ -125,7 +128,7 @@ Per monster level: life ×1.15, damage ×1.075 (the design brief says 1.10; it w
 
 ## Tech
 
-Vanilla ES modules with no build step. Rendering is Three.js (vendored): a tilted top-down perspective camera, toon shading with ink hulls, a torch on the player, pooled dynamic lights, and a 2D overlay canvas for labels. Every model is built in code from `src/render3d/modelkit.js` — 6 heroes and 46 monsters and bosses under `src/render3d/models/` (see `tools/MODELLING.md`). Textures, portraits and icons are painted images generated locally (`tools/texture-prompts.md`). Game logic never touches the DOM, so the whole loop runs headlessly in `node --test`.
+Vanilla ES modules with no build step. Rendering is Three.js (vendored): a tilted top-down perspective camera, toon shading with ink hulls, a torch on the player, pooled dynamic lights, and a 2D overlay canvas for labels. Every model is built in code from `src/render3d/modelkit.js` — 6 heroes and 46 monsters and bosses under `src/render3d/models/` (see `tools/MODELLING.md`). Heroes use a jointed skeleton with a clip per skill family; clips scale with attack and cast speed and are skipped above a speed threshold (hero animation fields: `docs/SKILLS.md`). The look is a stylised comic: toon shading and ink lines, bronze and marble UI, comic-style skill effects. Textures, portraits and icons are painted images generated locally (`tools/texture-prompts.md`). Game logic never touches the DOM, so the whole loop runs headlessly in `node --test`.
 
 Checks: `npm test`, `node tools/zone-smoke.mjs` (every zone generates and its end fight can be won), `node tools/model-smoke.mjs` (every model builds and animates in every state), `node tools/balance.mjs run <classId>` (a bot plays the campaign).
 
@@ -133,5 +136,7 @@ Checks: `npm test`, `node tools/zone-smoke.mjs` (every zone generates and its en
 
 - Ascendancy ★ mechanics from the design brief are expressed with existing stats, not new combat hooks; ascendancies have no models of their own.
 - Summoned allies reuse monster bodies (spartoi, hellhound, shade).
-- Late-campaign balance has been checked by a simple bot only; it needs human play.
+- Balance of the reworked skills, supports, tree and monster modifiers is a first pass, checked by tests and a simple bot only; it needs human play.
+- Hero animation clips are still being tuned.
+- Saves from v0.3 and earlier are not loaded.
 - Encounter props still use the older mechanism-style visuals.

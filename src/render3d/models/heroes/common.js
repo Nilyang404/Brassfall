@@ -1,6 +1,7 @@
 // Shared hero anatomy, cloth and gait. Heroes face +X; left is -Z, right is +Z.
 import * as THREE from 'three';
-import { G, drape, eyes, group, lathe, limb, newRoot, paint, part, sweep } from '../../modelkit.js';
+import { G, drape, eyes, group, lathe, newRoot, paint, part, sweep } from '../../modelkit.js';
+import { bindSkeleton, bone, boneLimb } from '../../anim/skeleton.js';
 
 export const HALF = Math.PI / 2;
 const THIGH = 10, SHIN = 10, HIP_Y = 22.5;
@@ -35,11 +36,13 @@ export const trimMetal = () => paint('steel', 0xc9963c);
  * armMat, thighMat, shinMat, sole (sandal leather; omit for bare feet).
  */
 export function figure(o) {
-  const root = newRoot(), body = group(root);
+  const root = newRoot(), body = bone(root, 'root');
   const { skin, w = 9.5, female = false, scale = 1.2 } = o;
   const lr = o.legR || (female ? 3 : 3.5), ar = o.armR || (female ? 2.2 : 2.9);
+  const torso = bone(body, 'hips', 0, HIP_Y, 0);
   const legs = [-1, 1].map(side => {
-    const l = limb(body, [0, HIP_Y, side * (female ? 3.3 : 3.9)], { mat: o.thighMat || skin, len: THIGH, r: lr }, { mat: o.shinMat || skin, len: SHIN, r: lr * 0.78 });
+    const s = side < 0 ? 'L' : 'R';
+    const l = boneLimb(torso, [0, 0, side * (female ? 3.3 : 3.9)], [`thigh.${s}`, `shin.${s}`, `foot.${s}`], { mat: o.thighMat || skin, len: THIGH, r: lr }, { mat: o.shinMat || skin, len: SHIN, r: lr * 0.78 });
     part(l.end, G.box, skin, [1.9, -1.1, 0], [6.8, 2.7, lr * 1.2]);
     if (o.sole) {
       part(l.end, G.slab, o.sole, [1.9, -2.3, 0], [7.6, 0.9, lr * 1.36]);
@@ -47,17 +50,22 @@ export function figure(o) {
     }
     return l;
   });
-  const torso = group(body, 0, HIP_Y, 0);
   part(torso, G.sphere, o.hipMat || skin, [0, 0.4, 0], [4.9, 4.6, w * 0.74]);
-  const chest = group(torso, 0, 4.5, 0);
+  const spine = bone(torso, 'spine', 0, 2.2, 0);
+  const chest = bone(spine, 'chest', 0, 2.3, 0);
   part(chest, lathe(female ? 'heroChestF' : 'heroChestM', female ? CHEST_F : CHEST_M), o.chestMat || skin, [0, 0, 0], [1, 1, (w - ar * 0.5) / (female ? 4.9 : 6)]);
   const arms = [-1, 1].map(side => {
-    const a = limb(chest, [0, 11.2, side * w], { mat: o.armMat || skin, len: 8, r: ar }, { mat: skin, len: 7.5, r: ar * 0.86 });
+    const s = side < 0 ? 'L' : 'R';
+    const shoulder = bone(chest, `shoulder.${s}`, 0, 11.2, side * (w - 2));
+    const a = boneLimb(shoulder, [0, 0, side * 2], [`upperArm.${s}`, `lowerArm.${s}`, `hand.${s}`], { mat: o.armMat || skin, len: 8, r: ar }, { mat: skin, len: 7.5, r: ar * 0.86 });
+    a.shoulder = shoulder;
     a.hand = part(a.end, G.sphere, skin, [0.2, -1.7, 0], [ar * 0.9, ar, ar * 0.82]);
     part(a.end, G.sphere, skin, [1.6, -1.2, -side * 0.6], ar * 0.42);
+    a.socket = bone(a.end, `socket.${s}`, 0.2, -1.7, 0);
     return a;
   });
-  const head = group(chest, 0.4, 14.2, 0);
+  const neck = bone(chest, 'neck', 0.4, 13, 0);
+  const head = bone(neck, 'head', 0, 1.2, 0);
   const hs = o.headScale || 1;
   head.scale.setScalar(hs);
   part(head, G.cyl, skin, [0, 0.6, 0], [2.1, 2.8, 2.1]);
@@ -67,7 +75,8 @@ export function figure(o) {
   for (const side of [-1, 1]) part(head, G.sphere, skin, [0.2, 5.4, side * 5], [1.1, 1.5, 0.7]);
   eyes(head, [5.2, 6.4, 0], 0x17121a, 0.8, 2.1);
   body.scale.setScalar(scale);
-  return { root, body, torso, chest, head, legs, arms, armL: arms[0], armR: arms[1], scale };
+  const { skeleton, bones } = bindSkeleton(body);
+  return { root, body, torso, chest, head, legs, arms, armL: arms[0], armR: arms[1], scale, skeleton, bones };
 }
 
 /** Brows over the eyes in the hair colour. */
@@ -104,52 +113,7 @@ export function swaySkirt(sk, f, k, time, amt = 0.85) {
   sk.left.rotation.z = sk.right.rotation.z = -k.dash * 0.5 - k.walk * 0.1;
 }
 
-/** Hung weapon that keeps a world-space pitch whatever the arm does: { rot, slide }. */
+/** A hand-held weapon on the hand's socket bone (the animator aims the socket): { rot, slide }. */
 export function grip(arm) {
-  const rot = group(arm.end, 0.2, -1.7, 0), slide = group(rot);
-  return { rot, slide };
-}
-
-/** Pose an arm: swing z (forward +), spread x, elbow bend. Returns the summed pitch. */
-export function setArm(arm, z, x, elbow) {
-  arm.root.rotation.z = z;
-  arm.root.rotation.x = x;
-  arm.joint.rotation.z = elbow;
-  return z + elbow;
-}
-
-const K = { walk: 0, dash: 0, idle: 1, sw: 0, cw: 0, cast: 0, ease: 0 };
-const NONE = {};
-
-/**
- * Legs, bob, lean, dash stretch and breathing shared by every hero. Stance options:
- * crouch, stagger (left foot forward), spread, stride, lean. Returns the shared phase record.
- */
-export function gait(f, p, time, o = NONE) {
-  const dash = p.dash ? 1 : 0, walk = p.moving && !dash ? 1 : 0, idle = 1 - Math.max(walk, dash);
-  const sw = Math.sin(p.walk), cw = Math.cos(p.walk), stride = o.stride || 0.8;
-  const cast = Math.max(0, Math.min(1, (p.castAnim || 0) / 0.12));
-  const a = (o.crouch || 0) * idle;
-  for (let i = 0; i < 2; i++) {
-    const l = f.legs[i], side = i ? 1 : -1, s = i ? -sw : sw, c = i ? -cw : cw;
-    const stag = -side * (o.stagger || 0) * idle;
-    l.root.rotation.z = s * stride * walk + (dash ? (i ? 0.9 : -0.7) : 0) + a + stag;
-    l.root.rotation.x = -side * (o.spread || 0.07) * idle;
-    l.joint.rotation.z = -Math.max(0, c) * 1.1 * walk - dash * 0.8 - 2 * a;
-    l.end.rotation.z = -(l.root.rotation.z + l.joint.rotation.z) * (idle ? 1 : 0.5);
-  }
-  const breath = Math.sin(time * 2.2);
-  f.body.position.y = (walk ? Math.abs(cw) * 2.2 : breath * 0.35) - (THIGH + SHIN) * (1 - Math.cos(a) * Math.cos((o.stagger || 0) * idle) * Math.cos((o.spread || 0.07) * idle)) * f.scale;
-  f.body.rotation.z = dash ? -0.6 : -(o.lean || 0.14) * walk;
-  f.body.rotation.y = 0;
-  const st = dash ? 1.2 : 1;
-  f.body.scale.set(f.scale * st, f.scale / st, f.scale);
-  f.chest.rotation.y = walk * sw * 0.16;
-  f.chest.rotation.z = 0;
-  f.chest.scale.y = 1 + breath * 0.016;
-  f.head.rotation.z = walk * 0.08 + dash * 0.4;
-  f.head.rotation.y = walk ? -sw * 0.1 : Math.sin(time * 0.7) * 0.12;
-  K.walk = walk; K.dash = dash; K.idle = idle; K.sw = sw; K.cw = cw; K.cast = cast;
-  K.ease = Math.sin(cast * HALF);
-  return K;
+  return { rot: arm.socket, slide: group(arm.socket) };
 }

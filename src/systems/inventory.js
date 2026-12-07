@@ -4,6 +4,9 @@ import { CURRENCY, addCurrency, isCurrency } from '../data/currency.js';
 import { t } from '../core/i18n.js';
 import { applyCurrency, craftBlocker, scrapYield } from './crafting.js';
 import { EQUIP_SLOTS, ITEM_SLOTS, RARITIES, itemScore } from './loot.js';
+import { offhandAllowed, settleOffhand } from './equipRules.js';
+
+export { canEquipInto, offhandAllowed, sanitizeEquip } from './equipRules.js';
 
 export const STASH_TABS = 4;
 export const STASH_SIZE = 48;
@@ -44,7 +47,11 @@ export function equipFromBag(p, idx) {
   const item = p.inv[idx];
   if (!item) return fail(t('Nothing there.'));
   const slot = equipTarget(p, item);
-  return done({ inv: setAt(p.inv, idx, p.equip[slot]), equip: { ...p.equip, [slot]: item } }, { slot });
+  if (slot === 'offhand' && !offhandAllowed(p.equip.weapon, item)) return fail(t('That cannot be held alongside your weapon.'));
+  const placed = { inv: setAt(p.inv, idx, p.equip[slot]), equip: { ...p.equip, [slot]: item } };
+  const settled = settleOffhand(placed);
+  if (!settled) return fail(t('Your bag has no room for the offhand this weapon displaces.'));
+  return done(settled, { slot });
 }
 
 export function unequipToBag(p, slot) {
@@ -120,7 +127,7 @@ export function scrapBag(p, match, rng = Math.random) {
 
 export const scrapOne = (p, idx, rng = Math.random) => scrapBag(p, it => it === p.inv[idx], rng);
 
-/** "+2 Tempering Flux, +1 Solvent" */
+/** "+2 Castalian Spring Water, +1 Draught of Lethe" */
 export function describeGains(gained) {
   return Object.keys(gained).filter(isCurrency).map(id => `+${gained[id]} ${t(CURRENCY[id].name)}`).join(t(', '));
 }
@@ -148,7 +155,12 @@ export function moveItem(p, from, to) {
   if (other && !accepts(p, from, other)) return fail(t('Those two cannot swap places.'));
   const mid = { ...p, ...patchAt(p, from, other) };
   const end = { ...mid, ...patchAt(mid, to, item) };
-  return done({ inv: end.inv, equip: end.equip, stash: end.stash });
+  if (!offhandAllowed(end.equip.weapon, end.equip.offhand) && end.equip.weapon === p.equip.weapon) {
+    return fail(t('That cannot be held alongside your weapon.'));
+  }
+  const settled = settleOffhand({ inv: end.inv, equip: end.equip });
+  if (!settled) return fail(t('Your bag has no room for the offhand this weapon displaces.'));
+  return done({ ...settled, stash: end.stash });
 }
 
 /** Remove the item at a location (to drop it on the ground). The item is returned as `item`. */

@@ -2,7 +2,7 @@
 
 /* ---------- class select overlay ---------- */
 #class-select { z-index: 61; justify-content: flex-start; overflow: auto; padding: 5vh 20px 30px; }
-#class-select h3 { margin: 0; font-size: 30px; letter-spacing: .22em; font-weight: normal; color: var(--brass-hi); }
+#class-select h3 { margin: 0; font-size: 30px; letter-spacing: .22em; font-weight: normal; color: var(--gold); }
 #class-select > p { margin: 8px 0 22px; font-size: 14px; }
 #class-cards { display: grid; grid-template-columns: repeat(4, minmax(200px, 250px)); gap: 16px; align-items: stretch; }
 @media (max-width: 1000px) { #class-cards { grid-template-columns: repeat(2, minmax(200px, 250px)); } }
@@ -11,9 +11,9 @@
 .overlay .class-card:hover { color: var(--text); background: linear-gradient(#262833, #14151b); border-color: var(--c); box-shadow: 0 0 26px color-mix(in srgb, var(--c) 35%, transparent); }
 .class-card b { font-size: 22px; font-weight: normal; letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
 .class-card .fiction { min-height: 76px; color: var(--dim); font-style: italic; }
-.class-card .label { margin-top: 10px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+.class-card .label { margin-top: 10px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--bronze); }
 .class-card .mod { color: #8f9dff; }
-.class-card .skill i { display: inline-block; width: 34px; font-style: normal; font-family: Consolas, monospace; font-size: 11px; color: var(--brass-hi); }
+.class-card .skill i { display: inline-block; width: 34px; font-style: normal; font-family: Consolas, monospace; font-size: 11px; color: var(--gold); }
 .class-card .herald { color: var(--dim); }
 .class-card .paths { color: var(--c); }
 #class-select #btn-class-back { margin-top: 24px; padding: 8px 24px; font-size: 14px; }
@@ -41,7 +41,7 @@
 
 .asc-spine { display: flex; align-items: stretch; gap: 4px; }
 .asc-caps { display: flex; gap: 14px; }
-.asc-arrow { align-self: center; font-style: normal; font-size: 22px; color: var(--brass); }
+.asc-arrow { align-self: center; font-style: normal; font-size: 22px; color: var(--bronze); }
 .asc-node { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 9px 10px 10px; text-align: center; font-size: 12px; line-height: 1.4; color: var(--dim); background: #0e0f13; border: 1px solid #2a2c36; border-radius: 4px; }
 .asc-node .kind { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #6f7a9a; }
 .asc-node b { font-size: 14px; font-weight: normal; color: var(--text); }

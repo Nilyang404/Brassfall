@@ -1,14 +1,18 @@
 // Builds every registered model headlessly and runs its animation through every state,
 // checking for exceptions, NaNs and sizes that do not match the monster's collision radius.
 //   node tools/model-smoke.mjs [set|id ...]     e.g.  node tools/model-smoke.mjs ch1
+// Extra sets: casters (totems, mines, traps), minions, markers, cast (hero rigs: skeleton, every clip, family, skill).
 globalThis.document = { createElementNS: () => ({ style: {}, addEventListener() {}, removeEventListener() {}, setAttribute() {} }), createElement: () => ({ style: {}, getContext: () => null }) };
 const THREE = await import('three');
 const { ENEMIES } = await import('../src/data/enemies.js');
-const { HEROES, MONSTER_MODELS, SETS } = await import('../src/render3d/models/index.js');
+const { HEROES, MONSTER_MODELS, SETS, CASTER_MODELS, CASTER_SETS } = await import('../src/render3d/models/index.js');
+const { smokeCaster, smokeHeroCasts } = await import('./smoke-casters.mjs');
 
 const STATES = ['idle', 'windup', 'aim', 'wind', 'charge', 'rest', 'cast', 'vanish', 'fuse', 'chase', 'volley', 'spiral', 'slam', 'summon', 'nova', 'cone', 'rain', 'blink', 'beam'];
 const want = process.argv.slice(2);
-const ids = want.length ? want.flatMap(w => SETS[w] || [w]) : [...Object.keys(HEROES), ...Object.keys(MONSTER_MODELS)];
+const EXTRA = { casters: [...CASTER_SETS.totems, ...CASTER_SETS.mines, ...CASTER_SETS.traps], minions: CASTER_SETS.minions, markers: CASTER_SETS.markers, cast: Object.keys(HEROES).map(h => `cast:${h}`) };
+const ALL_EXTRA = [...EXTRA.casters, ...EXTRA.minions, ...EXTRA.markers, ...EXTRA.cast];
+const ids = want.length ? want.flatMap(w => SETS[w] || EXTRA[w] || [w]) : [...Object.keys(HEROES), ...Object.keys(MONSTER_MODELS), ...ALL_EXTRA];
 let bad = 0;
 const fail = (id, msg) => { bad++; process.stdout.write(`FAIL ${id}: ${msg}\n`); };
 
@@ -19,7 +23,18 @@ function finite(root) {
   return ok;
 }
 
+const trace = err => err.stack.split('\n').slice(0, 3).join(' | ');
+const ctx = { finite, fail, out: line => process.stdout.write(`${line}\n`) };
 for (const id of ids) {
+  if (Object.hasOwn(CASTER_MODELS, id)) {
+    try { smokeCaster(id, ctx); } catch (err) { fail(id, trace(err)); }
+    continue;
+  }
+  if (id.startsWith('cast:')) {
+    const h = id.slice(5);
+    try { if (HEROES[h]) smokeHeroCasts(h, HEROES[h], ctx); else fail(id, 'no hero'); } catch (err) { fail(id, trace(err)); }
+    continue;
+  }
   const hero = Object.hasOwn(HEROES, id);
   const make = hero ? HEROES[id] : MONSTER_MODELS[id];
   if (!make) { fail(id, 'no model registered'); continue; }

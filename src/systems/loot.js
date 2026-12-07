@@ -1,39 +1,25 @@
-// Pure item generation and validation. Affix data and rolling live in ./affixes.js.
-import { pick } from '../core/util.js';
+// Pure item generation. Base data lives in data/items/, affix rolling in ./affixes.js, item
+// maths (weapon bundle, defences, sheet sources) in ./itemStats.js and save validation in
+// ./itemSanitize.js; this module re-exports what the rest of the game imports.
+//
+// Item shape: { uid, slot, base (base name), name, rarity, ilvl, implicit: { stat: value },
+//   affixes: [{ key, val, type, tier, locked? }], unique?, league?, corrupted?, styx? }
+import { pick, weighted } from '../core/util.js';
 import { LEAGUE_UNIQUES, UNIQUES } from '../data/uniques.js';
-import {
-  AFFIXES, AFFIX_LIMITS, affixDef, affixSource, bestTier, clampToTier, countType, inferTier, rollAffixSet, tierDef,
-} from './affixes.js';
+import { BASES, EQUIP_SLOTS, ITEM_SLOTS, SLOT_WEIGHTS, baseByName } from '../data/items/bases.js';
+import { AFFIXES, affixDef, bestTier, rollAffixSet } from './affixes.js';
+import { itemMods, weaponStats } from './itemStats.js';
+import { uniqueDef } from './uniqueLookup.js';
 
-export { AFFIXES, LEAGUE_UNIQUES, UNIQUES };
+export { AFFIXES, BASES, EQUIP_SLOTS, ITEM_SLOTS, LEAGUE_UNIQUES, UNIQUES, itemMods, uniqueDef, weaponStats };
 
-export const EQUIP_SLOTS = ['weapon', 'helm', 'body', 'gloves', 'boots', 'ring1', 'ring2', 'amulet'];
-export const ITEM_SLOTS = ['weapon', 'helm', 'body', 'gloves', 'boots', 'ring', 'amulet'];
 export const RARITIES = ['normal', 'magic', 'rare', 'unique'];
 export const INV_SIZE = 30;
-export const MAX_ILVL = 999;
-
-// imp: { stat: [valueAtLevel1, growthPerLevel] }
-export const BASES = {
-  weapon: [
-    { name: 'Ash Spear', imp: { addPhys: [3, 0.2] } },
-    { name: 'Storm Sceptre', imp: { addLightning: [3, 0.2] } },
-    { name: 'Pyre Brand', imp: { addFire: [3, 0.2] } },
-  ],
-  helm: [{ name: 'Corinthian Helm', imp: { armour: [20, 0.22] } }],
-  body: [{ name: 'Bronze Cuirass', imp: { armour: [36, 0.22] } }, { name: 'Linothorax', imp: { life: [18, 0.14] } }],
-  gloves: [{ name: 'Bronze Gauntlets', imp: { armour: [12, 0.22] } }],
-  boots: [{ name: 'Laced Sandals', imp: { moveSpeed: [6, 0] } }],
-  ring: [{ name: 'Signet Ring', imp: { mana: [12, 0.08] } }, { name: 'Copper Band', imp: { life: [10, 0.1] } }],
-  amulet: [{ name: 'Votive Charm', imp: { incDamage: [6, 0.03] } }],
-};
-
-const ALL_UNIQUES = [...UNIQUES, ...LEAGUE_UNIQUES];
+export const MAX_ILVL = 100;
 
 /** The two word lists a rare item's name is drawn from (see names.js for localised display). */
 export const RARE_A = ['Grim', 'Bronze', 'Hollow', 'Storm', 'Cinder', 'Iron', 'Dread', 'Gilded', 'Ash', 'Ember', 'Styx', 'Wrath'];
 export const RARE_B = ['Spindle', 'Maw', 'Coil', 'Ward', 'Thorn', 'Oath', 'Clasp', 'Shell', 'Gyre', 'Brand', 'Fang', 'Whorl'];
-const MAX_NAME = 48;
 
 export const rareName = (rng = Math.random) => `${pick(RARE_A, rng)} ${pick(RARE_B, rng)}`;
 
@@ -54,44 +40,54 @@ export function rollRarity(rarityBonus = 0, rng = Math.random) {
 }
 
 let uidCounter = 0;
-const newUid = rng => `i${Date.now().toString(36)}${(uidCounter++).toString(36)}${Math.floor(rng() * 1e6).toString(36)}`;
-const clampLevel = ilvl => (Number.isFinite(ilvl) ? Math.min(MAX_ILVL, Math.max(1, Math.floor(ilvl))) : 1);
+export const newUid = rng => `i${Date.now().toString(36)}${(uidCounter++).toString(36)}${Math.floor(rng() * 1e6).toString(36)}`;
+export const clampLevel = ilvl => (Number.isFinite(ilvl) ? Math.min(MAX_ILVL, Math.max(1, Math.floor(ilvl))) : 1);
 
-function implicitFor(base, level) {
-  const implicit = {};
-  for (const k of Object.keys(base.imp)) {
-    const [v, growth] = base.imp[k];
-    implicit[k] = Math.round(v * (1 + growth * (level - 1)));
-  }
-  return implicit;
+/** A base's implicit; a Styx-dipped implicit is half again as strong. */
+export function implicitFor(base, styx = null) {
+  const mult = styx === 'implicit' ? 1.5 : 1;
+  return Object.fromEntries(Object.keys(base.imp).map(k => [k, Math.round(base.imp[k] * mult * 10) / 10]));
 }
 
-function uniqueItem(def, level, rng) {
-  const base = pick(BASES[def.slot], rng);
+const RECENT_BASE = 15; // bases dropping within this many levels of the item level are favoured
+
+/** Pick a base of a slot that can drop at this item level (recent bases three times as likely). */
+export function rollBase(slot, ilvl, rng = Math.random) {
+  const open = (BASES[slot] || []).filter(b => b.drop <= ilvl);
+  const list = open.length ? open : (BASES[slot] || []).slice(0, 1);
+  return weighted(list.map(b => ({ b, w: b.drop >= ilvl - RECENT_BASE ? 3 : 1 })), rng).b;
+}
+
+export const rollSlot = (rng = Math.random) => weighted(ITEM_SLOTS.map(s => ({ s, w: SLOT_WEIGHTS[s] })), rng).s;
+
+export function uniqueItem(def, level, rng = Math.random) {
+  const base = baseByName(def.base);
   const item = {
     uid: newUid(rng), slot: def.slot, base: base.name, name: def.name, rarity: 'unique', ilvl: level,
-    implicit: implicitFor(base, level), affixes: [], unique: def.id,
+    implicit: implicitFor(base), affixes: [], unique: def.id,
   };
   return def.league ? { ...item, league: def.league } : item;
 }
 
-/** Create a new item. opts: { rarity, slot, rarityBonus, rng } */
+/** Create a new item. opts: { rarity, slot, base (name), rarityBonus, rng } */
 export function rollItem(ilvl, opts = {}) {
   const rng = opts.rng || Math.random;
   const level = clampLevel(ilvl);
   let rarity = opts.rarity || rollRarity(opts.rarityBonus, rng);
-  let slot = opts.slot || pick(ITEM_SLOTS, rng);
+  const forced = opts.base && baseByName(opts.base);
+  const slot = forced ? forced.slot : opts.slot || rollSlot(rng);
 
   if (rarity === 'unique') {
-    const candidates = UNIQUES.filter(u => !opts.slot || u.slot === opts.slot);
+    const candidates = UNIQUES.filter(u => u.slot === slot && (!forced || u.base === forced.name));
     if (candidates.length) return uniqueItem(pick(candidates, rng), level, rng);
     rarity = 'rare';
   }
 
-  const base = pick(BASES[slot], rng);
-  const affixes = rollAffixSet(slot, level, rarity, rng);
+  const base = forced || rollBase(slot, level, rng);
+  const target = { slot, base: base.name };
+  const affixes = rollAffixSet(target, level, rarity, rng);
   const name = rarity === 'magic' ? magicName(base.name, affixes) : rarity === 'rare' ? rareName(rng) : base.name;
-  return { uid: newUid(rng), slot, base: base.name, name, rarity, ilvl: level, implicit: implicitFor(base, level), affixes };
+  return { uid: newUid(rng), slot, base: base.name, name, rarity, ilvl: level, implicit: implicitFor(base), affixes };
 }
 
 /** A league-exclusive unique for the given league id, or null for an unknown league. */
@@ -100,85 +96,18 @@ export function rollLeagueUnique(leagueId, ilvl, rng = Math.random) {
   return def ? uniqueItem(def, clampLevel(ilvl), rng) : null;
 }
 
-export const uniqueDef = item => (item && item.unique ? ALL_UNIQUES.find(u => u.id === item.unique) || null : null);
-
-/** Mod sources an item contributes to the stat sheet (a unique's entry may itself be a nested source list). */
-export function itemMods(item) {
-  if (!item) return [];
-  const u = uniqueDef(item);
-  return [item.implicit, ...(u ? [u.mods] : item.affixes.map(affixSource))];
-}
-
-/** Rough power score used to hint at upgrades: each affix counts by how close it is to a perfect roll. */
+/** Rough power score used to hint at upgrades: base tier, plus each affix by how close it is to a perfect roll. */
 export function itemScore(item) {
   if (!item) return 0;
+  const base = baseByName(item.base);
+  const baseScore = base ? base.drop * 0.3 : 0;
   if (uniqueDef(item)) return 40 + item.ilvl * 0.5;
-  let score = item.ilvl * 0.5;
+  let score = item.ilvl * 0.5 + baseScore;
   for (const a of item.affixes) {
     const def = affixDef(a.key);
-    if (def) score += 2 + 10 * Math.min(1, a.val / bestTier(def).hi);
+    if (def && !def.meta) score += 2 + 10 * Math.min(1, Math.abs(a.val) / Math.max(1e-9, bestTier(def).hi));
   }
   return score;
 }
 
-function sanitizeAffix(raw, slot, seen) {
-  if (!raw || typeof raw !== 'object' || typeof raw.key !== 'string' || seen.has(raw.key)) return null;
-  const def = affixDef(raw.key);
-  if (!def || !def.slots.includes(slot) || !Number.isFinite(raw.val)) return null;
-  const tier = tierDef(def, raw.tier) ? raw.tier : inferTier(def, raw.val);
-  seen.add(def.key);
-  const clean = { key: def.key, val: clampToTier(def, tier, raw.val), type: def.type, tier };
-  return raw.locked === true ? { ...clean, locked: true } : clean;
-}
-
-function sanitizeAffixes(list, slot, rarity) {
-  const seen = new Set();
-  const all = (Array.isArray(list) ? list.slice(0, 16) : []).map(a => sanitizeAffix(a, slot, seen)).filter(Boolean);
-  // items saved before prefixes existed may hold two of a kind on a magic item: keep them as a rare
-  const over = t => countType(all, t) > AFFIX_LIMITS.magic[t];
-  const grade = rarity === 'magic' && (over('prefix') || over('suffix')) ? 'rare' : rarity;
-  const lim = AFFIX_LIMITS[grade];
-  const used = { prefix: 0, suffix: 0 };
-  let locked = false;
-  const affixes = [];
-  for (const a of all) {
-    if (used[a.type] >= lim[a.type]) continue;
-    used[a.type]++;
-    const { locked: wasLocked, ...rest } = a;
-    affixes.push(wasLocked && !locked ? a : rest);
-    locked = locked || !!wasLocked;
-  }
-  return { affixes, rarity: affixes.length ? grade : 'normal' };
-}
-
-const UID_RE = /^[\w-]{1,48}$/;
-
-/**
- * Rebuild an item from untrusted data (a save file). Implicits are recomputed from the base,
- * affixes are checked against their definitions and clamped to their tier. Returns a clean
- * new item, or null if the data cannot be an item.
- */
-export function sanitizeItem(raw) {
-  if (!raw || typeof raw !== 'object' || !ITEM_SLOTS.includes(raw.slot) || typeof raw.name !== 'string') return null;
-  if (!Array.isArray(raw.affixes) || !raw.implicit || typeof raw.implicit !== 'object') return null;
-  if (!RARITIES.includes(raw.rarity)) return null;
-  const base = BASES[raw.slot].find(b => b.name === raw.base);
-  if (!base) return null;
-  const ilvl = clampLevel(raw.ilvl);
-  const core = {
-    uid: typeof raw.uid === 'string' && UID_RE.test(raw.uid) ? raw.uid : newUid(Math.random),
-    slot: raw.slot, base: base.name, ilvl, implicit: implicitFor(base, ilvl),
-  };
-  if (raw.unique !== undefined || raw.rarity === 'unique') {
-    const def = ALL_UNIQUES.find(u => u.id === raw.unique);
-    if (!def || def.slot !== raw.slot) return null;
-    const item = { ...core, name: def.name, rarity: 'unique', affixes: [], unique: def.id };
-    return def.league ? { ...item, league: def.league } : item;
-  }
-  const { affixes, rarity } = sanitizeAffixes(raw.affixes, raw.slot, raw.rarity);
-  const name = rarity === 'normal' ? base.name : rarity === 'magic' ? magicName(base.name, affixes)
-    : (raw.name.trim().slice(0, MAX_NAME) || base.name);
-  return { ...core, name, rarity, affixes };
-}
-
-export const validItem = it => sanitizeItem(it) !== null;
+export { sanitizeItem, validItem } from './itemSanitize.js';

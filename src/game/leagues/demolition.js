@@ -42,7 +42,7 @@ function blast(g, m, i) {
   const c = m.charges[i], p = g.player;
   explode(g, c.x, c.y, D.blastR, HOSTILE, 1.1);
   sfx('boom');
-  if (Math.hypot(p.x - c.x, p.y - c.y) < D.blastR + p.r * 0.5) hurtPlayer(g, D.blastDmg * DMG_GROWTH ** (g.depth - 1), 'fire');
+  if (Math.hypot(p.x - c.x, p.y - c.y) < D.blastR + p.r * 0.5) hurtPlayer(g, D.blastDmg * DMG_GROWTH ** (g.depth - 1), 'fire', 'spell');
   const dmg = D.blastHit * LIFE_GROWTH ** (g.depth - 1);
   for (const e of g.enemies) {
     if (e.dead || Math.hypot(e.x - c.x, e.y - c.y) > D.blastR + e.r) continue;

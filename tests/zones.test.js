@@ -321,7 +321,7 @@ test('zoneForLevel, startDepth and nextZone map levels and exits onto the campai
 test('killing the end fight opens a portal and advances the story, zone by zone', () => {
   const g = newGame();
   const p = g.player;
-  p.heralds = { gear: false, storm: false, cinder: false };
+  p.heralds = { bronze: false, storm: false, cinder: false };
   for (const [i, zone] of CAMPAIGN.slice(0, -1).entries()) {
     const where = `zone ${zone.id}`;
     if (i === 0) enterZone(g, zone, { quiet: true });

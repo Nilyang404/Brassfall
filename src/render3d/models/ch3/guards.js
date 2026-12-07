@@ -129,7 +129,7 @@ export const MODELS = {
     });
   },
 
-  // Hephaestus' gold automaton maid; her red-hot core runs away before she bursts.
+  // Hephaestus' golden handmaid; her red-hot core runs away before she bursts.
   goldmaid() {
     const root = newRoot();
     const gold = paint('gold', 0xfff0d0), pale = paint('gold', 0xfffbe8), bronze = paint('bronze', 0xffffff), skin = paint('marble', 0xf8f2ea), under = paint('cloth', 0xe8e2d6);
@@ -147,7 +147,7 @@ export const MODELS = {
     part(T, G.torus, gold, [0, H * 0.045, 0], [H * 0.13, H * 0.15, H * 0.3], [PI / 2, 0, 0]);
     trunk(T, gold, H * 0.25, H * 0.19, H * 0.14, H * 0.14);
     for (const s of [-1, 1]) part(T, G.sphere, pale, [H * 0.085, H * 0.3, s * H * 0.07], H * 0.062);
-    // chest furnace door
+    // fire door in the chest
     part(T, G.box, bronze, [H * 0.15, H * 0.2, 0], [H * 0.07, H * 0.1, H * 0.09]);
     const door = part(T, G.box, core, [H * 0.185, H * 0.2, 0], [H * 0.02, H * 0.065, H * 0.055]);
     part(T, G.cone, bronze, [H * 0.15, H * 0.265, 0], [H * 0.05, H * 0.04, H * 0.05]);

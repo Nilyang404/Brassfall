@@ -10,6 +10,7 @@ import { populate, updateEnemies, updateEnemyProjectiles } from './enemies.js';
 import { updateLoot, updatePlayer } from './player.js';
 import { updateProjectiles, updateSentries } from './skills.js';
 import { saveGame } from './state.js';
+import { clearAilments } from './combat.js';
 import { addRunTime } from '../systems/ladder.js';
 
 export function createGame(player) {
@@ -92,7 +93,8 @@ export function respawn(g) {
   g.eproj = []; g.timers = []; g.sentries = []; g.mines = []; g.proj = [];
   g.fx = g.fx.filter(f => f.kind !== 'tele' && f.kind !== 'line');
   for (const e of g.enemies) {
-    e.awake = false; e.state = 'idle'; e.burn = null; e.wither = null; e.chill = 0;
+    e.awake = false; e.state = 'idle';
+    clearAilments(e);
     if (!e.frozen) e.invuln = false; // anything caught mid-vanish comes back
     if (e.summoner) e.dead = true;
     if (e.def.ai === 'boss') { e.life = e.maxLife; e.x = g.level.bossPos.x; e.y = g.level.bossPos.y; e.move = null; e.phase = 0; e.enraged = false; e.seq = 0; }

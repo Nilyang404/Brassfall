@@ -155,7 +155,7 @@ export const ARCADIA = {
   maenad() {
     const root = newRoot(), spin = group(root), body = group(spin);
     const skin = paint('skin', 0xcc946c), chiton = paint('linen', 0xe6dcc8), stain = paint('skin', 0x70367a), hair = paint('fur', 0x2c2832);
-    const ivy = paint('cloth', 0x4c7432), fawn = paint('fur', 0xb48c5e), wood = paint('wood', 0xffffff), gold = paint('brass', 0xffffff), drum = paint('linen', 0xcaaa7a);
+    const ivy = paint('cloth', 0x4c7432), fawn = paint('fur', 0xb48c5e), wood = paint('wood', 0xffffff), gold = paint('gold', 0xffffff), drum = paint('linen', 0xcaaa7a);
     const legs = [-1, 1].map(side => leg(spin, [0, 21.5, side * 3.2], skin, 9.5, 2.3, stain));
     const torso = group(body, 0, 21, 0);
     const skirt = part(torso, lathe('maenadSkirt', SKIRT), chiton, [0, 0, 0], [1, 1, 1.1]);

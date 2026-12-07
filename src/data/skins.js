@@ -1,31 +1,47 @@
-// Skin ids are stable save keys from an earlier setting; only the names changed.
-// A skin re-themes every player effect: palette, debris shape, shockwave geometry, sound.
+// A skin re-themes every player effect: palette, debris, shockwave outline, the crown that
+// erupts from a detonation, and a sound layer. Shapes are drawn in src/render3d/vfx.js.
+//   ring    outline style of the shockwave band (gfx.outline)
+//   crown   what bursts out of the ground: 'shard' | 'thorn' | 'ray' | 'spout'
+//   debris  heavy or drifting pieces thrown out: 'shard' | 'bone' | 'leaf' | 'feather' | 'drop' | 'ash'
+//   dust    optional second, lighter debris layer with its own colour
+export const DEFAULT_SKIN = 'oathfire';
+
 export const SKINS = {
-  automaton: {
-    name: 'Oathfire', desc: 'Bronze, ember and the pale light of a stolen thunderbolt.',
-    primary: '#ffb84a', secondary: '#ff6a1f', accent: '#cfe4ff', metal: '#c9963c',
-    debris: 'shard', ring: 'jag', sound: 'thump',
+  oathfire: {
+    name: 'Oathfire', desc: 'Bronze shards, embers and drifting ash from the fire that took Kadmeia.',
+    primary: '#ffb84a', secondary: '#e2571c', accent: '#ffe9c2', metal: '#b8762e',
+    debris: 'shard', dust: 'ash', dustColor: '#4a4038', ring: 'ember', crown: 'shard', sound: 'thump',
   },
-  voidforged: {
-    name: 'Nyx-touched', desc: 'Jagged violet rifts torn out of the night.',
-    primary: '#b77bff', secondary: '#5a22d6', accent: '#ff66d9', metal: '#6a4bb8',
-    debris: 'shard', ring: 'jag', sound: 'void',
+  nyx: {
+    name: 'Nyx-touched', desc: 'A starless violet night: black feathers and thorns of dusk.',
+    primary: '#b77bff', secondary: '#3a1a8a', accent: '#e8dcff', metal: '#3c2f66',
+    debris: 'feather', ring: 'eclipse', crown: 'thorn', sound: 'void',
   },
-  celestial: {
-    name: 'Olympian', desc: 'Starfire rings and falling light.',
-    primary: '#9fe8ff', secondary: '#3f83ff', accent: '#fff2b3', metal: '#dff4ff',
-    debris: 'star', ring: 'star', debrisAdd: true, sound: 'chime',
+  olympian: {
+    name: 'Olympian', desc: 'White-gold lightning and a fall of laurel leaves.',
+    primary: '#ffe9a0', secondary: '#f2b83a', accent: '#ffffff', metal: '#e8c45a',
+    debris: 'leaf', ring: 'laurel', crown: 'ray', imprint: true, sound: 'chime',
   },
-  verdigris: {
-    name: 'Stygian', desc: 'Cold green waves from the river of oaths.',
-    primary: '#a6ff6e', secondary: '#1fb35c', accent: '#f1ff9a', metal: '#5f9a66',
-    debris: 'shard', ring: 'smooth', sound: 'void',
+  stygian: {
+    name: 'Stygian', desc: 'Black water and teal mist from the river of oaths.',
+    primary: '#4fd6c4', secondary: '#0d3a44', accent: '#c8fff4', metal: '#16262c',
+    debris: 'drop', dust: 'bone', dustColor: '#d8d2bc', ring: 'wave', crown: 'spout', sound: 'void',
   },
 };
 
+/** Skin ids written by saves from before the re-theme (old id → current id), for the save sanitiser. */
+export const SKIN_RENAMES = Object.freeze({ automaton: 'oathfire', voidforged: 'nyx', celestial: 'olympian', verdigris: 'stygian' });
+
+/** A current skin id for any stored id: legacy ids are mapped, unknown ones fall back to the default. */
+export function resolveSkinId(id) {
+  if (typeof id !== 'string') return DEFAULT_SKIN;
+  if (Object.hasOwn(SKINS, id)) return id;
+  return Object.hasOwn(SKIN_RENAMES, id) ? SKIN_RENAMES[id] : DEFAULT_SKIN;
+}
+
 export const HOSTILE = {
   primary: '#ff4a55', secondary: '#b3122a', accent: '#ffc0a8', metal: '#6b3030',
-  debris: 'shard', ring: 'smooth', sound: 'boom',
+  debris: 'shard', ring: 'smooth', crown: 'thorn', sound: 'boom',
 };
 
 export const RARITY_COLOR = { normal: '#c8c8c8', magic: '#7f9dff', rare: '#ffe169', unique: '#ff8a3c' };

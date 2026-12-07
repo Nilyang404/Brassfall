@@ -154,7 +154,7 @@ export function begin(g, m, msg) {
   m.deaths = g.deaths;
   g.toasts.push(msg);
   sfx('league_start');
-  addFx(g, { kind: 'ring', dur: 0.7, x: m.x, y: m.y, r0: 20, r1: 300, color: m.def.color, width: 6, style: 'cog', rot: 0, spin: 1.2 });
+  addFx(g, { kind: 'ring', dur: 0.7, x: m.x, y: m.y, r0: 20, r1: 300, color: m.def.color, width: 6, style: 'rosette', rot: 0, spin: 1.2 });
   addFx(g, { kind: 'flash', dur: 0.4, x: m.x, y: m.y, r: 220, color: m.def.color });
   shake(g, 0.2);
 }

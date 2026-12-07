@@ -1,0 +1,4309 @@
+{
+ "version": 1,
+ "note": "Design roster for THEOMACHIA v0.4. Numbers are starting values for balancing; `base` is level-1 damage (×1.12 per character level), `weaponPct` is % of weapon damage for attacks (eff = weaponPct/100 unless stated). `time: \"weapon\"` = uses weapon attack time.",
+ "actives": [
+  {
+   "status": "refine",
+   "id": "spearThrust",
+   "name": "Dory Thrust",
+   "zh": "破阵刺",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "melee",
+    "strike",
+    "physical"
+   ],
+   "reqLevel": 1,
+   "weapon": "spear, sword, dagger, unarmed",
+   "cost": 0,
+   "time": 0.38,
+   "cd": 0,
+   "weaponPct": 120,
+   "base": {
+    "phys": 16
+   },
+   "eff": 1.2,
+   "baseCrit": "weapon",
+   "mech": "Thrust in a line 220 long and 40 wide; hits every enemy in the line (pierce all). Every third consecutive thrust knocks back 60.",
+   "exec": "melee (line)",
+   "cls": "hoplite",
+   "desc": "Drive the spear through everything in a short line ahead of you. Every third thrust hurls them back. Costs nothing.",
+   "descZh": "向前刺出长矛，贯穿前方直线上的所有敌人。每第三次连刺附带击退。不消耗法力。",
+   "vfx": "Bronze straight smear 220 long, 60 ms; bone-white chip debris at each hit; third thrust adds a short ring of dust.",
+   "change": "Drop the `projectile` tag (it made projectile supports fit a melee thrust); execute as a melee line, add strike tag and the 3rd-hit knockback.",
+   "el": "physical",
+   "icon": "assets/icons/skills/spearThrust.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "shieldBash",
+   "name": "Aspis Bash",
+   "zh": "盾击",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "melee",
+    "strike",
+    "area",
+    "physical"
+   ],
+   "reqLevel": 2,
+   "weapon": "shield",
+   "cost": 8,
+   "time": 0.5,
+   "cd": 0,
+   "weaponPct": 140,
+   "base": {
+    "phys": 21
+   },
+   "eff": 1.4,
+   "baseCrit": "weapon",
+   "mech": "Sweep a 120° arc of radius 135; knocks back 120 and stuns 0.5 s. Adds 2% of your shield Armour as physical damage.",
+   "exec": "melee (arc)",
+   "cls": "hoplite",
+   "desc": "Sweep the shield across a wide arc, stunning and hurling back everything in front of you. Hits harder with a heavier shield.",
+   "descZh": "以盾面横扫前方扇形，击退并眩晕敌人。盾牌护甲越高伤害越高。",
+   "vfx": "Fan of dust and broken pottery, a single gold meander ring flashing once on the shield face (80 ms), stun stars as small bronze sparks.",
+   "change": "Require a shield, add stun and the shield-armour scaling so the shield archetype has a reason to exist.",
+   "el": "physical",
+   "icon": "assets/icons/skills/shieldBash.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "phalanx",
+   "name": "Phalanx of the Fallen",
+   "zh": "亡者方阵",
+   "kind": "minion",
+   "tags": [
+    "minion",
+    "physical",
+    "duration"
+   ],
+   "reqLevel": 10,
+   "weapon": null,
+   "cost": 20,
+   "time": 0.5,
+   "cd": 0,
+   "base": {
+    "phys": 10
+   },
+   "eff": 0.7,
+   "baseCrit": 5,
+   "mech": "Summons 3 shade hoplites as a shield wall facing the cursor for 12 s (max 2 walls). They block enemy projectiles and thrust spears at enemies within 90; they do not move.",
+   "exec": "minion (post)",
+   "cls": "hoplite",
+   "desc": "Raise three fallen comrades as a shield wall. They stop arrows and spear whatever comes close.",
+   "descZh": "唤起三名战死同袍的亡影列成盾墙，阻挡投射物，并用长矛刺击靠近的敌人。",
+   "vfx": "Shades rise from the ground in 0.3 s as teal-grey silhouettes with bronze shields; blocked arrows bounce off with a bronze spark; no persistent glow.",
+   "change": "Make it the \"animated shields\" archetype (projectile-blocking wall) instead of a second ranged shade, which overlapped Chorus of Shades.",
+   "el": "minion",
+   "icon": "assets/icons/skills/phalanx.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "earthshaker",
+   "name": "Earthshaker",
+   "zh": "撼地",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "melee",
+    "slam",
+    "area",
+    "duration",
+    "physical"
+   ],
+   "reqLevel": 12,
+   "weapon": "mace, staff, spear, axe, unarmed",
+   "cost": 14,
+   "time": 0.85,
+   "cd": 0,
+   "weaponPct": 100,
+   "base": {
+    "phys": 28
+   },
+   "eff": 1,
+   "baseCrit": "weapon",
+   "mech": "Slam for radius 140 around you, leaving a cracked zone; 0.9 s later an aftershock in radius 200 deals 125% of the initial hit. One aftershock zone at a time per cast.",
+   "exec": "area (self, delayed second hit)",
+   "cls": "hoplite",
+   "desc": "Crack the earth around you. A moment later it heaves again, harder and wider.",
+   "descZh": "将矛尾砸入大地使其龟裂；片刻后余震爆发，范围更大、伤害更高。",
+   "vfx": "Radial cracks drawn as dark ink lines, rocks jut up on the aftershock with heavy screen shake (0.25) and dust; no glow, warm ochre dust only.",
+   "change": "Becomes the earthquake archetype: remove the 4 s cooldown, add the delayed 150% aftershock.",
+   "el": "physical",
+   "icon": "assets/icons/skills/earthshaker.jpg"
+  },
+  {
+   "status": "keep",
+   "id": "splitShot",
+   "name": "Split Shot",
+   "zh": "分矢",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "bow",
+    "projectile",
+    "physical"
+   ],
+   "reqLevel": 1,
+   "weapon": "bow",
+   "cost": 2,
+   "time": "weapon",
+   "cd": 0,
+   "weaponPct": 85,
+   "base": {
+    "phys": 9
+   },
+   "eff": 0.85,
+   "baseCrit": "weapon",
+   "mech": "Fires 3 arrows in a 30° fan (+ extra projectiles add arrows to the fan).",
+   "exec": "projectile",
+   "cls": "hunter",
+   "desc": "Loose three arrows in a fan. Extra projectiles add arrows.",
+   "descZh": "扇形射出三支箭。额外投射物会增加箭数。",
+   "vfx": "Three thin bronze streaks with feather flecks; small bone-white puff on hit.",
+   "el": "physical",
+   "icon": "assets/icons/skills/splitShot.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "piercingArrow",
+   "name": "Starpiercer",
+   "zh": "贯星箭",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "bow",
+    "projectile",
+    "physical"
+   ],
+   "reqLevel": 4,
+   "weapon": "bow",
+   "cost": 10,
+   "time": 0.8,
+   "cd": 0,
+   "weaponPct": 190,
+   "base": {
+    "phys": 46
+   },
+   "eff": 1.9,
+   "baseCrit": "weapon",
+   "mech": "One heavy arrow that pierces every enemy; deals up to 50% more damage the further it has travelled (linear over 600).",
+   "exec": "projectile",
+   "cls": "hunter",
+   "desc": "A drawn-out shot that passes through every enemy in its path, hitting harder the further it flies.",
+   "descZh": "蓄力射出一支穿透一切的重箭，飞得越远伤害越高。",
+   "vfx": "Long white-gold streak with a star-shaped bronze head; each pierce throws a small cross-shaped spark.",
+   "change": "Add the distance scaling from the design brief so it is the long-range sniper, distinct from Split Shot.",
+   "el": "physical",
+   "icon": "assets/icons/skills/piercingArrow.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "snare",
+   "name": "Bronze Snare",
+   "zh": "青铜兽夹",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "trap",
+    "area",
+    "duration",
+    "physical"
+   ],
+   "reqLevel": 6,
+   "weapon": null,
+   "cost": 10,
+   "time": 0.35,
+   "cd": 0,
+   "weaponPct": 0,
+   "base": {
+    "phys": 24
+   },
+   "eff": 1.4,
+   "baseCrit": 6,
+   "mech": "Throws a trap (limit 5, arms 0.5 s, lasts 9 s). An enemy that steps within 60 springs it: the victim is immobilised 2 s and bleeds (100% chance), enemies within 115 take the hit.",
+   "exec": "placed (trap)",
+   "cls": "hunter",
+   "desc": "Set a toothed bronze trap. It springs on the first enemy close by, pinning and bleeding it.",
+   "descZh": "布置一个带齿的青铜兽夹。敌人靠近时触发，将其定身并造成流血。",
+   "vfx": "Jaws snap shut with a 3-frame squash, two bronze chips fly, red bleed drips as flat drops; no glow.",
+   "change": "Kind is an attack-like native trap (not weapon-scaled, uses base). Add immobilise and guaranteed bleed so it is the bear-trap archetype. Drop the legacy `construct` tag.",
+   "el": "physical",
+   "icon": "assets/icons/skills/snare.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "houndCall",
+   "name": "Call the Pack",
+   "zh": "唤犬",
+   "kind": "minion",
+   "tags": [
+    "minion",
+    "physical",
+    "duration"
+   ],
+   "reqLevel": 8,
+   "weapon": null,
+   "cost": 22,
+   "time": 0.5,
+   "cd": 4,
+   "base": {
+    "phys": 14
+   },
+   "eff": 0.8,
+   "baseCrit": 5,
+   "mech": "Summons 2 Laconian hounds for 20 s (max 6). Hounds run down enemies; bites cause bleed (25% chance) and they prefer the enemy you last hit.",
+   "exec": "minion (chase)",
+   "cls": "hunter",
+   "desc": "Whistle up two Laconian hounds that run down and savage your quarry.",
+   "descZh": "吹响骨哨，召唤两只拉科尼亚猎犬追猎并撕咬你的猎物。",
+   "vfx": "Hounds lope in on a puff of dust; bite = quick snap frame and small red arc.",
+   "change": "Two hounds per cast, a cap of 6 and a shorter cooldown, so it is the hound-pack archetype.",
+   "el": "minion",
+   "icon": "assets/icons/skills/houndCall.jpg"
+  },
+  {
+   "status": "keep",
+   "id": "stolenSpark",
+   "name": "Stolen Spark",
+   "zh": "窃火",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "lightning",
+    "chain"
+   ],
+   "reqLevel": 1,
+   "weapon": null,
+   "cost": 4,
+   "time": 0.45,
+   "cd": 0,
+   "base": {
+    "lightning": 21
+   },
+   "eff": 1.2,
+   "baseCrit": 6,
+   "mech": "Instant arc to the nearest enemy near the cursor that chains to 3 more (chain +supports); extra projectiles add arcs.",
+   "exec": "projectile (chain arc)",
+   "cls": "mystes",
+   "desc": "Fling a spark from the brazier that leaps between enemies.",
+   "descZh": "从火盆中甩出一道火花，在敌人之间跳跃。",
+   "vfx": "Jagged white-violet zigzag drawn for 80 ms with an ink outline; a single star burst at each link.",
+   "el": "lightning",
+   "icon": "assets/icons/skills/stolenSpark.jpg"
+  },
+  {
+   "status": "keep",
+   "id": "moonBlade",
+   "name": "Triple Moon",
+   "zh": "三相月刃",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "projectile",
+    "cold"
+   ],
+   "reqLevel": 4,
+   "weapon": null,
+   "cost": 11,
+   "time": 0.55,
+   "cd": 0,
+   "base": {
+    "cold": 6
+   },
+   "eff": 0.8,
+   "baseCrit": 6,
+   "proj": 3,
+   "mech": "Throws 3 crescent blades (waxing, full, waning) that fly 380, then return; each pass hits and chills.",
+   "exec": "projectile (returning)",
+   "cls": "mystes",
+   "desc": "Cast three moon-blades that slice outward and return, Chilling what they cut.",
+   "descZh": "掷出三枚月刃，飞出后回旋返回，切割并冰缓敌人。",
+   "vfx": "Three pale-blue crescents with ink rims spinning; frost chips on hit.",
+   "el": "cold",
+   "icon": "assets/icons/skills/moonBlade.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "crossroads",
+   "name": "Crossroads",
+   "zh": "三岔路口",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "area",
+    "duration",
+    "styx"
+   ],
+   "reqLevel": 10,
+   "weapon": null,
+   "cost": 18,
+   "time": 0.7,
+   "cd": 0,
+   "base": {
+    "styx": 18
+   },
+   "eff": 0.6,
+   "baseCrit": 5,
+   "mech": "Draws a three-way sigil (radius 150) at the cursor for 5 s; enemies inside take styx damage over time (base per second) and gain a Wither stack every second. Max 3 sigils.",
+   "exec": "area (ground DoT)",
+   "cls": "mystes",
+   "desc": "Mark Hecate's crossing at the cursor. Those who stand in it rot and Wither.",
+   "descZh": "在目标处画下赫卡忒的三岔路口，站在其中的敌人持续腐蚀并凋零。",
+   "vfx": "Three ink-black roads crossing on the floor, teal flames as flat flickers at the ends; dark smoke wisps, no bloom.",
+   "change": "Become a pure styx ground-DoT (wither stacker) rather than a falling-fire rain; removes overlap with Burnt Offering.",
+   "el": "styx",
+   "icon": "assets/icons/skills/crossroads.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "prophecy",
+   "name": "Fulfilment",
+   "zh": "应验",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "area",
+    "fire"
+   ],
+   "reqLevel": 18,
+   "weapon": null,
+   "cost": 24,
+   "time": 0.9,
+   "cd": 0,
+   "base": {
+    "fire": 40
+   },
+   "eff": 1.5,
+   "baseCrit": 6,
+   "mech": "Marks the cursor; 1.2 s later a falling star hits radius 180 and leaves burning ground 3 s (25% of hit per second).",
+   "exec": "area (delayed impact)",
+   "cls": "mystes",
+   "desc": "Speak a doom. A moment later a falling star makes it true and the ground burns.",
+   "descZh": "说出一句预言，片刻后一颗陨火坠落应验，大地燃烧。",
+   "vfx": "Countdown rune circle drawn in ink; star streak in 150 ms; big debris, screen shake 0.35, scorch decal.",
+   "change": "Meteor archetype: no cooldown, longer cast, bigger hit and a burning-ground tail.",
+   "el": "fire",
+   "icon": "assets/icons/skills/prophecy.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "pankration",
+   "name": "Pankration",
+   "zh": "连环拳",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "melee",
+    "strike",
+    "physical"
+   ],
+   "reqLevel": 1,
+   "weapon": "unarmed, dagger, sword, spear",
+   "cost": 0,
+   "time": 0.22,
+   "cd": 0,
+   "weaponPct": 105,
+   "base": {
+    "phys": 11
+   },
+   "eff": 1.05,
+   "baseCrit": "weapon",
+   "mech": "Fast strike that hits the target and up to 2 more enemies within 90 of it. Every 5th hit is an uppercut: 150% damage and knock-up 0.4 s.",
+   "exec": "melee (multi-target)",
+   "cls": "agonist",
+   "desc": "A flurry of fists that catches the man beside him too. Every fifth blow is an uppercut. Free.",
+   "descZh": "极快的连击，可同时打中身边两名敌人；每第五击为上勾拳。不消耗法力。",
+   "vfx": "Short arcs of motion lines, impact stars, the uppercut adds a vertical streak and dust puff.",
+   "change": "Multi-target strike archetype: hits 2 extra targets and gets the 5th-hit uppercut.",
+   "el": "physical",
+   "icon": "assets/icons/skills/pankration.jpg"
+  },
+  {
+   "status": "keep",
+   "id": "discus",
+   "name": "Discus",
+   "zh": "铁饼",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "projectile",
+    "physical"
+   ],
+   "reqLevel": 3,
+   "weapon": null,
+   "cost": 8,
+   "time": 0.5,
+   "cd": 0,
+   "weaponPct": 110,
+   "base": {
+    "phys": 19
+   },
+   "eff": 1.1,
+   "baseCrit": "weapon",
+   "mech": "Throws a discus that pierces all, ricochets off walls up to 4 times and returns; catching it refunds the cost.",
+   "exec": "projectile (returning)",
+   "cls": "agonist",
+   "desc": "Hurl a bronze discus that pierces everything, ricochets off walls and returns to your hand.",
+   "descZh": "掷出青铜铁饼，贯穿敌人、在墙壁间弹射并飞回手中。",
+   "vfx": "Spinning bronze disc with two speed lines, sparks on wall ricochet.",
+   "el": "physical",
+   "icon": "assets/icons/skills/discus.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "leap",
+   "name": "Long Jump",
+   "zh": "跃击",
+   "kind": "movement",
+   "tags": [
+    "attack",
+    "melee",
+    "slam",
+    "area",
+    "movement",
+    "physical"
+   ],
+   "reqLevel": 8,
+   "weapon": null,
+   "cost": 10,
+   "time": 0.45,
+   "cd": 2.5,
+   "weaponPct": 160,
+   "base": {
+    "phys": 34
+   },
+   "eff": 1.6,
+   "baseCrit": "weapon",
+   "mech": "Leap to the cursor (max 340), untargetable in the air; landing slams radius 110 and stuns 0.6 s.",
+   "exec": "movement (leap) + area",
+   "cls": "agonist",
+   "desc": "Leap to the cursor, untouchable in the air, and land with a shockwave.",
+   "descZh": "跃向目标位置，空中无敌，落地造成冲击波并眩晕。",
+   "vfx": "Arc trail of dust; landing ring of cracks and debris, shake 0.2.",
+   "change": "Add the `attack`/`slam` tags (it is a weapon hit) so slam supports fit.",
+   "el": "physical",
+   "icon": "assets/icons/skills/leap.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "warPaean",
+   "name": "War Paean",
+   "zh": "凯歌",
+   "kind": "warcry",
+   "tags": [
+    "warcry",
+    "area",
+    "duration"
+   ],
+   "reqLevel": 10,
+   "weapon": null,
+   "cost": 14,
+   "time": 0.3,
+   "cd": 8,
+   "duration": 6,
+   "base": {},
+   "eff": 0,
+   "baseCrit": 0,
+   "mech": "Taunts enemies within 350 for 3 s. For 6 s (+0.3 s per enemy taunted, max +4 s) you gain 20% increased attack speed and 3 life per hit.",
+   "exec": "buff (warcry)",
+   "cls": "agonist",
+   "desc": "Roar the victory hymn: nearby enemies turn on you, and for 6 seconds you attack faster and heal on every hit.",
+   "descZh": "高唱凯歌：附近敌人被嘲讽，6 秒内攻击速度提高并在击中时回复生命。",
+   "vfx": "Two ink-outlined sound rings and a laurel flash over the head; enemy heads get a small red \"!\" mark (shape, not text).",
+   "change": "Warcry gains its taunt and per-enemy duration, so warcries are a defensive tool not only a buff.",
+   "el": "physical",
+   "icon": "assets/icons/skills/warPaean.jpg"
+  },
+  {
+   "status": "keep",
+   "id": "dissonance",
+   "name": "Dissonance",
+   "zh": "裂音",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "channel",
+    "area",
+    "cold",
+    "song"
+   ],
+   "reqLevel": 1,
+   "weapon": null,
+   "cost": 1,
+   "time": 0.15,
+   "cd": 0,
+   "base": {
+    "cold": 7
+   },
+   "eff": 0.3,
+   "baseCrit": 5,
+   "mech": "Channel: every 0.15 s hit a 250-long 50° cone for cold damage; each tick adds 6% chill (max 30%).",
+   "exec": "channel (cone)",
+   "cls": "rhapsode",
+   "desc": "Hold to rake the strings, pouring a cone of jagged sound that Chills.",
+   "descZh": "持续拨弦，向前方倾泻锥形的不谐音波并冰缓敌人。",
+   "vfx": "Stacked pale blue chevrons sweeping out of the lyre, cracked-ice texture on the ground under the cone.",
+   "el": "cold",
+   "icon": "assets/icons/skills/dissonance.jpg"
+  },
+  {
+   "status": "keep",
+   "id": "dirge",
+   "name": "Dirge",
+   "zh": "挽歌",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "area",
+    "styx",
+    "song"
+   ],
+   "reqLevel": 5,
+   "weapon": null,
+   "cost": 14,
+   "time": 0.6,
+   "cd": 0,
+   "base": {
+    "styx": 17
+   },
+   "eff": 1.1,
+   "baseCrit": 5,
+   "mech": "A ring expands from you to radius 260; enemies hit take styx damage and gain 2 Wither stacks and 20% slow for 4 s.",
+   "exec": "area (nova)",
+   "cls": "rhapsode",
+   "desc": "Sing one line of lament. A ring of grief rolls outward and Withers everything it passes.",
+   "descZh": "唱出一句挽歌，哀伤的音环向外扩散，凋零途经的一切。",
+   "vfx": "Teal-black ring with ink edge rolling outward in 0.35 s; ash petals.",
+   "el": "styx",
+   "icon": "assets/icons/skills/dirge.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "shadeChorus",
+   "name": "Chorus of Shades",
+   "zh": "亡魂合唱",
+   "kind": "minion",
+   "tags": [
+    "minion",
+    "projectile",
+    "styx",
+    "song",
+    "duration"
+   ],
+   "reqLevel": 12,
+   "weapon": null,
+   "cost": 24,
+   "time": 0.6,
+   "cd": 0,
+   "base": {
+    "styx": 11
+   },
+   "eff": 0.6,
+   "baseCrit": 5,
+   "mech": "Summons 2 floating shade singers for 20 s (max 4). They follow you and every 1.0 s fire a piercing blade of sound at the nearest enemy.",
+   "exec": "minion (follow, ranged)",
+   "cls": "rhapsode",
+   "desc": "Call up dead singers who drift after you and cast blades of sound at your enemies.",
+   "descZh": "唤起亡魂歌者跟随你，并向敌人唱出音刃。",
+   "vfx": "Shades as translucent teal silhouettes with dark ink outline; sound blade = flat teal crescent.",
+   "change": "Two per cast and cap 4 — this is the ranged \"shades\" minion archetype.",
+   "el": "styx",
+   "icon": "assets/icons/skills/shadeChorus.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "frenzySong",
+   "name": "Dithyramb",
+   "zh": "酒神颂",
+   "kind": "warcry",
+   "tags": [
+    "warcry",
+    "duration",
+    "song"
+   ],
+   "reqLevel": 20,
+   "weapon": null,
+   "cost": 16,
+   "time": 0.3,
+   "cd": 12,
+   "duration": 8,
+   "base": {},
+   "eff": 0,
+   "baseCrit": 0,
+   "mech": "For 8 s gain 25% increased attack and cast speed and 15% movement speed; each kill extends it 0.5 s and grants a Fury charge (max 1 per second).",
+   "exec": "buff (warcry)",
+   "cls": "rhapsode",
+   "desc": "A hymn to the mad god: for 8 seconds you act faster and move quicker, and kills stretch the frenzy and grant Fury.",
+   "descZh": "献给狂神的颂歌：8 秒内动作与移动更快，击杀延长持续时间并获得狂怒球。",
+   "vfx": "Vine-and-ivy ring flourishes around the hero once, purple wine splash particles.",
+   "change": "Tie into Fury charges so it feeds the charge system.",
+   "el": "physical",
+   "icon": "assets/icons/skills/frenzySong.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "sacrificialBlade",
+   "name": "Sacrificial Cut",
+   "zh": "祭刀",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "melee",
+    "strike",
+    "area",
+    "physical",
+    "fire"
+   ],
+   "reqLevel": 1,
+   "weapon": "dagger, sword, axe, unarmed",
+   "cost": 0,
+   "time": 0.45,
+   "cd": 0,
+   "weaponPct": 100,
+   "base": {
+    "phys": 12,
+    "fire": 5
+   },
+   "eff": 1,
+   "baseCrit": "weapon",
+   "mech": "Cuts a 110° arc of radius 125; 30% of physical gained as fire. Enemies killed become Offerings: you recover 2% life and your next skill within 3 s deals 20% more damage.",
+   "exec": "melee (arc)",
+   "cls": "hierophant",
+   "desc": "A broad cut with the altar knife. What falls becomes an offering that feeds your next blow. Free.",
+   "descZh": "以祭刀横斩。倒下的敌人成为祭品，强化你的下一次技能。不消耗法力。",
+   "vfx": "A curved ember-edged smear, small smoke puff from slain enemies.",
+   "change": "Add the Offering on kill from the design brief so it plays differently from Aspis Bash.",
+   "el": "fire",
+   "icon": "assets/icons/skills/sacrificialBlade.jpg"
+  },
+  {
+   "status": "keep",
+   "id": "censer",
+   "name": "Swinging Censer",
+   "zh": "香炉回旋",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "melee",
+    "channel",
+    "area",
+    "fire"
+   ],
+   "reqLevel": 4,
+   "weapon": null,
+   "cost": 4,
+   "time": 0.2,
+   "cd": 0,
+   "weaponPct": 60,
+   "base": {
+    "fire": 9
+   },
+   "eff": 0.6,
+   "baseCrit": "weapon",
+   "mech": "Channel: whirl the censer around you (radius 120) hitting every 0.2 s while you move at 70% speed; leaves smoke that blinds (enemies 15% less accuracy) for 2 s.",
+   "exec": "channel (spin)",
+   "cls": "hierophant",
+   "desc": "Hold to whirl the burning censer on its chain, scorching everything around you while you walk.",
+   "descZh": "持续甩动链上燃烧的香炉，边走边灼烧周围的敌人。",
+   "vfx": "Circular smear of smoke with ember flecks; dark grey smoke puffs left behind.",
+   "el": "fire",
+   "icon": "assets/icons/skills/censer.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "burntOffering",
+   "name": "Burnt Offering",
+   "zh": "燔祭",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "area",
+    "duration",
+    "fire"
+   ],
+   "reqLevel": 8,
+   "weapon": null,
+   "cost": 16,
+   "time": 0.7,
+   "cd": 0,
+   "base": {
+    "fire": 24
+   },
+   "eff": 0.6,
+   "baseCrit": 5,
+   "mech": "Kindles an altar fire (radius 120) at the cursor for 6 s dealing fire per second and igniting; max 2 altars; you recover 1% life when an enemy dies in it.",
+   "exec": "area (ground DoT)",
+   "cls": "hierophant",
+   "desc": "Kindle an altar fire at the cursor. Enemies standing in it burn; those that die there feed you.",
+   "descZh": "在目标处点燃祭坛之火，站在火中的敌人持续燃烧，死于火中的敌人为你回复生命。",
+   "vfx": "Stone altar pops up, flat cartoon flames on it and on the ground disc; heat shimmer as wavy ink lines, not glow.",
+   "change": "Damage per second on the ground instead of repeated falling hits (burning-ground archetype); remove the 2 s cooldown.",
+   "el": "fire",
+   "icon": "assets/icons/skills/burntOffering.jpg"
+  },
+  {
+   "status": "refine",
+   "id": "stygianVow",
+   "name": "Stygian Vow",
+   "zh": "冥河誓词",
+   "kind": "curse",
+   "tags": [
+    "curse",
+    "spell",
+    "duration",
+    "styx"
+   ],
+   "reqLevel": 16,
+   "weapon": null,
+   "cost": 20,
+   "time": 0.4,
+   "cd": 6,
+   "duration": 10,
+   "base": {},
+   "eff": 0,
+   "baseCrit": 0,
+   "mech": "Mark (single target, one mark at a time): for 10 s the marked enemy takes 25% more damage, cannot regenerate and 30% of your physical damage against it is gained as styx. If it dies, the cooldown resets and you recover 10% life.",
+   "exec": "curse (mark)",
+   "cls": "hierophant",
+   "desc": "Swear by the river against one enemy: it takes more damage and cannot heal. If it dies before the oath runs out, swear again.",
+   "descZh": "对一个敌人以冥河立誓：它受到更多伤害且无法回复。若它在誓言期间死去，冷却立即重置。",
+   "vfx": "A teal-black oath ring shape above the victim (a sigil, no glow), on death it snaps and drops like a chain.",
+   "change": "Becomes the mark-for-death mark from the design brief. The old self buff (25% more damage, take 10% more) is retired; that trade-off already lives in the Hubris support and the keystones. Kind changes guard → curse; Lion Skin is the new guard skill.",
+   "el": "styx",
+   "icon": "assets/icons/skills/stygianVow.jpg"
+  },
+  {
+   "status": "keep",
+   "id": "evilEye",
+   "name": "Evil Eye",
+   "zh": "邪眼",
+   "kind": "curse",
+   "tags": [
+    "curse",
+    "spell",
+    "area",
+    "duration"
+   ],
+   "reqLevel": 6,
+   "weapon": null,
+   "cost": 16,
+   "time": 0.5,
+   "cd": 0,
+   "duration": 8,
+   "base": {},
+   "eff": 0,
+   "baseCrit": 0,
+   "mech": "Curses enemies in radius 170 at the cursor for 8 s: 14% more damage taken (physical and DoT 20%), 15% slower movement.",
+   "exec": "curse (area)",
+   "cls": "hierophant",
+   "desc": "Fix the baleful gaze on a patch of ground: enemies there take more damage and move slower.",
+   "descZh": "以邪恶的凝视笼罩一片区域：其中的敌人受到更多伤害并减速。",
+   "vfx": "Painted blue-and-white apotropaic eye shape opens over the area for 0.4 s, then a faint ink ring on each victim.",
+   "el": "styx",
+   "icon": "assets/icons/skills/evilEye.jpg"
+  },
+  {
+   "status": "new",
+   "id": "arrowRain",
+   "name": "Volley of Artemis",
+   "zh": "阿尔忒弥斯箭雨",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "bow",
+    "projectile",
+    "area",
+    "physical"
+   ],
+   "reqLevel": 6,
+   "weapon": "bow",
+   "cost": 6,
+   "time": "weapon",
+   "cd": 0,
+   "weaponPct": 120,
+   "eff": 1.2,
+   "baseCrit": "weapon",
+   "mech": "Loose an arrow skyward; 0.35 s later 6 arrows (+1 per extra projectile) land at random points within radius 110 of the cursor, each hitting radius 40. Overlaps can hit the same enemy.",
+   "exec": "area (delayed rain)",
+   "cls": "hunter",
+   "desc": "Loose a shaft into the sky. The goddess returns it as a hail of arrows at the cursor.",
+   "descZh": "向天空射出一箭，女神将它化作一阵箭雨落在目标处。",
+   "vfx": "Arrows drop as straight bronze streaks in 2 frames, stick in the ground for 0.5 s with dust puffs.",
+   "el": "physical",
+   "icon": "assets/icons/skills/arrowRain.jpg"
+  },
+  {
+   "status": "new",
+   "id": "plagueArrows",
+   "name": "Apollo's Pestilence",
+   "zh": "阿波罗瘟矢",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "bow",
+    "projectile",
+    "area",
+    "duration",
+    "styx"
+   ],
+   "reqLevel": 14,
+   "weapon": "bow",
+   "cost": 14,
+   "time": 0.7,
+   "cd": 0,
+   "weaponPct": 20,
+   "base": {
+    "styx": 5
+   },
+   "eff": 0.2,
+   "baseCrit": "weapon",
+   "mech": "Fires 4 arrows (+ projectiles) that land around the cursor and plant plague stakes for 4 s (max 12). Each stake deals styx damage over time in radius 70 and slows 15%. The bow hit is weak; the damage is the DoT.",
+   "exec": "placed (ground DoT pods)",
+   "cls": "hunter",
+   "desc": "The god of plague taught you his arrows. They plant stakes of pestilence that rot everything nearby.",
+   "descZh": "瘟疫之神教会你他的箭。箭落之处插下瘟柱，腐蚀周围的一切。",
+   "vfx": "Black stakes with sickly teal ribbons; ground puffs of green-teal miasma as flat cartoon clouds.",
+   "el": "styx",
+   "icon": "assets/icons/skills/plagueArrows.jpg"
+  },
+  {
+   "status": "new",
+   "id": "thunderArrow",
+   "name": "Arrow of the Kyklopes",
+   "zh": "独眼巨人雷矢",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "bow",
+    "projectile",
+    "chain",
+    "lightning"
+   ],
+   "reqLevel": 10,
+   "weapon": "bow",
+   "cost": 5,
+   "time": "weapon",
+   "cd": 0,
+   "weaponPct": 140,
+   "eff": 1.4,
+   "baseCrit": "weapon",
+   "mech": "Fires an arrow with 50% physical converted to lightning. On hit it releases an arc that chains to 3 enemies within 200 for 75% damage; 15% chance to shock.",
+   "exec": "projectile + chain arc",
+   "cls": "hunter",
+   "desc": "An arrow fletched by the thunder-smiths. It strikes, then leaps from foe to foe.",
+   "descZh": "雷霆铸造者为之装羽的箭。命中后在敌人之间跳跃。",
+   "vfx": "Arrow trails a thin white-violet zigzag; arcs drawn as 3-segment ink lightning for 60 ms.",
+   "el": "lightning",
+   "icon": "assets/icons/skills/thunderArrow.jpg"
+  },
+  {
+   "status": "new",
+   "id": "fuseArrow",
+   "name": "Philoctetes' Brand",
+   "zh": "菲罗克忒忒斯火矢",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "bow",
+    "projectile",
+    "area",
+    "duration",
+    "fire"
+   ],
+   "reqLevel": 16,
+   "weapon": "bow",
+   "cost": 10,
+   "time": "weapon",
+   "cd": 0,
+   "weaponPct": 0,
+   "base": {
+    "fire": 26
+   },
+   "eff": 1,
+   "baseCrit": 6,
+   "mech": "The arrow sticks in an enemy (or the ground) as a fuse. 1.5 s after the last fuse is added, all fuses on it explode in radius 70 +8 per fuse (max 5 fuses add area; more add damage). Fire base damage, 25% chance to ignite.",
+   "exec": "projectile (sticky) + area",
+   "cls": "hunter",
+   "desc": "The archer who lit the hero-pyre. Pile burning arrows into a foe and watch it go up.",
+   "descZh": "点燃英雄柴堆的射手之箭。把燃烧的箭钉满敌人，看它轰然爆燃。",
+   "vfx": "Stuck arrows smoke with tiny ember sparks; explosion = chunky orange-red cartoon burst with black smoke rings and debris.",
+   "el": "fire",
+   "icon": "assets/icons/skills/fuseArrow.jpg"
+  },
+  {
+   "status": "new",
+   "id": "oxybeles",
+   "name": "Oxybeles",
+   "zh": "尖矢弩炮",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "totem",
+    "projectile",
+    "physical"
+   ],
+   "reqLevel": 12,
+   "weapon": "bow",
+   "cost": 18,
+   "time": 0.6,
+   "cd": 0,
+   "weaponPct": 100,
+   "eff": 1,
+   "baseCrit": "weapon",
+   "mech": "Places a bolt-thrower totem (max 2, life scales with level, 12 s) that fires a bow bolt at the nearest enemy every 0.35 s using your bow damage. Bolts pierce 1.",
+   "exec": "placed (totem) + projectile",
+   "cls": "hunter",
+   "desc": "Set up a Syracusan bolt-thrower that looses heavy bolts at anything in range.",
+   "descZh": "架起一座叙拉古式弩炮，向射程内的敌人射出重矢。",
+   "vfx": "Wooden frame on a tripod with bronze fittings (no gears); recoil kick on each shot, bolt as thick streak.",
+   "el": "physical",
+   "icon": "assets/icons/skills/oxybeles.jpg"
+  },
+  {
+   "status": "new",
+   "id": "harpeCut",
+   "name": "Harpe Reap",
+   "zh": "镰剑割裂",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "melee",
+    "strike",
+    "duration",
+    "physical"
+   ],
+   "reqLevel": 4,
+   "weapon": "sword, axe, dagger, spear",
+   "cost": 6,
+   "time": 0.5,
+   "cd": 0,
+   "weaponPct": 115,
+   "eff": 1.15,
+   "baseCrit": "weapon",
+   "mech": "Single-target hooked strike: 100% chance to bleed; bleeding enemies hit again have their bleed refreshed and take 25% more bleed damage (stacks to 3).",
+   "exec": "melee (single)",
+   "cls": "hoplite",
+   "desc": "Perseus' hooked blade. Every cut opens a wound, and every wound opened again runs deeper.",
+   "descZh": "珀尔修斯的钩刃。每一刀都留下伤口，反复切开的伤口更深。",
+   "vfx": "Hooked crescent smear in bronze, red flat blood splats; no glow.",
+   "el": "physical",
+   "icon": "assets/icons/skills/harpeCut.jpg"
+  },
+  {
+   "status": "new",
+   "id": "boltStrike",
+   "name": "Strike of the Keraunos",
+   "zh": "霹雳击",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "melee",
+    "strike",
+    "projectile",
+    "lightning"
+   ],
+   "reqLevel": 10,
+   "weapon": "spear, sword, mace, staff, unarmed",
+   "cost": 7,
+   "time": 0.4,
+   "cd": 0,
+   "weaponPct": 110,
+   "eff": 1.1,
+   "baseCrit": "weapon",
+   "mech": "Melee hit with 50% phys converted to lightning, then fires 4 lightning bolts (+ projectiles) forward in a 70° fan for 35% damage, range 400. Melee hit and bolts can both hit the same target.",
+   "exec": "melee + projectile",
+   "cls": "agonist",
+   "desc": "Strike with borrowed thunder. The blow lands, and the bolt goes on through the crowd.",
+   "descZh": "借雷霆一击。拳刃落下，雷光继续向前贯穿敌群。",
+   "vfx": "Impact star + four short white-violet zigzag darts, ink-outlined, 200 ms.",
+   "el": "lightning",
+   "icon": "assets/icons/skills/boltStrike.jpg"
+  },
+  {
+   "status": "new",
+   "id": "feint",
+   "name": "Hermes' Feint",
+   "zh": "赫尔墨斯虚步",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "melee",
+    "strike",
+    "movement",
+    "physical"
+   ],
+   "reqLevel": 14,
+   "weapon": "dagger, sword, spear, unarmed",
+   "cost": 9,
+   "time": 0.35,
+   "cd": 2,
+   "weaponPct": 250,
+   "eff": 2.5,
+   "baseCrit": "weapon",
+   "mech": "Teleport behind an enemy near the cursor (range 450) and strike it; 3 uses, each recharges in 1.5 s. Grants a Fury charge on use if the target is rare or unique.",
+   "exec": "movement (teleport) + melee",
+   "cls": "agonist",
+   "desc": "Step as the messenger steps: you are already behind them when they see you. Three uses that recharge.",
+   "descZh": "如信使般迈步：敌人看到你时你已在其背后。三次充能。",
+   "vfx": "A winged sandal afterimage at the start point (flat grey), a short white crescent slash at the target.",
+   "el": "physical",
+   "icon": "assets/icons/skills/feint.jpg"
+  },
+  {
+   "status": "new",
+   "id": "tremor",
+   "name": "Tremor of Enkelados",
+   "zh": "恩刻拉多斯震击",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "melee",
+    "slam",
+    "area",
+    "physical"
+   ],
+   "reqLevel": 4,
+   "weapon": "mace, staff, axe, spear, unarmed",
+   "cost": 8,
+   "time": 0.8,
+   "cd": 0,
+   "weaponPct": 130,
+   "eff": 1.3,
+   "baseCrit": "weapon",
+   "mech": "Slam sends a 50° cone fissure 360 forward; enemies hit are stunned 0.4 s. Area increases widen and lengthen the cone.",
+   "exec": "area (cone wave)",
+   "cls": "hoplite",
+   "desc": "Strike the ground as the giant under Etna does when he turns in his sleep. The earth splits ahead of you.",
+   "descZh": "如压在埃特纳火山下的巨人翻身般重击大地，前方的大地随之裂开。",
+   "vfx": "A wedge of cracked ground erupts with chunky rocks in a 0.25 s ripple; dust; shake 0.2.",
+   "el": "physical",
+   "icon": "assets/icons/skills/tremor.jpg"
+  },
+  {
+   "status": "new",
+   "id": "kouretes",
+   "name": "Dance of the Kouretes",
+   "zh": "库瑞忒斯战舞",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "melee",
+    "channel",
+    "area",
+    "physical"
+   ],
+   "reqLevel": 12,
+   "weapon": "any melee",
+   "cost": 3,
+   "time": 0.25,
+   "cd": 0,
+   "weaponPct": 70,
+   "eff": 0.7,
+   "baseCrit": "weapon",
+   "mech": "Channel: spin with your weapon, hitting all within radius 110 every 0.25 s (scales with attack speed); you move at 80% speed and steer toward the cursor.",
+   "exec": "channel (spin)",
+   "cls": "agonist",
+   "desc": "The war-dance that hid the infant Zeus: a whirl of clashing bronze that no one can hear past and no one can step through.",
+   "descZh": "掩护婴孩宙斯的战舞：旋转的青铜铿锵作响，无人能穿过。",
+   "vfx": "Full circular bronze smear with ink motion lines, clanging spark stars on hit; dust kick.",
+   "el": "physical",
+   "icon": "assets/icons/skills/kouretes.jpg"
+  },
+  {
+   "status": "new",
+   "id": "prometheanFire",
+   "name": "Promethean Fire",
+   "zh": "普罗米修斯之火",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "projectile",
+    "area",
+    "fire"
+   ],
+   "reqLevel": 1,
+   "weapon": null,
+   "cost": 6,
+   "time": 0.65,
+   "cd": 0,
+   "base": {
+    "fire": 22
+   },
+   "eff": 1.6,
+   "baseCrit": 6,
+   "mech": "Fires a ball of fire (speed 700) that explodes on the first hit in radius 50 (radius grows to 90 with distance travelled); 25% chance to ignite.",
+   "exec": "projectile + area",
+   "cls": "mystes",
+   "desc": "The fire carried down in a fennel stalk, thrown back at those who chained the thief.",
+   "descZh": "藏在茴香杆中盗来的火，掷回那些锁住盗火者的人。",
+   "vfx": "Round toon fireball with a 3-blob ember tail, explosion = orange star burst with black smoke ring, scorch decal.",
+   "el": "fire",
+   "icon": "assets/icons/skills/prometheanFire.jpg"
+  },
+  {
+   "status": "new",
+   "id": "khioneNeedle",
+   "name": "Khione's Needle",
+   "zh": "喀俄涅冰针",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "projectile",
+    "duration",
+    "cold"
+   ],
+   "reqLevel": 4,
+   "weapon": null,
+   "cost": 7,
+   "time": 0.6,
+   "cd": 0,
+   "base": {
+    "cold": 20
+   },
+   "eff": 1.3,
+   "baseCrit": 7,
+   "mech": "A slow (speed 260) piercing shard of ice that lasts 2.5 s and chills. Shards that are alive count as nova anchors for Demeter's Grief.",
+   "exec": "projectile (slow, pierce)",
+   "cls": "mystes",
+   "desc": "A sliver of the snow-nymph's winter, slow and patient, piercing all it passes.",
+   "descZh": "雪之宁芙的一片冬日冰针，缓慢而执着，贯穿一切。",
+   "vfx": "Long pale-blue crystal with a dark navy ink outline, frost-dust trail; small shatter chips on hit.",
+   "el": "cold",
+   "icon": "assets/icons/skills/khioneNeedle.jpg"
+  },
+  {
+   "status": "new",
+   "id": "demeterGrief",
+   "name": "Demeter's Grief",
+   "zh": "德墨忒尔之哀恸",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "area",
+    "cold"
+   ],
+   "reqLevel": 8,
+   "weapon": null,
+   "cost": 12,
+   "time": 0.7,
+   "cd": 0,
+   "base": {
+    "cold": 26
+   },
+   "eff": 1.2,
+   "baseCrit": 6,
+   "mech": "A ring of frost bursts around you (radius 160). If you have live Khione's Needles, the nova instead bursts around each of them (max 6 anchors). Chills; freezes on hits over 15% of the target's life.",
+   "exec": "area (nova, anchored)",
+   "cls": "mystes",
+   "desc": "The mother's grief turns the year to winter. Frost bursts from you, or from every needle of ice you have cast.",
+   "descZh": "母亲的哀伤让四季化作寒冬。冰霜从你或你射出的每一根冰针处迸发。",
+   "vfx": "Ring of ice spikes erupting outward, flat pale-blue with navy shadows; frozen enemies get a flat ice block overlay.",
+   "el": "cold",
+   "icon": "assets/icons/skills/demeterGrief.jpg"
+  },
+  {
+   "status": "new",
+   "id": "thunderOmen",
+   "name": "Omen of the Thunderer",
+   "zh": "雷霆神谕",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "area",
+    "duration",
+    "lightning"
+   ],
+   "reqLevel": 14,
+   "weapon": null,
+   "cost": 10,
+   "time": 0.5,
+   "cd": 0,
+   "base": {
+    "lightning": 34
+   },
+   "eff": 1.6,
+   "baseCrit": 6,
+   "mech": "Places a storm sigil (radius 90) at the cursor (max 3). After 1.6 s each sigil strikes; recasting while sigils are primed (after 0.5 s) detonates them all at once instead.",
+   "exec": "area (delayed, manual detonate)",
+   "cls": "mystes",
+   "desc": "Mark the ground with the god's omen. When it ripens, or when you speak again, the sky answers.",
+   "descZh": "以神之征兆标记大地。征兆成熟或你再次开口时，天空便会回应。",
+   "vfx": "Ink sigil with a small storm cloud forming above; strike = thick white-violet bolt, ink outlined, with flat dust burst.",
+   "el": "lightning",
+   "icon": "assets/icons/skills/thunderOmen.jpg"
+  },
+  {
+   "status": "new",
+   "id": "kerykeionBolt",
+   "name": "Kerykeion Bolt",
+   "zh": "双蛇杖弹",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "projectile",
+    "physical"
+   ],
+   "reqLevel": 6,
+   "weapon": "wand, sceptre, staff",
+   "cost": 5,
+   "time": "weapon",
+   "cd": 0,
+   "weaponPct": 160,
+   "eff": 1.6,
+   "baseCrit": "weapon",
+   "mech": "A wand attack: the bolt zigzags (2 turns) to range 600 and bursts at its end in radius 60 for full damage.",
+   "exec": "projectile (zigzag) + area",
+   "cls": "mystes",
+   "desc": "A bolt from the herald's staff that weaves like its two serpents before it bursts.",
+   "descZh": "从信使之杖射出的魔弹，像杖上的双蛇般蜿蜒前进后爆裂。",
+   "vfx": "Two intertwined white-gold ribbons forming the bolt path; small white starburst at the end.",
+   "el": "physical",
+   "icon": "assets/icons/skills/kerykeionBolt.jpg"
+  },
+  {
+   "status": "new",
+   "id": "phlegethonWall",
+   "name": "Wall of Phlegethon",
+   "zh": "火河之墙",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "area",
+    "duration",
+    "fire"
+   ],
+   "reqLevel": 12,
+   "weapon": null,
+   "cost": 14,
+   "time": 0.6,
+   "cd": 0,
+   "base": {
+    "fire": 24
+   },
+   "eff": 0.6,
+   "baseCrit": 5,
+   "mech": "Raises a wall of fire 280 long across the cursor for 4 s (max 3), dealing fire per second to enemies in it and igniting. Your projectiles that pass through it gain added fire equal to 30% of the wall's base damage.",
+   "exec": "area (wall DoT)",
+   "cls": "hierophant",
+   "desc": "Draw up the burning river of the underworld in a line. Anything you throw through it comes out burning.",
+   "descZh": "在地面拉起一道冥界火河。穿过它的投射物会燃起火焰。",
+   "vfx": "A row of flat toon flame tongues on a dark crack, black smoke at the tips; projectiles crossing gain a red edge.",
+   "el": "fire",
+   "icon": "assets/icons/skills/phlegethonWall.jpg"
+  },
+  {
+   "status": "new",
+   "id": "stymphalianFeathers",
+   "name": "Stymphalian Feathers",
+   "zh": "斯廷法利斯铜羽",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "area",
+    "duration",
+    "physical"
+   ],
+   "reqLevel": 10,
+   "weapon": null,
+   "cost": 7,
+   "time": 0.5,
+   "cd": 0,
+   "base": {
+    "phys": 9
+   },
+   "eff": 0.5,
+   "baseCrit": 6,
+   "mech": "Adds a bronze feather orbiting you (radius 60) for 5 s, up to 10; each cast refreshes all. Every feather hits enemies it passes once per 0.3 s.",
+   "exec": "area (orbit, stacking)",
+   "cls": "agonist",
+   "desc": "Pluck the bronze feathers of the man-eating birds and set them circling you. The more you call, the deadlier the storm.",
+   "descZh": "拔下食人怪鸟的青铜羽毛，让它们环绕你飞旋。召唤越多，风暴越致命。",
+   "vfx": "Bronze blade-feathers rotating with flat motion arcs; metallic chip sparks on hit.",
+   "el": "physical",
+   "icon": "assets/icons/skills/stymphalianFeathers.jpg"
+  },
+  {
+   "status": "new",
+   "id": "hyperboreanMist",
+   "name": "Hyperborean Mist",
+   "zh": "极北寒雾",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "area",
+    "duration",
+    "cold"
+   ],
+   "reqLevel": 18,
+   "weapon": null,
+   "cost": 16,
+   "time": 0.75,
+   "cd": 0,
+   "base": {
+    "cold": 22
+   },
+   "eff": 0.6,
+   "baseCrit": 6,
+   "mech": "Sends a slow cloud of freezing mist (radius 100) creeping toward the cursor over 3 s, dealing cold per second and chilling 25%; when it stops it bursts for 3x its per-second damage. Max 3 clouds.",
+   "exec": "area (moving DoT + burst)",
+   "cls": "rhapsode",
+   "desc": "Breathe out the wind from beyond the north. It creeps toward your enemies, freezing them, and shatters when it stops.",
+   "descZh": "吐出来自北风之外的寒雾，缓缓爬向敌人，冻结它们，停下时碎裂爆发。",
+   "vfx": "Rolling pale-blue cartoon cloud with navy undersides and floating ice flakes; burst = ring of ice shards.",
+   "el": "cold",
+   "icon": "assets/icons/skills/hyperboreanMist.jpg"
+  },
+  {
+   "status": "new",
+   "id": "thanatosKiss",
+   "name": "Kiss of Thanatos",
+   "zh": "塔纳托斯之吻",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "projectile",
+    "duration",
+    "styx"
+   ],
+   "reqLevel": 6,
+   "weapon": null,
+   "cost": 9,
+   "time": 0.6,
+   "cd": 0,
+   "base": {
+    "styx": 36
+   },
+   "eff": 0.9,
+   "baseCrit": 5,
+   "mech": "Fires a slow projectile that deals a small styx hit and applies a styx DoT dealing the base over 3.8 s (refreshes, does not stack). You recover 0.5% life per second for each enemy afflicted.",
+   "exec": "projectile + DoT",
+   "cls": "rhapsode",
+   "desc": "The kindly god of death bends close. What he kisses wastes away, and you drink the warmth it loses.",
+   "descZh": "温柔的死神俯身亲吻。被吻者渐渐枯萎，你吸取它流失的温度。",
+   "vfx": "Dark teal wisp with a pale moth-like shape; afflicted enemies drip flat teal drops; no glow.",
+   "el": "styx",
+   "icon": "assets/icons/skills/thanatosKiss.jpg"
+  },
+  {
+   "status": "new",
+   "id": "miasma",
+   "name": "Ritual Miasma",
+   "zh": "污秽瘴疠",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "area",
+    "duration",
+    "styx"
+   ],
+   "reqLevel": 9,
+   "weapon": null,
+   "cost": 10,
+   "time": 0.5,
+   "cd": 0,
+   "base": {
+    "styx": 20
+   },
+   "eff": 0.5,
+   "baseCrit": 5,
+   "mech": "Afflicts enemies in radius 140 with pollution: styx DoT for 4 s. When an afflicted enemy dies, its miasma and every other styx DoT on it spread to enemies within 140 with full remaining duration.",
+   "exec": "area (DoT + spread on death)",
+   "cls": "hierophant",
+   "desc": "Spill blood on the threshold. The pollution clings, and when it kills, it moves on to the next.",
+   "descZh": "在门槛上溅血。污秽附着于敌人，杀死宿主后转移到下一个。",
+   "vfx": "Sickly teal-green cartoon smoke puff, then dark drips; spread = smoke tendrils jumping between enemies.",
+   "el": "styx",
+   "icon": "assets/icons/skills/miasma.jpg"
+  },
+  {
+   "status": "new",
+   "id": "hydraVenom",
+   "name": "Hydra's Venom",
+   "zh": "九头蛇毒罐",
+   "kind": "attack",
+   "tags": [
+    "attack",
+    "projectile",
+    "area",
+    "duration",
+    "styx"
+   ],
+   "reqLevel": 11,
+   "weapon": null,
+   "cost": 8,
+   "time": 0.55,
+   "cd": 0,
+   "base": {
+    "styx": 8
+   },
+   "eff": 1,
+   "baseCrit": 8,
+   "mech": "Lob a jar (range 500) that shatters in radius 80: 100% chance to poison (poison stacks) and leaves a venom pool for 3 s that poisons enemies entering it. Not weapon-scaled: uses its own base, but counts as an attack for supports and attack speed.",
+   "exec": "projectile (lobbed) + area",
+   "cls": "hierophant",
+   "desc": "A jar of the Lernaean venom Herakles dipped his arrows in. Throw it and let the bile do the work.",
+   "descZh": "一罐赫拉克勒斯用来浸箭的勒拿毒液。掷出它，让毒胆汁去做剩下的事。",
+   "vfx": "Clay jar arcs and shatters into flat green-black splash shapes; pool bubbles.",
+   "el": "styx",
+   "icon": "assets/icons/skills/hydraVenom.jpg"
+  },
+  {
+   "status": "new",
+   "id": "spartoi",
+   "name": "Sown Men of Kadmos",
+   "zh": "卡德摩斯地生人",
+   "kind": "minion",
+   "tags": [
+    "minion",
+    "duration",
+    "physical"
+   ],
+   "reqLevel": 4,
+   "weapon": null,
+   "cost": 14,
+   "time": 0.6,
+   "cd": 0,
+   "base": {
+    "phys": 12
+   },
+   "eff": 0.8,
+   "baseCrit": 5,
+   "mech": "Raises 2 Spartoi warriors for 25 s (max 6; oldest replaced). Melee minions with spear and shield; they inherit 50% of your armour.",
+   "exec": "minion (chase, melee)",
+   "cls": "hoplite",
+   "desc": "Sow the dragon's teeth in the furrow. Armed men spring up and fight for you.",
+   "descZh": "将龙牙播入垄沟，全副武装的战士破土而出为你而战。",
+   "vfx": "Earth bursts as a spiky dirt fountain, skeletal warriors climb out in 0.4 s; bone-white with bronze shields.",
+   "el": "minion",
+   "icon": "assets/icons/skills/spartoi.jpg"
+  },
+  {
+   "status": "new",
+   "id": "gegenes",
+   "name": "Earthborn Guardian",
+   "zh": "地生巨像",
+   "kind": "minion",
+   "tags": [
+    "minion",
+    "physical"
+   ],
+   "reqLevel": 16,
+   "weapon": null,
+   "cost": 30,
+   "time": 1,
+   "cd": 6,
+   "base": {
+    "phys": 40
+   },
+   "eff": 1.2,
+   "baseCrit": 5,
+   "mech": "Summons one permanent six-armed earthborn giant (max 1). It slams (radius 110) every 1.4 s and grants you 10% more armour and 1% life regeneration per second while alive. Re-summon after death costs the cooldown.",
+   "exec": "minion (follow, melee area)",
+   "cls": "hoplite",
+   "desc": "Wake one of the six-armed giants born of the earth. It guards you, and its stony calm settles into your skin.",
+   "descZh": "唤醒一名大地所生的六臂巨人。它守护着你，其岩石般的沉稳也渗入你的肌肤。",
+   "vfx": "Hulking rock-skinned giant with six arms, chunky silhouette, dust on each slam, no glowing cracks.",
+   "el": "minion",
+   "icon": "assets/icons/skills/gegenes.jpg"
+  },
+  {
+   "status": "new",
+   "id": "funeralPyre",
+   "name": "Pyre of Patroklos",
+   "zh": "帕特洛克罗斯火葬堆",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "area",
+    "fire"
+   ],
+   "reqLevel": 13,
+   "weapon": null,
+   "cost": 12,
+   "time": 0.5,
+   "cd": 0,
+   "base": {
+    "fire": 8
+   },
+   "eff": 0.4,
+   "baseCrit": 5,
+   "mech": "Detonates the corpse nearest the cursor (within 120): fire damage equal to base plus 6% of the corpse's maximum life in radius 110. Minion-friendly: also detonates one of your own dying minions if no corpse is near.",
+   "exec": "area (corpse)",
+   "cls": "hierophant",
+   "desc": "Give the fallen the funeral the hero had. The flames reach everyone standing too close.",
+   "descZh": "给倒下者英雄般的葬礼，火焰会吞没靠得太近的每一个人。",
+   "vfx": "A corpse briefly becomes a stack of logs, then a chunky orange burst with black smoke ring and flying embers; scorch decal.",
+   "el": "fire",
+   "icon": "assets/icons/skills/funeralPyre.jpg"
+  },
+  {
+   "status": "new",
+   "id": "hearthHerm",
+   "name": "Herm of Hestia",
+   "zh": "赫斯提亚界碑",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "totem",
+    "projectile",
+    "duration",
+    "fire"
+   ],
+   "reqLevel": 7,
+   "weapon": null,
+   "cost": 16,
+   "time": 0.6,
+   "cd": 0,
+   "base": {
+    "fire": 7
+   },
+   "eff": 0.3,
+   "baseCrit": 5,
+   "mech": "Places a hearth herm totem (max 1 + totem limit, 10 s) that breathes a fire cone (range 260, 30°) at the nearest enemy every 0.2 s; each flame is a short projectile that ignites (20%).",
+   "exec": "placed (totem) + channel cone",
+   "cls": "hierophant",
+   "desc": "Set up a herm crowned with the hearth-fire. It breathes flame at whatever comes near.",
+   "descZh": "立起一座顶着炉火的界碑，向靠近的敌人喷吐火焰。",
+   "vfx": "A square stone pillar with a carved face and a bronze brazier on top; flame cone as layered flat tongues.",
+   "el": "fire",
+   "icon": "assets/icons/skills/hearthHerm.jpg"
+  },
+  {
+   "status": "new",
+   "id": "erisApple",
+   "name": "Apple of Eris",
+   "zh": "厄里斯金苹果",
+   "kind": "spell",
+   "tags": [
+    "spell",
+    "mine",
+    "area",
+    "duration",
+    "fire"
+   ],
+   "reqLevel": 15,
+   "weapon": null,
+   "cost": 8,
+   "time": 0.3,
+   "cd": 0,
+   "base": {
+    "fire": 13
+   },
+   "eff": 0.6,
+   "baseCrit": 6,
+   "mech": "Throws a golden apple mine (limit 15, 20 s). Detonate (T) sets mines off in sequence 0.1 s apart; each explodes in radius 90, and each mine in a sequence deals 8% more than the one before (max 80%).",
+   "exec": "placed (mine) + area",
+   "cls": "hunter",
+   "desc": "Roll the golden apple of strife among them. When you call, it bursts into ruinous fire, each louder than the last.",
+   "descZh": "把纷争的金苹果滚入敌群。你一声令下，它们便接连爆发毁灭之火，一次比一次猛烈。",
+   "vfx": "Golden apple with a small dark leaf on the ground, ticking with a flat red pulse ring (shape); burst = red-orange star burst with golden peel shards.",
+   "el": "fire",
+   "icon": "assets/icons/skills/erisApple.jpg"
+  },
+  {
+   "status": "new",
+   "id": "helmOfHades",
+   "name": "Cap of Darkness",
+   "zh": "隐身之盔",
+   "kind": "movement",
+   "tags": [
+    "spell",
+    "movement",
+    "duration"
+   ],
+   "reqLevel": 9,
+   "weapon": null,
+   "cost": 10,
+   "time": 0.2,
+   "cd": 3,
+   "base": {},
+   "eff": 0,
+   "baseCrit": 0,
+   "mech": "Teleport to the cursor (max 320); for 1.5 s after, enemies lose track of you (no new targeting) unless you hit them.",
+   "exec": "movement (teleport)",
+   "cls": "mystes",
+   "desc": "Don the helm of the unseen king. You step through the dark and are gone before they look.",
+   "descZh": "戴上冥王的隐身盔，穿过黑暗消失，在敌人察觉前已离开。",
+   "vfx": "Hero dissolves into flat black ink smoke and reappears from a smoke puff; no flash.",
+   "el": "styx",
+   "icon": "assets/icons/skills/helmOfHades.jpg"
+  },
+  {
+   "status": "new",
+   "id": "marathonCharge",
+   "name": "Marathon Charge",
+   "zh": "马拉松冲锋",
+   "kind": "movement",
+   "tags": [
+    "attack",
+    "melee",
+    "movement",
+    "area",
+    "physical"
+   ],
+   "reqLevel": 6,
+   "weapon": "shield",
+   "cost": 8,
+   "time": 0.6,
+   "cd": 0,
+   "weaponPct": 70,
+   "eff": 0.7,
+   "baseCrit": "weapon",
+   "mech": "Charge toward the cursor (max 420, 900/s) behind your shield; enemies in the path are hit and knocked aside; the final impact hits radius 80 for up to +100% damage scaling with distance.",
+   "exec": "movement (charge) + area",
+   "cls": "hoplite",
+   "desc": "Run at them behind the shield, as the citizens ran at Marathon. The longer the run, the harder the crash.",
+   "descZh": "举盾冲锋，如马拉松平原上的公民。冲得越远，撞得越狠。",
+   "vfx": "Shield-front dust wake, speed lines; impact = flat shock fan and bronze sparks.",
+   "el": "physical",
+   "icon": "assets/icons/skills/marathonCharge.jpg"
+  },
+  {
+   "status": "new",
+   "id": "lionSkin",
+   "name": "Skin of the Nemean Lion",
+   "zh": "涅墨亚狮皮",
+   "kind": "guard",
+   "tags": [
+    "spell",
+    "duration",
+    "physical"
+   ],
+   "reqLevel": 7,
+   "weapon": null,
+   "cost": 12,
+   "time": 0.1,
+   "cd": 4,
+   "duration": 1.5,
+   "base": {},
+   "eff": 0,
+   "baseCrit": 0,
+   "mech": "Instant, usable while acting. For 1.5 s prevent 70% of hit damage taken, up to a pool of 60 + 18 per level; also removes bleed. Shares a cooldown group with other guard skills.",
+   "exec": "buff (guard)",
+   "cls": "hoplite",
+   "desc": "Throw the lion's hide over your shoulders. For a heartbeat, no blade can find you.",
+   "descZh": "将狮皮披上肩头，片刻之间，没有刀刃能伤到你。",
+   "vfx": "A tawny lion-hide shape wraps the hero for 3 frames then fades to a faint gold rim on the silhouette.",
+   "el": "physical",
+   "icon": "assets/icons/skills/lionSkin.jpg"
+  },
+  {
+   "status": "new",
+   "id": "stentorCry",
+   "name": "Stentor's Cry",
+   "zh": "斯滕托尔之吼",
+   "kind": "warcry",
+   "tags": [
+    "warcry",
+    "area",
+    "duration"
+   ],
+   "reqLevel": 15,
+   "weapon": null,
+   "cost": 12,
+   "time": 0.3,
+   "cd": 6,
+   "duration": 4,
+   "base": {},
+   "eff": 0,
+   "baseCrit": 0,
+   "mech": "A shout as loud as fifty men: enemies within 380 are taunted 2 s and take 10% more damage for 4 s (+1% per enemy, max 20%); your next 3 attacks deal 30% more damage and stun.",
+   "exec": "buff (warcry) + debuff",
+   "cls": "hoplite",
+   "desc": "The herald with a bronze voice shouts as loud as fifty men. Your enemies falter, and your next blows land like thunder.",
+   "descZh": "青铜之声的传令官一声大吼胜过五十人。敌人动摇，你接下来的攻击如雷霆落下。",
+   "vfx": "Wide fan of three ink-outlined sound arcs, dust blown outward, enemies flinch.",
+   "el": "physical",
+   "icon": "assets/icons/skills/stentorCry.jpg"
+  },
+  {
+   "status": "new",
+   "id": "niobeCurse",
+   "name": "Curse of Niobe",
+   "zh": "尼俄柏之咒",
+   "kind": "curse",
+   "tags": [
+    "curse",
+    "spell",
+    "area",
+    "duration"
+   ],
+   "reqLevel": 13,
+   "weapon": null,
+   "cost": 16,
+   "time": 0.5,
+   "cd": 0,
+   "duration": 8,
+   "base": {},
+   "eff": 0,
+   "baseCrit": 0,
+   "mech": "Curses enemies in radius 170 for 8 s: −25% to fire, cold and lightning resistance (bosses −15%).",
+   "exec": "curse (area)",
+   "cls": "mystes",
+   "desc": "The mother who boasted to the gods was turned to weeping stone. Those you curse lose their pride before every element.",
+   "descZh": "向众神夸耀的母亲化为哭泣的石像。被诅咒者在诸元素面前失去傲慢。",
+   "vfx": "Grey stone cracks spread over the victims' silhouettes briefly, with a flat stone teardrop shape above.",
+   "el": "lightning",
+   "icon": "assets/icons/skills/niobeCurse.jpg"
+  },
+  {
+   "status": "new",
+   "id": "persephoneWinter",
+   "name": "Persephone's Winter",
+   "zh": "珀耳塞福涅之冬",
+   "kind": "curse",
+   "tags": [
+    "curse",
+    "spell",
+    "area",
+    "duration",
+    "cold"
+   ],
+   "reqLevel": 17,
+   "weapon": null,
+   "cost": 16,
+   "time": 0.5,
+   "cd": 0,
+   "duration": 8,
+   "base": {},
+   "eff": 0,
+   "baseCrit": 0,
+   "mech": "Curses enemies in radius 170 for 8 s: −25% cold resistance, they are always chilled 15%, and cold DoT against them is 25% more.",
+   "exec": "curse (area)",
+   "cls": "rhapsode",
+   "desc": "While she is below, nothing grows. Those you curse feel the winter in their bones.",
+   "descZh": "她在冥府之时，万物不生。被诅咒者的骨头里都透着寒冬。",
+   "vfx": "A pomegranate shape splits over the area dropping pale-blue frost seeds; frost rims on victims.",
+   "el": "cold",
+   "icon": "assets/icons/skills/persephoneWinter.jpg"
+  }
+ ],
+ "reservations": [
+  {
+   "id": "bronze",
+   "status": "refine",
+   "icon": "assets/icons/skills/herald_bronze.jpg",
+   "name": "Herald of Bronze",
+   "zh": "青铜先驱",
+   "kind": "herald",
+   "tags": [
+    "herald",
+    "physical"
+   ],
+   "reqLevel": 8,
+   "reserve": 25,
+   "mech": "Enemies you kill detonate for 12% of their maximum life as physical damage in radius 110. While active: 10% increased physical damage.",
+   "desc": "Enemies you kill burst apart, wounding those beside them with 12% of their life.",
+   "descZh": "你击杀的敌人会爆裂，以其 12% 生命伤害周围的敌人。",
+   "vfx": "Bronze shrapnel shards and dust burst; no glow.",
+   "change": "Keep the mechanic; the id was renamed `gear` → `bronze` (save version 4). Icon `herald_bronze.jpg`.",
+   "el": "physical"
+  },
+  {
+   "id": "storm",
+   "status": "keep",
+   "icon": "assets/icons/skills/herald_storm.jpg",
+   "name": "Herald of the Stolen Bolt",
+   "zh": "窃雷先驱",
+   "kind": "herald",
+   "tags": [
+    "herald",
+    "lightning"
+   ],
+   "reqLevel": 8,
+   "reserve": 25,
+   "mech": "Kills call down 3 lightning strikes on enemies within 300 (base scales with level); 30% chance to shock. While active: 10% increased lightning damage.",
+   "desc": "Kills call down three lightning strikes on nearby enemies.",
+   "descZh": "击杀时向附近敌人降下三道闪电。",
+   "vfx": "Three thick ink-outlined white-violet bolts, flat dust bursts.",
+   "el": "lightning"
+  },
+  {
+   "id": "cinder",
+   "status": "keep",
+   "icon": "assets/icons/skills/herald_cinder.jpg",
+   "name": "Herald of the Pyre",
+   "zh": "火葬先驱",
+   "kind": "herald",
+   "tags": [
+    "herald",
+    "fire"
+   ],
+   "reqLevel": 8,
+   "reserve": 25,
+   "mech": "Kills release a fire wave (radius 160) that ignites. +15% chance to ignite. While active: 10% increased fire damage.",
+   "desc": "Kills release a wave of fire that Ignites nearby enemies.",
+   "descZh": "击杀时释放一圈火浪，点燃附近敌人。",
+   "vfx": "Flat orange ring of flame tongues rolling outward.",
+   "el": "fire"
+  },
+  {
+   "id": "rime",
+   "status": "new",
+   "icon": "assets/icons/skills/herald_rime.jpg",
+   "name": "Herald of Boreas",
+   "zh": "北风先驱",
+   "kind": "herald",
+   "tags": [
+    "herald",
+    "cold"
+   ],
+   "reqLevel": 14,
+   "reserve": 25,
+   "mech": "Killing a chilled or frozen enemy shatters it, dealing cold damage (base scales with level) in radius 130 and chilling. While active: 10% increased cold damage.",
+   "desc": "Enemies that die cold shatter into shards that freeze their neighbours.",
+   "descZh": "在冰冷中死去的敌人碎裂成冰片，冻结周围的敌人。",
+   "vfx": "Enemy silhouette cracks into flat ice chunks that scatter.",
+   "el": "cold"
+  },
+  {
+   "id": "ferryman",
+   "status": "new",
+   "icon": "assets/icons/skills/herald_ferryman.jpg",
+   "name": "Herald of the Ferryman",
+   "zh": "摆渡人先驱",
+   "kind": "herald",
+   "tags": [
+    "herald",
+    "styx"
+   ],
+   "reqLevel": 18,
+   "reserve": 25,
+   "mech": "Kills leave an obol that spreads 60% of the dead enemy's remaining styx DoTs to up to 3 enemies within 220. While active: 10% increased styx damage and +10% styx DoT multiplier.",
+   "desc": "Every soul pays the fare. What rotted in the dead is passed to the living.",
+   "descZh": "每个灵魂都要付船资。死者身上的腐朽传给活人。",
+   "vfx": "A small coin pops from the corpse and three teal tendrils whip to neighbours.",
+   "el": "styx"
+  },
+  {
+   "id": "aresBanner",
+   "status": "keep",
+   "name": "Banner of Ares",
+   "zh": "阿瑞斯战旗",
+   "kind": "aura",
+   "tags": [
+    "aura",
+    "area"
+   ],
+   "reqLevel": 12,
+   "reserve": 35,
+   "mech": "You and allies within 520: 16% increased damage, 6% increased skill speed.",
+   "desc": "You and your allies nearby deal more damage and act faster.",
+   "descZh": "你与附近友军造成更多伤害，动作更快。",
+   "vfx": "A small red banner shape above the hero, a faint ink ring on the ground at radius.",
+   "el": "fire",
+   "icon": "assets/icons/skills/aresBanner.jpg"
+  },
+  {
+   "id": "aegisHymn",
+   "status": "keep",
+   "name": "Hymn of the Aegis",
+   "zh": "神盾颂歌",
+   "kind": "aura",
+   "tags": [
+    "aura",
+    "area"
+   ],
+   "reqLevel": 12,
+   "reserve": 35,
+   "mech": "You and allies within 520: +60 armour (scales with level) and 12% to elemental resistances.",
+   "desc": "You and your allies nearby gain Armour and Elemental Resistances.",
+   "descZh": "你与附近友军获得护甲与元素抗性。",
+   "vfx": "Gorgon-faced shield shape above the hero; flat bronze ring on the ground.",
+   "el": "physical",
+   "icon": "assets/icons/skills/aegisHymn.jpg"
+  },
+  {
+   "id": "talaria",
+   "status": "new",
+   "name": "Talaria",
+   "zh": "飞翼凉鞋",
+   "kind": "aura",
+   "tags": [
+    "aura",
+    "area"
+   ],
+   "reqLevel": 16,
+   "reserve": 35,
+   "mech": "You and allies within 520: 12% increased attack, cast and movement speed.",
+   "desc": "The messenger's winged sandals: you and your allies move and strike faster.",
+   "descZh": "信使的飞翼凉鞋：你与友军移动与出手更快。",
+   "vfx": "Small wing shapes on the hero's heels; light wind streaks.",
+   "el": "lightning",
+   "icon": "assets/icons/skills/talaria.jpg"
+  },
+  {
+   "id": "hestiaHearth",
+   "status": "new",
+   "name": "Hearth of Hestia",
+   "zh": "赫斯提亚之炉",
+   "kind": "aura",
+   "tags": [
+    "aura",
+    "area"
+   ],
+   "reqLevel": 20,
+   "reserve": 35,
+   "mech": "You and allies within 520: +20% to fire, cold and lightning resistance, +2% to each maximum resistance, and 30% reduced duration of elemental ailments on you.",
+   "desc": "Gather round the first fire: elements bite less, and burns, chills and shocks fade faster.",
+   "descZh": "围坐最初的炉火：元素伤害更轻，燃烧、冰冻与感电更快消退。",
+   "vfx": "A low hearth flame shape at the hero's feet; warm ink ring.",
+   "el": "fire",
+   "icon": "assets/icons/skills/hestiaHearth.jpg"
+  },
+  {
+   "id": "kastalia",
+   "status": "new",
+   "name": "Spring of Kastalia",
+   "zh": "卡斯塔利亚圣泉",
+   "kind": "aura",
+   "tags": [
+    "aura",
+    "area"
+   ],
+   "reqLevel": 4,
+   "reserve": 15,
+   "mech": "Reserves a flat 15% of mana. You and allies within 520 regenerate 2 mana per second (+0.4 per level).",
+   "desc": "The poets' spring at Delphi: you and your allies regenerate mana.",
+   "descZh": "德尔斐的诗人之泉：你与友军回复法力。",
+   "vfx": "A few pale water droplets rising around the hero.",
+   "el": "cold",
+   "icon": "assets/icons/skills/kastalia.jpg"
+  },
+  {
+   "id": "thunderAura",
+   "status": "new",
+   "name": "Wrath of the Thunderer",
+   "zh": "雷神之怒",
+   "kind": "aura",
+   "tags": [
+    "aura",
+    "area",
+    "lightning"
+   ],
+   "reqLevel": 22,
+   "reserve": 50,
+   "mech": "You and allies within 520 gain added lightning damage to attacks and spells (2–18 at level 1, scales with level) and 15% more lightning damage.",
+   "desc": "The king of the gods lends his anger: you and your allies strike with added lightning.",
+   "descZh": "众神之王借出他的怒火：你与友军的攻击附带闪电。",
+   "vfx": "Small crackle marks on weapons every 1.5 s; no constant glow.",
+   "el": "lightning",
+   "icon": "assets/icons/skills/thunderAura.jpg"
+  }
+ ],
+ "supports": [
+  {
+   "id": "dragonsTeeth",
+   "status": "keep",
+   "name": "Dragon's Teeth",
+   "zh": "龙牙播种",
+   "group": "form",
+   "reqLevel": 8,
+   "fits": {
+    "tags": null,
+    "notTags": [
+     "channel",
+     "movement",
+     "minion",
+     "trap",
+     "totem"
+    ],
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "Skill is thrown as a mine (limit 15, throw time 0.25 s); Detonate (T) fires them in sequence. 35% more damage, cost ×1.4.",
+   "trade": "Delayed, needs a detonation key press.",
+   "desc": "The skill is sown as a mine. Detonate sets them off one after another.",
+   "descZh": "技能改为埋设地雷，引爆键依次引爆。",
+   "el": "physical",
+   "icon": "assets/icons/supports/dragonsTeeth.jpg"
+  },
+  {
+   "id": "waysideHerm",
+   "status": "keep",
+   "name": "Wayside Herm",
+   "zh": "路旁界碑",
+   "group": "form",
+   "reqLevel": 4,
+   "fits": {
+    "tags": null,
+    "notTags": [
+     "movement",
+     "minion",
+     "trap",
+     "channel"
+    ],
+    "kinds": [
+     "spell"
+    ]
+   },
+   "effect": "A herm totem (max 1 + totem limit, 8 s) casts the spell at enemies. 20% less damage, 20% less cast speed, cost ×2.0 (paid once on placement).",
+   "trade": "Cannot cast it yourself.",
+   "desc": "A herm casts the spell for you until it falls or fades.",
+   "descZh": "一座界碑替你施放法术，直到它倒下或消散。",
+   "el": "physical",
+   "icon": "assets/icons/supports/waysideHerm.jpg"
+  },
+  {
+   "id": "gastraphetes",
+   "status": "keep",
+   "name": "Gastraphetes",
+   "zh": "腹弓",
+   "group": "form",
+   "reqLevel": 4,
+   "fits": {
+    "tags": [
+     "projectile"
+    ],
+    "notTags": [
+     "movement",
+     "minion",
+     "trap"
+    ],
+    "kinds": [
+     "attack"
+    ]
+   },
+   "effect": "A belly-bow totem looses the attack at enemies. 15% less damage, 20% less attack speed, cost ×2.0.",
+   "trade": "Cannot use it yourself.",
+   "desc": "A belly-bow on a post looses the attack for you.",
+   "descZh": "立在桩上的腹弓替你发动攻击。",
+   "el": "physical",
+   "icon": "assets/icons/supports/gastraphetes.jpg"
+  },
+  {
+   "id": "deadfall",
+   "status": "keep",
+   "name": "Hunter's Deadfall",
+   "zh": "猎人落阱",
+   "group": "form",
+   "reqLevel": 8,
+   "fits": {
+    "tags": null,
+    "notTags": [
+     "channel",
+     "movement",
+     "minion",
+     "trap",
+     "totem"
+    ],
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "Skill is thrown as a trap (limit 15, arm 0.5 s, 8 s); springs on enemy proximity (radius 60). 25% more damage, cost ×1.3.",
+   "trade": "Fires only where enemies walk.",
+   "desc": "The skill is thrown as a trap that springs on the first enemy near it.",
+   "descZh": "技能改为投掷陷阱，敌人靠近时触发。",
+   "el": "physical",
+   "icon": "assets/icons/supports/deadfall.jpg"
+  },
+  {
+   "id": "kairos",
+   "status": "keep",
+   "name": "Kairos",
+   "zh": "良机",
+   "group": "trigger",
+   "reqLevel": 18,
+   "fits": {
+    "tags": null,
+    "notTags": [
+     "minion",
+     "trap"
+    ],
+    "kinds": [
+     "attack"
+    ]
+   },
+   "effect": "Link → spell. Crits with this attack cast the linked spell (cd 0.15 s). Host +20% crit chance, cost ×1.2; linked spell 20% less damage.",
+   "trade": "Linked spell cannot be cast by hand.",
+   "desc": "This attack's Critical Strikes cast the linked spell.",
+   "descZh": "此攻击暴击时施放链接的法术。",
+   "el": "lightning",
+   "icon": "assets/icons/supports/kairos.jpg"
+  },
+  {
+   "id": "keres",
+   "status": "keep",
+   "name": "Flight of the Keres",
+   "zh": "刻瑞斯之翔",
+   "group": "trigger",
+   "reqLevel": 12,
+   "fits": {
+    "tags": null,
+    "notTags": [
+     "minion",
+     "trap"
+    ],
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "Link → spell/curse. Kills cast the linked skill at the corpse (cd 0.25 s). Cost ×1.25; linked 10% less damage.",
+   "trade": "Needs kills to fire.",
+   "desc": "Kills with this skill cast the linked spell where the enemy fell.",
+   "descZh": "此技能击杀敌人时，在其倒下处施放链接的法术。",
+   "el": "styx",
+   "icon": "assets/icons/supports/keres.jpg"
+  },
+  {
+   "id": "strophe",
+   "status": "keep",
+   "name": "Strophe",
+   "zh": "诗节",
+   "group": "trigger",
+   "reqLevel": 24,
+   "fits": {
+    "tags": [
+     "channel"
+    ]
+   },
+   "effect": "Link → spell/curse. While channelling, casts the linked skill every 0.35 s. Cost ×1.3; linked 15% less damage.",
+   "trade": "Only while standing and channelling.",
+   "desc": "While you channel this skill it casts the linked spell over and over.",
+   "descZh": "持续引导此技能时，反复施放链接的法术。",
+   "el": "cold",
+   "icon": "assets/icons/supports/strophe.jpg"
+  },
+  {
+   "id": "nemesisDue",
+   "status": "keep",
+   "name": "Nemesis' Due",
+   "zh": "涅墨西斯之债",
+   "group": "trigger",
+   "reqLevel": 16,
+   "fits": {
+    "tags": null,
+    "notTags": [
+     "channel",
+     "movement"
+    ],
+    "kinds": [
+     "spell",
+     "guard",
+     "warcry",
+     "curse"
+    ]
+   },
+   "effect": "Casts itself after you take 28 (+4 per level) damage (cd 0.25 s). 25% less damage, level capped at 70% of yours.",
+   "trade": "No manual cast; weak damage.",
+   "desc": "The skill casts itself once you have taken enough damage.",
+   "descZh": "承受足够伤害后，技能自动施放。",
+   "el": "physical",
+   "icon": "assets/icons/supports/nemesisDue.jpg"
+  },
+  {
+   "id": "lastLibation",
+   "status": "keep",
+   "name": "Last Libation",
+   "zh": "最后的奠酒",
+   "group": "trigger",
+   "reqLevel": 20,
+   "fits": {
+    "tags": null,
+    "notTags": [
+     "channel",
+     "movement"
+    ],
+    "kinds": [
+     "spell",
+     "curse"
+    ]
+   },
+   "effect": "Cast free when you die. 80% more damage, 40% increased area.",
+   "trade": "Only on death.",
+   "desc": "The skill is cast, free, at the moment you die.",
+   "descZh": "你死亡的瞬间，免费施放此技能。",
+   "el": "styx",
+   "icon": "assets/icons/supports/lastLibation.jpg"
+  },
+  {
+   "id": "antiphon",
+   "status": "keep",
+   "name": "Antiphon",
+   "zh": "应和",
+   "group": "repeat",
+   "reqLevel": 20,
+   "fits": {
+    "tags": [
+     "spell"
+    ],
+    "notTags": [
+     "channel",
+     "minion",
+     "trap",
+     "mine",
+     "totem",
+     "curse"
+    ],
+    "kinds": [
+     "spell"
+    ]
+   },
+   "effect": "Spell repeats once. 10% more cast speed, 15% less damage, cost ×1.4.",
+   "trade": "You stand through the repeat.",
+   "desc": "The spell answers itself: each cast is repeated once.",
+   "descZh": "法术自我应和：每次施放重复一次。",
+   "el": "lightning",
+   "icon": "assets/icons/supports/antiphon.jpg"
+  },
+  {
+   "id": "hundredHands",
+   "status": "keep",
+   "name": "Hundred Hands",
+   "zh": "百臂",
+   "group": "repeat",
+   "reqLevel": 20,
+   "fits": {
+    "tags": [
+     "melee"
+    ],
+    "notTags": [
+     "channel",
+     "movement"
+    ],
+    "kinds": [
+     "attack"
+    ]
+   },
+   "effect": "Attack repeats twice; 20% more attack speed, 25% less damage, 2nd +22% / 3rd +44%. Cost ×1.4.",
+   "trade": "Cannot be cut short.",
+   "desc": "The attack repeats twice more, each blow harder than the last.",
+   "descZh": "攻击额外重复两次，一击比一击更重。",
+   "el": "physical",
+   "icon": "assets/icons/supports/hundredHands.jpg"
+  },
+  {
+   "id": "sealedPithos",
+   "status": "keep",
+   "name": "Sealed Pithos",
+   "zh": "封口陶瓮",
+   "group": "repeat",
+   "reqLevel": 26,
+   "fits": {
+    "tags": [
+     "spell"
+    ],
+    "notTags": [
+     "channel",
+     "minion",
+     "trap",
+     "mine",
+     "totem",
+     "curse"
+    ],
+    "kinds": [
+     "spell"
+    ]
+   },
+   "effect": "Gain a seal every 0.9 s unused (max 3); casting repeats once per seal at 60% damage. 10% less damage, cost ×1.35.",
+   "trade": "Burst, not sustained.",
+   "desc": "The spell gathers seals while unused; casting breaks them, repeating the spell.",
+   "descZh": "法术闲置时积累封印，施放时破封并重复施放。",
+   "el": "physical",
+   "icon": "assets/icons/supports/sealedPithos.jpg"
+  },
+  {
+   "id": "multishot",
+   "status": "keep",
+   "name": "Multishot",
+   "zh": "多重射击",
+   "group": "projectile",
+   "reqLevel": 4,
+   "fits": {
+    "tags": [
+     "projectile",
+     "chain"
+    ]
+   },
+   "effect": "+2 projectiles, 22% less damage, cost ×1.3.",
+   "trade": "Less single-target.",
+   "desc": "Fire two extra projectiles.",
+   "descZh": "额外发射两个投射物。",
+   "el": "physical",
+   "icon": "assets/icons/supports/multishot.jpg"
+  },
+  {
+   "id": "hailOfShafts",
+   "status": "keep",
+   "name": "Hail of Shafts",
+   "zh": "箭雨如雹",
+   "group": "projectile",
+   "reqLevel": 24,
+   "fits": {
+    "tags": [
+     "projectile",
+     "chain"
+    ]
+   },
+   "effect": "+4 projectiles, 35% less damage, cost ×1.5.",
+   "trade": "Much less per projectile.",
+   "desc": "Fire four extra projectiles.",
+   "descZh": "额外发射四个投射物。",
+   "el": "physical",
+   "icon": "assets/icons/supports/hailOfShafts.jpg"
+  },
+  {
+   "id": "chain",
+   "status": "keep",
+   "name": "Chain",
+   "zh": "连锁",
+   "group": "projectile",
+   "reqLevel": 10,
+   "fits": {
+    "tags": [
+     "projectile",
+     "chain"
+    ]
+   },
+   "effect": "Chain +2, 12% less damage, cost ×1.2.",
+   "trade": "—",
+   "desc": "Projectiles and arcs chain to two more enemies.",
+   "descZh": "投射物与电弧额外连锁两次。",
+   "el": "physical",
+   "icon": "assets/icons/supports/chain.jpg"
+  },
+  {
+   "id": "pierce",
+   "status": "keep",
+   "name": "Pierce",
+   "zh": "穿透",
+   "group": "projectile",
+   "reqLevel": 1,
+   "fits": {
+    "tags": [
+     "projectile"
+    ]
+   },
+   "effect": "Pierce +3, 8% more damage, cost ×1.1.",
+   "trade": "Gentle; low cost.",
+   "desc": "Projectiles pass through three more enemies.",
+   "descZh": "投射物额外穿透三名敌人。",
+   "el": "physical",
+   "icon": "assets/icons/supports/pierce.jpg"
+  },
+  {
+   "id": "hydraFork",
+   "status": "keep",
+   "name": "Hydra's Fork",
+   "zh": "九头蛇之岔",
+   "group": "projectile",
+   "reqLevel": 12,
+   "fits": {
+    "tags": [
+     "projectile"
+    ],
+    "notTags": [
+     "minion"
+    ]
+   },
+   "effect": "Projectiles fork in two on first hit. 10% less damage, cost ×1.2.",
+   "trade": "—",
+   "desc": "Projectiles split in two behind the first enemy they strike.",
+   "descZh": "投射物命中首个敌人后分叉为二。",
+   "el": "physical",
+   "icon": "assets/icons/supports/hydraFork.jpg"
+  },
+  {
+   "id": "massedRanks",
+   "status": "new",
+   "name": "Massed Ranks",
+   "zh": "齐射阵列",
+   "group": "projectile",
+   "reqLevel": 14,
+   "fits": {
+    "tags": [
+     "projectile"
+    ],
+    "notTags": [
+     "chain"
+    ]
+   },
+   "effect": "+2 projectiles fired in parallel lines (spacing 30) instead of a fan, 25% less damage, cost ×1.3. NEW grants.parallel.",
+   "trade": "Narrow cover, but shotguns big targets.",
+   "desc": "Projectiles fly side by side in a rank instead of spreading out.",
+   "descZh": "投射物并排成列飞行，而非扇形散开。",
+   "el": "physical",
+   "icon": "assets/icons/supports/massedRanks.jpg"
+  },
+  {
+   "id": "heavyShaft",
+   "status": "new",
+   "name": "Heavy Shaft",
+   "zh": "重矢",
+   "group": "projectile",
+   "reqLevel": 6,
+   "fits": {
+    "tags": [
+     "projectile"
+    ]
+   },
+   "effect": "30% less projectile speed, 25% more projectile damage, +30% knockback, cost ×1.15.",
+   "trade": "Slow projectiles.",
+   "desc": "Weighted projectiles fly slower but hit much harder.",
+   "descZh": "加重的投射物飞得更慢，但打得更狠。",
+   "el": "physical",
+   "icon": "assets/icons/supports/heavyShaft.jpg"
+  },
+  {
+   "id": "closeQuarters",
+   "status": "new",
+   "name": "Close Quarters",
+   "zh": "抵近射击",
+   "group": "projectile",
+   "reqLevel": 8,
+   "fits": {
+    "tags": [
+     "projectile"
+    ],
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "Projectile damage up to 30% more at point-blank, falling to 20% less at 600 range. Cost ×1.1. NEW moreByDistance.",
+   "trade": "Punishes range.",
+   "desc": "Projectiles hit far harder up close and weaker far away.",
+   "descZh": "投射物近距离伤害大增，远距离伤害降低。",
+   "el": "physical",
+   "icon": "assets/icons/supports/closeQuarters.jpg"
+  },
+  {
+   "id": "nostos",
+   "status": "new",
+   "name": "Nostos",
+   "zh": "归乡",
+   "group": "projectile",
+   "reqLevel": 16,
+   "fits": {
+    "tags": [
+     "projectile"
+    ],
+    "notTags": [
+     "chain",
+     "minion",
+     "totem"
+    ]
+   },
+   "effect": "Projectiles return to you after reaching max range, hitting again. 15% less damage, cost ×1.25. NEW grants.returning.",
+   "trade": "Less forward range.",
+   "desc": "Every projectile makes the long voyage home, striking again on the way back.",
+   "descZh": "每个投射物都踏上归途，在返回时再次命中。",
+   "el": "physical",
+   "icon": "assets/icons/supports/nostos.jpg"
+  },
+  {
+   "id": "magnify",
+   "status": "keep",
+   "name": "Magnify",
+   "zh": "扩域",
+   "group": "area",
+   "reqLevel": 6,
+   "fits": {
+    "tags": [
+     "area",
+     "chain"
+    ]
+   },
+   "effect": "45% increased area, cost ×1.2.",
+   "trade": "—",
+   "desc": "The skill covers a much larger area.",
+   "descZh": "技能的作用范围大幅扩大。",
+   "el": "physical",
+   "icon": "assets/icons/supports/magnify.jpg"
+  },
+  {
+   "id": "tightTolerance",
+   "status": "keep",
+   "name": "Focus",
+   "zh": "聚焦",
+   "group": "area",
+   "reqLevel": 14,
+   "fits": {
+    "tags": [
+     "area"
+    ]
+   },
+   "effect": "30% less area, 35% more area damage, cost ×1.15.",
+   "trade": "Smaller area.",
+   "desc": "Concentrate the skill into a smaller area that hits much harder.",
+   "descZh": "将技能收束于更小的范围，伤害大增。",
+   "el": "physical",
+   "icon": "assets/icons/supports/tightTolerance.jpg"
+  },
+  {
+   "id": "scythingSweep",
+   "status": "keep",
+   "name": "Scything Sweep",
+   "zh": "镰扫",
+   "group": "area",
+   "reqLevel": 8,
+   "fits": {
+    "tags": [
+     "melee"
+    ],
+    "kinds": [
+     "attack",
+     "minion"
+    ]
+   },
+   "effect": "Single-target melee hits splash 60% damage to enemies beside the target (radius 60). 15% less damage, cost ×1.25.",
+   "trade": "—",
+   "desc": "Melee hits also strike enemies beside the victim.",
+   "descZh": "近战击中时溅射到目标身旁的敌人。",
+   "el": "physical",
+   "icon": "assets/icons/supports/scythingSweep.jpg"
+  },
+  {
+   "id": "briareos",
+   "status": "new",
+   "name": "Arms of Briareos",
+   "zh": "布里阿瑞俄斯之臂",
+   "group": "area",
+   "reqLevel": 12,
+   "fits": {
+    "tags": [
+     "strike"
+    ],
+    "notTags": [
+     "channel"
+    ]
+   },
+   "effect": "Strikes hit 2 additional targets within 100. 20% less damage, cost ×1.3. NEW grants.extraTargets.",
+   "trade": "Less per target.",
+   "desc": "Your strikes reach two more enemies, as if you had arms to spare.",
+   "descZh": "你的打击额外命中两名敌人，仿佛多出几条手臂。",
+   "el": "physical",
+   "icon": "assets/icons/supports/briareos.jpg"
+  },
+  {
+   "id": "echo",
+   "status": "refine",
+   "name": "Echo",
+   "zh": "回响",
+   "group": "area",
+   "reqLevel": 12,
+   "fits": {
+    "tags": [
+     "slam"
+    ],
+    "notTags": [
+     "channel",
+     "movement"
+    ]
+   },
+   "effect": "Slams repeat as an aftershock at the same spot 0.4 s later for 60% damage. 10% less damage, cost ×1.3.",
+   "trade": "Delayed second hit.",
+   "desc": "The ground answers your slam with an aftershock.",
+   "descZh": "大地以余震回应你的重击。",
+   "el": "physical",
+   "change": "Was a generic repeat on projectile/area/chain skills, redundant with Antiphon and Multistrike. Becomes the aftershock support for slams (keeps id).",
+   "icon": "assets/icons/supports/echo.jpg"
+  },
+  {
+   "id": "swift",
+   "status": "keep",
+   "name": "Swift",
+   "zh": "迅捷",
+   "group": "speed",
+   "reqLevel": 1,
+   "fits": {
+    "tags": null
+   },
+   "effect": "30% increased skill speed, 20% increased projectile speed, cost ×1.15.",
+   "trade": "Low value later.",
+   "desc": "Use the skill faster.",
+   "descZh": "更快地使用技能。",
+   "el": "lightning",
+   "icon": "assets/icons/supports/swift.jpg"
+  },
+  {
+   "id": "pyrrhicStep",
+   "status": "keep",
+   "name": "Pyrrhic Step",
+   "zh": "皮洛士战步",
+   "group": "speed",
+   "reqLevel": 16,
+   "fits": {
+    "tags": [
+     "attack"
+    ]
+   },
+   "effect": "20% more attack speed, cost ×1.15.",
+   "trade": "—",
+   "desc": "Attack faster, to the rhythm of the war-dance.",
+   "descZh": "随战舞节奏更快地攻击。",
+   "el": "physical",
+   "icon": "assets/icons/supports/pyrrhicStep.jpg"
+  },
+  {
+   "id": "quickTongue",
+   "status": "keep",
+   "name": "Quick Tongue",
+   "zh": "快舌",
+   "group": "speed",
+   "reqLevel": 16,
+   "fits": {
+    "tags": [
+     "spell"
+    ]
+   },
+   "effect": "20% more cast speed, cost ×1.15.",
+   "trade": "—",
+   "desc": "Cast faster.",
+   "descZh": "更快地施法。",
+   "el": "lightning",
+   "icon": "assets/icons/supports/quickTongue.jpg"
+  },
+  {
+   "id": "overpressure",
+   "status": "keep",
+   "name": "Hubris",
+   "zh": "傲慢",
+   "group": "damage",
+   "reqLevel": 18,
+   "fits": {
+    "tags": null
+   },
+   "effect": "35% more damage, cost ×1.5.",
+   "trade": "Expensive.",
+   "desc": "Pay much more for much more damage.",
+   "descZh": "付出更高代价换取更高伤害。",
+   "el": "physical",
+   "icon": "assets/icons/supports/overpressure.jpg"
+  },
+  {
+   "id": "bloodLibation",
+   "status": "keep",
+   "name": "Blood Libation",
+   "zh": "血祭奠",
+   "group": "cost",
+   "reqLevel": 20,
+   "fits": {
+    "tags": null
+   },
+   "effect": "Costs life instead of mana; 12% more damage, cost ×1.3.",
+   "trade": "Spends life.",
+   "desc": "The skill costs life instead of mana, and hits harder for it.",
+   "descZh": "技能改为消耗生命，伤害因此提高。",
+   "el": "fire",
+   "icon": "assets/icons/supports/bloodLibation.jpg"
+  },
+  {
+   "id": "mastersTouch",
+   "status": "keep",
+   "name": "Master's Touch",
+   "zh": "宗师之手",
+   "group": "cost",
+   "reqLevel": 30,
+   "fits": {
+    "tags": null
+   },
+   "effect": "+2 skill levels, cost ×1.35.",
+   "trade": "Expensive.",
+   "desc": "The skill acts as if two levels higher.",
+   "descZh": "技能等级视为提高两级。",
+   "el": "physical",
+   "icon": "assets/icons/supports/mastersTouch.jpg"
+  },
+  {
+   "id": "museBreath",
+   "status": "new",
+   "name": "Breath of the Muses",
+   "zh": "缪斯之息",
+   "group": "cost",
+   "reqLevel": 14,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "Cost ×0.75 (cheaper); +1 Inspiration per use (max 5): 5% more damage per stack, lost after 3 s idle. NEW counter.",
+   "trade": "Rewards constant casting only.",
+   "desc": "The Muses lend breath: the skill is cheaper and grows stronger the more you use it.",
+   "descZh": "缪斯借你气息：技能更便宜，越用越强。",
+   "el": "lightning",
+   "icon": "assets/icons/supports/museBreath.jpg"
+  },
+  {
+   "id": "nousSurge",
+   "status": "new",
+   "name": "Surge of Nous",
+   "zh": "心智涌流",
+   "group": "cost",
+   "reqLevel": 22,
+   "fits": {
+    "tags": [
+     "spell"
+    ]
+   },
+   "effect": "After spending 15% of max mana on this spell, gain Surge for 4 s: 10% more spell damage, 10% more cast speed, 30% increased mana regeneration. Cost ×1.2.",
+   "trade": "Needs mana churn.",
+   "desc": "Spend enough mana and the mind floods: you cast faster and harder for a moment.",
+   "descZh": "消耗足够法力后心智涌流：短时间内施法更快更强。",
+   "el": "lightning",
+   "icon": "assets/icons/supports/nousSurge.jpg"
+  },
+  {
+   "id": "emberOffering",
+   "status": "keep",
+   "name": "Ember Offering",
+   "zh": "余烬献礼",
+   "group": "element",
+   "reqLevel": 4,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "Added fire 5 (+5 per level band), cost ×1.2.",
+   "trade": "—",
+   "desc": "Adds fire damage.",
+   "descZh": "附加火焰伤害。",
+   "el": "fire",
+   "icon": "assets/icons/supports/emberOffering.jpg"
+  },
+  {
+   "id": "boreasBreath",
+   "status": "keep",
+   "name": "Boreas' Breath",
+   "zh": "北风之息",
+   "group": "element",
+   "reqLevel": 4,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "Added cold 4 (+4.5 per band), cost ×1.2.",
+   "trade": "—",
+   "desc": "Adds cold damage.",
+   "descZh": "附加冰霜伤害。",
+   "el": "cold",
+   "icon": "assets/icons/supports/boreasBreath.jpg"
+  },
+  {
+   "id": "keraunosShard",
+   "status": "keep",
+   "name": "Keraunos Shard",
+   "zh": "雷霆碎片",
+   "group": "element",
+   "reqLevel": 4,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "Added lightning 5 (+5.5 per band), cost ×1.2.",
+   "trade": "—",
+   "desc": "Adds lightning damage.",
+   "descZh": "附加闪电伤害。",
+   "el": "lightning",
+   "icon": "assets/icons/supports/keraunosShard.jpg"
+  },
+  {
+   "id": "stygianDraught",
+   "status": "keep",
+   "name": "Stygian Draught",
+   "zh": "冥河之饮",
+   "group": "element",
+   "reqLevel": 22,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "Added styx 4 (+4 per band), cost ×1.3.",
+   "trade": "—",
+   "desc": "Adds styx damage.",
+   "descZh": "附加冥蚀伤害。",
+   "el": "styx",
+   "icon": "assets/icons/supports/stygianDraught.jpg"
+  },
+  {
+   "id": "combustion",
+   "status": "keep",
+   "name": "Firebrand",
+   "zh": "火印",
+   "group": "element",
+   "reqLevel": 1,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "25% phys gained as fire, +40% ignite chance, cost ×1.15.",
+   "trade": "—",
+   "desc": "Physical damage carries fire and Ignites.",
+   "descZh": "物理伤害附带火焰并点燃。",
+   "el": "fire",
+   "icon": "assets/icons/supports/combustion.jpg"
+  },
+  {
+   "id": "stormcall",
+   "status": "keep",
+   "name": "Stormcall",
+   "zh": "唤雷",
+   "group": "element",
+   "reqLevel": 1,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "25% phys gained as lightning, +40% shock chance, cost ×1.15.",
+   "trade": "—",
+   "desc": "Physical damage carries lightning and Shocks.",
+   "descZh": "物理伤害附带闪电并感电。",
+   "el": "lightning",
+   "icon": "assets/icons/supports/stormcall.jpg"
+  },
+  {
+   "id": "rimeTemper",
+   "status": "new",
+   "name": "Rime-Tempered",
+   "zh": "霜淬",
+   "group": "element",
+   "reqLevel": 6,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "25% phys gained as cold, +20% chill effect, cost ×1.15.",
+   "trade": "—",
+   "desc": "Physical damage carries cold and Chills harder.",
+   "descZh": "物理伤害附带冰霜并加强冰缓。",
+   "el": "cold",
+   "icon": "assets/icons/supports/rimeTemper.jpg"
+  },
+  {
+   "id": "lethe",
+   "status": "keep",
+   "name": "Waters of Lethe",
+   "zh": "忘川之水",
+   "group": "element",
+   "reqLevel": 10,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "25% phys gained as styx, cost ×1.2.",
+   "trade": "—",
+   "desc": "Physical damage carries styx.",
+   "descZh": "物理伤害附带冥蚀。",
+   "el": "styx",
+   "icon": "assets/icons/supports/lethe.jpg"
+  },
+  {
+   "id": "ichor",
+   "status": "new",
+   "name": "Ichor of the Gods",
+   "zh": "神之灵液",
+   "group": "element",
+   "reqLevel": 18,
+   "fits": {
+    "tags": [
+     "fire",
+     "cold",
+     "lightning"
+    ]
+   },
+   "effect": "35% more elemental damage; cannot inflict ignite, chill, freeze or shock. Cost ×1.3.",
+   "trade": "No elemental ailments.",
+   "desc": "Pure divine blood: elemental damage grows but no longer burns, chills or shocks.",
+   "descZh": "纯粹的神血：元素伤害提高，但不再造成燃烧、冰缓或感电。",
+   "el": "lightning",
+   "icon": "assets/icons/supports/ichor.jpg"
+  },
+  {
+   "id": "sophrosyne",
+   "status": "new",
+   "name": "Sophrosyne",
+   "zh": "节制",
+   "group": "damage",
+   "reqLevel": 10,
+   "fits": {
+    "tags": [
+     "spell"
+    ]
+   },
+   "effect": "30% more spell damage, −100% increased critical strike chance (crit chance scaled to base). Cost ×1.3.",
+   "trade": "Crits all but gone.",
+   "desc": "Measure in all things: steadier, stronger spells that almost never crit.",
+   "descZh": "凡事有度：法术更稳更强，但几乎不再暴击。",
+   "el": "physical",
+   "icon": "assets/icons/supports/sophrosyne.jpg"
+  },
+  {
+   "id": "cyclopeanForce",
+   "status": "new",
+   "name": "Cyclopean Might",
+   "zh": "独眼巨力",
+   "group": "damage",
+   "reqLevel": 14,
+   "fits": {
+    "tags": [
+     "physical"
+    ],
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "40% more physical damage; the skill deals no fire, cold, lightning or styx damage. Cost ×1.3.",
+   "trade": "Physical only.",
+   "desc": "Raw strength of the wall-builders: much more physical damage, nothing else.",
+   "descZh": "筑墙巨人的蛮力：物理伤害大增，别无他物。",
+   "el": "physical",
+   "icon": "assets/icons/supports/cyclopeanForce.jpg"
+  },
+  {
+   "id": "heavySwing",
+   "status": "keep",
+   "name": "Heavy Swing",
+   "zh": "重挥",
+   "group": "melee",
+   "reqLevel": 4,
+   "fits": {
+    "tags": [
+     "melee"
+    ]
+   },
+   "effect": "30% more melee damage, +50% knockback, 10% reduced speed, cost ×1.1.",
+   "trade": "Slower.",
+   "desc": "Slower, heavier blows that throw enemies back.",
+   "descZh": "更慢更沉的打击，将敌人击飞。",
+   "el": "physical",
+   "icon": "assets/icons/supports/heavySwing.jpg"
+  },
+  {
+   "id": "ramrod",
+   "status": "refine",
+   "name": "Battering Ram",
+   "zh": "攻城槌",
+   "group": "melee",
+   "reqLevel": 6,
+   "fits": {
+    "tags": [
+     "melee"
+    ]
+   },
+   "effect": "Melee hits grant Fortify for 4 s (20% less hit damage taken), +60% knockback, 10% more damage; cost ×1.2. NEW fortify.",
+   "trade": "—",
+   "desc": "Every blow braces you like a ram's head: hitting grants Fortify.",
+   "descZh": "每次打击都如攻城槌般稳固：命中获得坚固。",
+   "el": "physical",
+   "change": "Was a knockback support duplicating Heavy Swing; now carries the Fortify mechanic the spec asks for.",
+   "icon": "assets/icons/supports/ramrod.jpg"
+  },
+  {
+   "id": "chargeCoupling",
+   "status": "keep",
+   "name": "Momentum",
+   "zh": "冲势",
+   "group": "melee",
+   "reqLevel": 10,
+   "fits": {
+    "tags": [
+     "melee",
+     "movement"
+    ]
+   },
+   "effect": "12% more damage, 15% increased area; movement skills: 50% increased cooldown recovery. Cost ×1.1.",
+   "trade": "—",
+   "desc": "Keep moving: more damage and quicker movement skills.",
+   "descZh": "保持移动：伤害更高，位移技能冷却更快。",
+   "el": "physical",
+   "icon": "assets/icons/supports/chargeCoupling.jpg"
+  },
+  {
+   "id": "atropos",
+   "status": "new",
+   "name": "Atropos' Shears",
+   "zh": "阿特洛波斯之剪",
+   "group": "melee",
+   "reqLevel": 12,
+   "fits": {
+    "tags": [
+     "melee"
+    ],
+    "kinds": [
+     "attack"
+    ]
+   },
+   "effect": "Every third hit with the skill deals 80% more damage and stuns 0.4 s; the other hits deal 10% less. Cost ×1.2.",
+   "trade": "Bursty.",
+   "desc": "Every third cut is the one that ends the thread.",
+   "descZh": "每第三刀便是剪断命运之线的一刀。",
+   "el": "physical",
+   "icon": "assets/icons/supports/atropos.jpg"
+  },
+  {
+   "id": "antaeus",
+   "status": "new",
+   "name": "Embrace of Antaeus",
+   "zh": "安泰俄斯之握",
+   "group": "melee",
+   "reqLevel": 9,
+   "fits": {
+    "tags": [
+     "melee"
+    ],
+    "kinds": [
+     "attack"
+    ]
+   },
+   "effect": "Up to 25% more damage against enemies within 60 (falling to 0 at 160); +15% damage for 2 s after a movement skill. Cost ×1.2.",
+   "trade": "Must stay close.",
+   "desc": "Fight chest to chest, as the wrestler who drew strength from the earth.",
+   "descZh": "如从大地汲取力量的摔跤手一般贴身缠斗。",
+   "el": "physical",
+   "icon": "assets/icons/supports/antaeus.jpg"
+  },
+  {
+   "id": "rollingThunder",
+   "status": "keep",
+   "name": "Rampage",
+   "zh": "狂暴",
+   "group": "condition",
+   "reqLevel": 14,
+   "fits": {
+    "tags": null
+   },
+   "effect": "5% more damage per recent kill (max 8), cost ×1.15.",
+   "trade": "Weak on bosses.",
+   "desc": "Grows stronger with each recent kill.",
+   "descZh": "每次近期击杀都使它更强。",
+   "el": "fire",
+   "icon": "assets/icons/supports/rollingThunder.jpg"
+  },
+  {
+   "id": "desperation",
+   "status": "keep",
+   "name": "Desperation",
+   "zh": "绝境",
+   "group": "condition",
+   "reqLevel": 22,
+   "fits": {
+    "tags": null
+   },
+   "effect": "5% more damage per 10% missing life (max 8); 1% leech at low life. Cost ×1.1.",
+   "trade": "Rewards danger.",
+   "desc": "The closer to death, the harder you hit.",
+   "descZh": "越接近死亡，打得越狠。",
+   "el": "fire",
+   "icon": "assets/icons/supports/desperation.jpg"
+  },
+  {
+   "id": "unbowed",
+   "status": "new",
+   "name": "Unbroken Pride",
+   "zh": "未屈之傲",
+   "group": "condition",
+   "reqLevel": 16,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "35% more damage while on full life (Aegis/shield does not count); cost ×1.2.",
+   "trade": "Lost the moment you are hit.",
+   "desc": "Untouched, you strike like a god. One scratch and the spell is broken.",
+   "descZh": "毫发无伤时你出手如神；一道划伤便破了咒。",
+   "el": "physical",
+   "icon": "assets/icons/supports/unbowed.jpg"
+  },
+  {
+   "id": "wardensBane",
+   "status": "keep",
+   "name": "Titan's Bane",
+   "zh": "泰坦克星",
+   "group": "condition",
+   "reqLevel": 26,
+   "fits": {
+    "tags": null
+   },
+   "effect": "30% more damage vs rare/unique, 15% more vs full-life enemies; cost ×1.15.",
+   "trade": "Narrow.",
+   "desc": "Hits harder against the mighty.",
+   "descZh": "对强敌伤害更高。",
+   "el": "physical",
+   "icon": "assets/icons/supports/wardensBane.jpg"
+  },
+  {
+   "id": "finisher",
+   "status": "keep",
+   "name": "Finisher",
+   "zh": "终结",
+   "group": "condition",
+   "reqLevel": 18,
+   "fits": {
+    "tags": null
+   },
+   "effect": "Culls enemies below 12% life; 15% more damage vs low life. Cost ×1.15.",
+   "trade": "—",
+   "desc": "Kills enemies outright when they fall low enough.",
+   "descZh": "敌人生命足够低时直接斩杀。",
+   "el": "physical",
+   "icon": "assets/icons/supports/finisher.jpg"
+  },
+  {
+   "id": "lynkeus",
+   "status": "new",
+   "name": "Eye of Lynkeus",
+   "zh": "林叩斯之眼",
+   "group": "crit",
+   "reqLevel": 8,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "+1.5% base critical strike chance, 80% increased critical strike chance; cost ×1.2.",
+   "trade": "—",
+   "desc": "The sharpest eye of the Argonauts: far more Critical Strikes.",
+   "descZh": "阿尔戈英雄中最锐利的眼睛：暴击更频繁。",
+   "el": "lightning",
+   "icon": "assets/icons/supports/lynkeus.jpg"
+  },
+  {
+   "id": "achillesHeel",
+   "status": "new",
+   "name": "Achilles' Heel",
+   "zh": "阿喀琉斯之踵",
+   "group": "crit",
+   "reqLevel": 15,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "+60% critical strike multiplier; cost ×1.2.",
+   "trade": "Needs crit chance.",
+   "desc": "Find the one weak spot: Critical Strikes hit much harder.",
+   "descZh": "找到唯一的弱点：暴击伤害大增。",
+   "el": "physical",
+   "icon": "assets/icons/supports/achillesHeel.jpg"
+  },
+  {
+   "id": "delphicInsight",
+   "status": "new",
+   "name": "Delphic Insight",
+   "zh": "德尔斐灵视",
+   "group": "crit",
+   "reqLevel": 18,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "Critical strikes grant an Insight charge (crit chance); 5% more damage per Insight charge. Cost ×1.2.",
+   "trade": "—",
+   "desc": "Every Critical Strike is a vision: gain Insight charges.",
+   "descZh": "每次暴击都是一次神启：获得灵视球。",
+   "el": "lightning",
+   "icon": "assets/icons/supports/delphicInsight.jpg"
+  },
+  {
+   "id": "lyssa",
+   "status": "new",
+   "name": "Frenzy of Lyssa",
+   "zh": "吕萨之狂",
+   "group": "charge",
+   "reqLevel": 12,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "Kills (25% chance on hit vs rare/unique) grant a Fury charge; 4% more damage per Fury charge. Cost ×1.2.",
+   "trade": "—",
+   "desc": "The spirit of mad rage rides the skill: kills grant Fury.",
+   "descZh": "狂怒之灵附着于技能：击杀获得狂怒球。",
+   "el": "fire",
+   "icon": "assets/icons/supports/lyssa.jpg"
+  },
+  {
+   "id": "stoke",
+   "status": "refine",
+   "name": "Stoke",
+   "zh": "添柴",
+   "group": "ailment",
+   "reqLevel": 12,
+   "fits": {
+    "tags": null
+   },
+   "effect": "35% more damage vs burning; ignited enemies have −10% fire resistance; +20% ignite damage. Cost ×1.15.",
+   "trade": "—",
+   "desc": "Feed the fire: burning enemies take more from everything.",
+   "descZh": "添柴加火：燃烧中的敌人受到更多伤害。",
+   "el": "fire",
+   "change": "Adds the \"combustion\" mechanic (−fire res on ignited) so a separate combustion support is not needed.",
+   "icon": "assets/icons/supports/stoke.jpg"
+  },
+  {
+   "id": "discharge",
+   "status": "keep",
+   "name": "Discharge",
+   "zh": "泄电",
+   "group": "ailment",
+   "reqLevel": 12,
+   "fits": {
+    "tags": null
+   },
+   "effect": "30% more damage vs shocked, +15% shock effect, cost ×1.15.",
+   "trade": "—",
+   "desc": "Hits harder against shocked enemies.",
+   "descZh": "对感电敌人伤害更高。",
+   "el": "lightning",
+   "icon": "assets/icons/supports/discharge.jpg"
+  },
+  {
+   "id": "frostbite",
+   "status": "refine",
+   "name": "Frostbite",
+   "zh": "冻伤",
+   "group": "ailment",
+   "reqLevel": 6,
+   "fits": {
+    "tags": [
+     "cold"
+    ]
+   },
+   "effect": "30% more cold damage vs chilled enemies, +20% chill effect, 10% more freeze duration. Cost ×1.15.",
+   "trade": "—",
+   "desc": "Cold bites deeper into what is already chilled.",
+   "descZh": "寒冷深深咬入已被冰缓的敌人。",
+   "el": "cold",
+   "change": "Becomes the hypothermia-like \"more vs chilled\" support instead of incCold + vs-low-life.",
+   "icon": "assets/icons/supports/frostbite.jpg"
+  },
+  {
+   "id": "barbedBronze",
+   "status": "new",
+   "name": "Barbed Bronze",
+   "zh": "倒刺青铜",
+   "group": "ailment",
+   "reqLevel": 4,
+   "fits": {
+    "tags": [
+     "attack"
+    ]
+   },
+   "effect": "+40% chance to bleed, 15% more bleed damage; cost ×1.15.",
+   "trade": "—",
+   "desc": "Barbed edges: hits make enemies bleed.",
+   "descZh": "倒刺刃口：击中使敌人流血。",
+   "el": "physical",
+   "icon": "assets/icons/supports/barbedBronze.jpg"
+  },
+  {
+   "id": "aconite",
+   "status": "new",
+   "name": "Aconite",
+   "zh": "乌头",
+   "group": "ailment",
+   "reqLevel": 6,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "+40% chance to poison, 15% more poison damage; cost ×1.15.",
+   "trade": "—",
+   "desc": "Hekate's poison: hits Poison.",
+   "descZh": "赫卡忒之毒：击中使敌人中毒。",
+   "el": "styx",
+   "icon": "assets/icons/supports/aconite.jpg"
+  },
+  {
+   "id": "nessosBlood",
+   "status": "new",
+   "name": "Blood of Nessos",
+   "zh": "涅索斯之血",
+   "group": "ailment",
+   "reqLevel": 16,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "50% more damage over time, 25% less hit damage; cost ×1.3.",
+   "trade": "Weak hits.",
+   "desc": "The centaur's poisoned blood: damage over time is far stronger, hits weaker.",
+   "descZh": "半人马的毒血：持续伤害大增，击中伤害降低。",
+   "el": "styx",
+   "icon": "assets/icons/supports/nessosBlood.jpg"
+  },
+  {
+   "id": "tantalos",
+   "status": "new",
+   "name": "Curse of Tantalos",
+   "zh": "坦塔罗斯之咒",
+   "group": "ailment",
+   "reqLevel": 20,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ]
+   },
+   "effect": "30% increased duration and 20% increased effect of all ailments the skill inflicts; cost ×1.25.",
+   "trade": "—",
+   "desc": "Suffering that never ends: ailments last longer and bite harder.",
+   "descZh": "永无止境的折磨：异常状态持续更久、效果更强。",
+   "el": "styx",
+   "icon": "assets/icons/supports/tantalos.jpg"
+  },
+  {
+   "id": "slowBurn",
+   "status": "keep",
+   "name": "Slow Burn",
+   "zh": "慢燃",
+   "group": "duration",
+   "reqLevel": 6,
+   "fits": {
+    "tags": [
+     "duration"
+    ]
+   },
+   "effect": "50% increased duration, 10% more damage, cost ×1.15.",
+   "trade": "—",
+   "desc": "The skill lasts much longer.",
+   "descZh": "技能持续时间大幅延长。",
+   "el": "fire",
+   "icon": "assets/icons/supports/slowBurn.jpg"
+  },
+  {
+   "id": "flashCycle",
+   "status": "refine",
+   "name": "Flash Cycle",
+   "zh": "速燃",
+   "group": "duration",
+   "reqLevel": 10,
+   "fits": {
+    "tags": [
+     "duration"
+    ]
+   },
+   "effect": "35% reduced duration of skill effects and ailments, 28% more damage over time and duration damage. Cost ×1.1.",
+   "trade": "Shorter uptime.",
+   "desc": "Everything burns out faster, and hotter.",
+   "descZh": "一切都燃得更快、更炽烈。",
+   "el": "fire",
+   "change": "Applies to ailment durations too, so it is the swift-affliction support.",
+   "icon": "assets/icons/supports/flashCycle.jpg"
+  },
+  {
+   "id": "siphon",
+   "status": "keep",
+   "name": "Siphon",
+   "zh": "虹吸",
+   "group": "sustain",
+   "reqLevel": 8,
+   "fits": {
+    "tags": null
+   },
+   "effect": "2% of damage leeched as life, +2 life on kill; cost ×1.1.",
+   "trade": "—",
+   "desc": "Drink the life of what you strike.",
+   "descZh": "汲取被击者的生命。",
+   "el": "fire",
+   "icon": "assets/icons/supports/siphon.jpg"
+  },
+  {
+   "id": "pressureFeed",
+   "status": "keep",
+   "name": "Fervour",
+   "zh": "热忱",
+   "group": "channel",
+   "reqLevel": 8,
+   "fits": {
+    "tags": [
+     "channel"
+    ]
+   },
+   "effect": "22% more speed, +15% more damage after 1 s channelling, cost ×1.25.",
+   "trade": "—",
+   "desc": "The longer you channel, the harder it hits.",
+   "descZh": "引导越久，伤害越高。",
+   "el": "cold",
+   "icon": "assets/icons/supports/pressureFeed.jpg"
+  },
+  {
+   "id": "nekyia",
+   "status": "keep",
+   "name": "Nekyia",
+   "zh": "招魂",
+   "group": "minion",
+   "reqLevel": 14,
+   "fits": {
+    "tags": [
+     "minion"
+    ]
+   },
+   "effect": "Minions deal 30% more damage, cost ×1.3.",
+   "trade": "—",
+   "desc": "Feed the dead blood from the pit: minions hit much harder.",
+   "descZh": "以坑中之血喂养亡者：仆从伤害大增。",
+   "el": "minion",
+   "icon": "assets/icons/supports/nekyia.jpg"
+  },
+  {
+   "id": "earthbornVigour",
+   "status": "new",
+   "name": "Earthborn Vigour",
+   "zh": "地生活力",
+   "group": "minion",
+   "reqLevel": 8,
+   "fits": {
+    "tags": [
+     "minion",
+     "totem"
+    ]
+   },
+   "effect": "Minions and totems have 40% more life and regenerate 2% life per second; cost ×1.2.",
+   "trade": "No damage.",
+   "desc": "What the earth bears, it sustains: tougher minions and totems.",
+   "descZh": "大地孕育之物，大地亦护持之：仆从与图腾更加坚韧。",
+   "el": "minion",
+   "icon": "assets/icons/supports/earthbornVigour.jpg"
+  },
+  {
+   "id": "furiesLash",
+   "status": "new",
+   "name": "Lash of the Furies",
+   "zh": "复仇女神之鞭",
+   "group": "minion",
+   "reqLevel": 12,
+   "fits": {
+    "tags": [
+     "minion"
+    ]
+   },
+   "effect": "Minions have 25% more attack, cast and movement speed; cost ×1.2.",
+   "trade": "—",
+   "desc": "Drive the dead with the scourge: minions move and strike faster.",
+   "descZh": "以鞭驱策亡者：仆从移动与攻击更快。",
+   "el": "minion",
+   "icon": "assets/icons/supports/furiesLash.jpg"
+  },
+  {
+   "id": "maenadFrenzy",
+   "status": "new",
+   "name": "Maenad Frenzy",
+   "zh": "迈那得斯狂热",
+   "group": "minion",
+   "reqLevel": 20,
+   "fits": {
+    "tags": [
+     "minion"
+    ]
+   },
+   "effect": "Minions deal 20% more damage, are aggressive (charge targets) and when they kill you gain 5% attack/cast speed for 4 s (max 15%). Cost ×1.3.",
+   "trade": "Minions over-extend.",
+   "desc": "Your dead tear into the enemy like the god's wild women, and their joy feeds yours.",
+   "descZh": "你的亡者如酒神狂女般撕扯敌人，它们的狂喜也滋养着你。",
+   "el": "minion",
+   "icon": "assets/icons/supports/maenadFrenzy.jpg"
+  },
+  {
+   "id": "restlessShades",
+   "status": "new",
+   "name": "Restless Shades",
+   "zh": "不安亡灵",
+   "group": "minion",
+   "reqLevel": 18,
+   "fits": {
+    "tags": null,
+    "kinds": [
+     "attack",
+     "spell"
+    ],
+    "notTags": [
+     "minion"
+    ]
+   },
+   "effect": "Hits with the skill have a 15% chance to raise a shade for 8 s (max 8) that flies at enemies and casts small styx bolts. Cost ×1.25.",
+   "trade": "Random.",
+   "desc": "Every blow risks waking the dead: they rise and fight for you a while.",
+   "descZh": "每次打击都可能唤醒亡者，它们起身为你作战片刻。",
+   "el": "minion",
+   "icon": "assets/icons/supports/restlessShades.jpg"
+  },
+  {
+   "id": "overstock",
+   "status": "refine",
+   "name": "Muster",
+   "zh": "集结",
+   "group": "minion",
+   "reqLevel": 12,
+   "fits": {
+    "tags": [
+     "minion",
+     "totem",
+     "trap",
+     "mine"
+    ]
+   },
+   "effect": "6% more damage per active minion (max 6) / totem, 4% per active mine or trap (max 8); cost ×1.2.",
+   "trade": "—",
+   "desc": "More allies on the field means more damage for each of them.",
+   "descZh": "场上的同伴越多，每个同伴伤害越高。",
+   "el": "minion",
+   "change": "Retag from legacy `construct` to minion/totem/trap/mine.",
+   "icon": "assets/icons/supports/overstock.jpg"
+  },
+  {
+   "id": "hairTrigger",
+   "status": "refine",
+   "name": "Vigilance",
+   "zh": "警觉",
+   "group": "placed",
+   "reqLevel": 8,
+   "fits": {
+    "tags": [
+     "trap",
+     "mine",
+     "totem"
+    ]
+   },
+   "effect": "25% increased trap/mine throwing speed and totem placement speed, 20% increased trigger radius, 10% more damage; cost ×1.15.",
+   "trade": "—",
+   "desc": "Traps, mines and totems go down faster and react sooner.",
+   "descZh": "陷阱、地雷与图腾布置更快、反应更灵敏。",
+   "el": "physical",
+   "change": "Retag from `construct`; define throwing speed and trigger radius.",
+   "icon": "assets/icons/supports/hairTrigger.jpg"
+  },
+  {
+   "id": "scatterSeed",
+   "status": "new",
+   "name": "Broadcast Sowing",
+   "zh": "撒播",
+   "group": "placed",
+   "reqLevel": 15,
+   "fits": {
+    "tags": [
+     "trap",
+     "mine"
+    ]
+   },
+   "effect": "Throw 3 traps or mines at once in a spread (radius 80); 25% less damage; cost ×1.4. NEW grants.placeCount.",
+   "trade": "Less per device.",
+   "desc": "Scatter them like seed: three at a time.",
+   "descZh": "如撒种般抛出：一次三枚。",
+   "el": "physical",
+   "icon": "assets/icons/supports/scatterSeed.jpg"
+  },
+  {
+   "id": "fieldOfHerms",
+   "status": "new",
+   "name": "Field of Herms",
+   "zh": "界碑之林",
+   "group": "placed",
+   "reqLevel": 18,
+   "fits": {
+    "tags": [
+     "totem"
+    ]
+   },
+   "effect": "+1 maximum totem for this skill; 20% less damage; cost ×1.3.",
+   "trade": "Less per totem.",
+   "desc": "Raise one more totem of this kind.",
+   "descZh": "此技能可多立一座图腾。",
+   "el": "physical",
+   "icon": "assets/icons/supports/fieldOfHerms.jpg"
+  }
+ ],
+ "builds": {
+  "hoplite": [
+   {
+    "name": "Shield Wall",
+    "main": "shieldBash",
+    "supports": [
+     "ramrod",
+     "atropos",
+     "heavySwing",
+     "briareos",
+     "overpressure"
+    ],
+    "utility": [
+     "marathonCharge",
+     "lionSkin",
+     "stentorCry",
+     "aegisHymn",
+     "bronze"
+    ],
+    "variant": "lionSkin + nemesisDue (auto guard)",
+    "defence": "armour + block + Fortify",
+    "tree": [
+     "shield/block",
+     "armour",
+     "strike",
+     "life"
+    ],
+    "asc": "spartiate"
+   },
+   {
+    "name": "Earthshaker",
+    "main": "earthshaker",
+    "supports": [
+     "echo",
+     "tightTolerance",
+     "heavySwing",
+     "cyclopeanForce",
+     "overpressure"
+    ],
+    "utility": [
+     "tremor",
+     "leap",
+     "stentorCry",
+     "aresBanner",
+     "bronze"
+    ],
+    "variant": "Tremor (cone) as clear, Earthshaker for bosses",
+    "defence": "armour + life regen",
+    "tree": [
+     "slam",
+     "area",
+     "armour",
+     "life"
+    ],
+    "asc": "titanblood"
+   },
+   {
+    "name": "Sown Host",
+    "main": "spartoi",
+    "supports": [
+     "nekyia",
+     "furiesLash",
+     "earthbornVigour",
+     "maenadFrenzy",
+     "overstock"
+    ],
+    "utility": [
+     "phalanx",
+     "gegenes",
+     "funeralPyre",
+     "evilEye",
+     "aresBanner"
+    ],
+    "variant": "Funeral Pyre + keres on spearThrust for corpse chains",
+    "defence": "armour + minion meat-shield + Phalanx wall",
+    "tree": [
+     "minion",
+     "armour",
+     "aura/reservation"
+    ],
+    "asc": "spartiate"
+   },
+   {
+    "name": "Bleeding Phalanx",
+    "main": "harpeCut",
+    "supports": [
+     "barbedBronze",
+     "nessosBlood",
+     "tantalos",
+     "briareos",
+     "scythingSweep"
+    ],
+    "utility": [
+     "marathonCharge",
+     "stygianVow",
+     "lionSkin",
+     "stentorCry",
+     "aresBanner"
+    ],
+    "variant": "Hundred Hands version for bosses",
+    "defence": "armour + leech",
+    "tree": [
+     "strike",
+     "bleed/DoT",
+     "armour"
+    ],
+    "asc": "myrmidon"
+   }
+  ],
+  "hunter": [
+   {
+    "name": "Thousand Arrows",
+    "main": "splitShot",
+    "supports": [
+     "multishot",
+     "hydraFork",
+     "pierce",
+     "combustion",
+     "lynkeus"
+    ],
+    "utility": [
+     "piercingArrow",
+     "arrowRain",
+     "snare",
+     "talaria",
+     "storm"
+    ],
+    "variant": "thunderArrow swap for chain clear",
+    "defence": "evasion + move speed",
+    "tree": [
+     "bow",
+     "projectile",
+     "evasion",
+     "crit"
+    ],
+    "asc": "amazon"
+   },
+   {
+    "name": "Plague Archer",
+    "main": "plagueArrows",
+    "supports": [
+     "nessosBlood",
+     "tantalos",
+     "aconite",
+     "flashCycle",
+     "magnify"
+    ],
+    "utility": [
+     "miasma",
+     "feint",
+     "evilEye",
+     "ferryman",
+     "talaria"
+    ],
+    "variant": "plagueArrows on gastraphetes as a herm for stand-still bosses",
+    "defence": "evasion + aegis hybrid",
+    "tree": [
+     "bow",
+     "styx DoT",
+     "evasion"
+    ],
+    "asc": "stalker"
+   },
+   {
+    "name": "Pyre Volley",
+    "main": "fuseArrow",
+    "supports": [
+     "emberOffering",
+     "stoke",
+     "magnify",
+     "hailOfShafts",
+     "overpressure"
+    ],
+    "utility": [
+     "arrowRain",
+     "phlegethonWall",
+     "niobeCurse",
+     "cinder",
+     "aresBanner"
+    ],
+    "variant": "fuseArrow on gastraphetes (two totems via fieldOfHerms)",
+    "defence": "evasion + life",
+    "tree": [
+     "bow",
+     "fire",
+     "area",
+     "totem"
+    ],
+    "asc": "sunpiercer"
+   },
+   {
+    "name": "Trapper and Pack",
+    "main": "snare",
+    "supports": [
+     "scatterSeed",
+     "hairTrigger",
+     "barbedBronze",
+     "magnify",
+     "overstock"
+    ],
+    "utility": [
+     "erisApple",
+     "houndCall",
+     "oxybeles",
+     "evilEye",
+     "bronze"
+    ],
+    "variant": "erisApple + dragonsTeeth chain for bosses",
+    "defence": "evasion + hounds tank",
+    "tree": [
+     "trap/mine",
+     "minion",
+     "evasion"
+    ],
+    "asc": "stalker"
+   }
+  ],
+  "mystes": [
+   {
+    "name": "Thief of Fire",
+    "main": "prometheanFire",
+    "supports": [
+     "multishot",
+     "emberOffering",
+     "stoke",
+     "quickTongue",
+     "overpressure"
+    ],
+    "utility": [
+     "phlegethonWall",
+     "niobeCurse",
+     "helmOfHades",
+     "hestiaHearth",
+     "cinder"
+    ],
+    "variant": "prometheanFire on waysideHerm for bosses",
+    "defence": "aegis + mana",
+    "tree": [
+     "fire",
+     "spell",
+     "aegis",
+     "mana"
+    ],
+    "asc": "pyrphoros"
+   },
+   {
+    "name": "Chain Storm",
+    "main": "stolenSpark",
+    "supports": [
+     "chain",
+     "keraunosShard",
+     "discharge",
+     "lynkeus",
+     "achillesHeel"
+    ],
+    "utility": [
+     "thunderOmen",
+     "niobeCurse",
+     "helmOfHades",
+     "thunderAura",
+     "storm"
+    ],
+    "variant": "Kairos: kerykeionBolt crits cast stolenSpark (wand crit build)",
+    "defence": "aegis + evasion",
+    "tree": [
+     "lightning",
+     "spell",
+     "crit",
+     "aegis"
+    ],
+    "asc": "pythia"
+   },
+   {
+    "name": "Winter Needle",
+    "main": "khioneNeedle",
+    "supports": [
+     "pierce",
+     "multishot",
+     "frostbite",
+     "sealedPithos",
+     "quickTongue"
+    ],
+    "utility": [
+     "demeterGrief",
+     "persephoneWinter",
+     "helmOfHades",
+     "kastalia",
+     "rime"
+    ],
+    "variant": "demeterGrief with antiphon as the detonator",
+    "defence": "aegis + freeze control",
+    "tree": [
+     "cold",
+     "spell",
+     "aegis"
+    ],
+    "asc": "pythia"
+   },
+   {
+    "name": "Hecate's Ruin",
+    "main": "crossroads",
+    "supports": [
+     "flashCycle",
+     "nessosBlood",
+     "magnify",
+     "slowBurn",
+     "stygianDraught"
+    ],
+    "utility": [
+     "miasma",
+     "stygianVow",
+     "helmOfHades",
+     "ferryman",
+     "kastalia"
+    ],
+    "variant": "crossroads via keres off miasma kills",
+    "defence": "aegis + styx res",
+    "tree": [
+     "styx DoT",
+     "curse",
+     "aegis"
+    ],
+    "asc": "hekatean"
+   }
+  ],
+  "agonist": [
+   {
+    "name": "Pankratiast",
+    "main": "pankration",
+    "supports": [
+     "briareos",
+     "atropos",
+     "antaeus",
+     "stormcall",
+     "pyrrhicStep"
+    ],
+    "utility": [
+     "feint",
+     "leap",
+     "warPaean",
+     "aresBanner",
+     "bronze"
+    ],
+    "variant": "hundredHands on pankration for single target",
+    "defence": "evasion + life + Fury",
+    "tree": [
+     "strike",
+     "unarmed",
+     "evasion",
+     "charges"
+    ],
+    "asc": "pankratiast"
+   },
+   {
+    "name": "Thunder Fist",
+    "main": "boltStrike",
+    "supports": [
+     "multishot",
+     "keraunosShard",
+     "discharge",
+     "lynkeus",
+     "pyrrhicStep"
+    ],
+    "utility": [
+     "feint",
+     "stentorCry",
+     "thunderAura",
+     "storm",
+     "lionSkin"
+    ],
+    "variant": "Kairos: boltStrike crits cast thunderOmen",
+    "defence": "evasion + armour hybrid",
+    "tree": [
+     "strike",
+     "lightning",
+     "crit"
+    ],
+    "asc": "argonaut"
+   },
+   {
+    "name": "Bronze Feathers",
+    "main": "stymphalianFeathers",
+    "supports": [
+     "tightTolerance",
+     "cyclopeanForce",
+     "lynkeus",
+     "quickTongue",
+     "overpressure"
+    ],
+    "utility": [
+     "leap",
+     "warPaean",
+     "lionSkin",
+     "aresBanner",
+     "bronze"
+    ],
+    "variant": "feathers via strophe on kouretes (spin while blades orbit)",
+    "defence": "armour + life",
+    "tree": [
+     "spell",
+     "physical",
+     "area",
+     "armour"
+    ],
+    "asc": "laureate"
+   },
+   {
+    "name": "Kouretes Whirl",
+    "main": "kouretes",
+    "supports": [
+     "pressureFeed",
+     "heavySwing",
+     "combustion",
+     "siphon",
+     "tightTolerance"
+    ],
+    "utility": [
+     "strophe → demeterGrief",
+     "leap",
+     "warPaean",
+     "frenzySong",
+     "aresBanner"
+    ],
+    "variant": "strophe linked to a nova while spinning",
+    "defence": "leech + armour",
+    "tree": [
+     "channel",
+     "melee",
+     "life"
+    ],
+    "asc": "laureate"
+   }
+  ],
+  "rhapsode": [
+   {
+    "name": "Siren Dissonance",
+    "main": "dissonance",
+    "supports": [
+     "pressureFeed",
+     "boreasBreath",
+     "frostbite",
+     "magnify",
+     "strophe"
+    ],
+    "utility": [
+     "persephoneWinter",
+     "hyperboreanMist",
+     "helmOfHades",
+     "kastalia",
+     "rime"
+    ],
+    "variant": "strophe → hyperboreanMist while channelling",
+    "defence": "aegis + chill control",
+    "tree": [
+     "cold",
+     "channel",
+     "aegis"
+    ],
+    "asc": "sirenvoice"
+   },
+   {
+    "name": "Choir of the Dead",
+    "main": "shadeChorus",
+    "supports": [
+     "nekyia",
+     "furiesLash",
+     "multishot",
+     "earthbornVigour",
+     "maenadFrenzy"
+    ],
+    "utility": [
+     "houndCall",
+     "spartoi",
+     "dirge",
+     "evilEye",
+     "aresBanner"
+    ],
+    "variant": "restlessShades on dirge adds a second wave of shades",
+    "defence": "aegis + minions",
+    "tree": [
+     "minion",
+     "aura/reservation",
+     "aegis"
+    ],
+    "asc": "orphic"
+   },
+   {
+    "name": "Kiss and Contagion",
+    "main": "thanatosKiss",
+    "supports": [
+     "nessosBlood",
+     "flashCycle",
+     "tantalos",
+     "quickTongue",
+     "stygianDraught"
+    ],
+    "utility": [
+     "miasma",
+     "dirge",
+     "stygianVow",
+     "ferryman",
+     "kastalia"
+    ],
+    "variant": "miasma on keres from thanatosKiss kills",
+    "defence": "aegis + life recovery from the kiss",
+    "tree": [
+     "styx DoT",
+     "spell",
+     "aegis"
+    ],
+    "asc": "bacchant"
+   },
+   {
+    "name": "Hyperborean Creep",
+    "main": "hyperboreanMist",
+    "supports": [
+     "slowBurn",
+     "frostbite",
+     "magnify",
+     "flashCycle",
+     "boreasBreath"
+    ],
+    "utility": [
+     "persephoneWinter",
+     "demeterGrief",
+     "helmOfHades",
+     "hestiaHearth",
+     "rime"
+    ],
+    "variant": "hyperboreanMist with dragonsTeeth for a mine-layer",
+    "defence": "aegis + freeze",
+    "tree": [
+     "cold",
+     "DoT",
+     "mine"
+    ],
+    "asc": "sirenvoice"
+   }
+  ],
+  "hierophant": [
+   {
+    "name": "Censer Bearer",
+    "main": "censer",
+    "supports": [
+     "pressureFeed",
+     "emberOffering",
+     "stoke",
+     "siphon",
+     "strophe"
+    ],
+    "utility": [
+     "burntOffering",
+     "phlegethonWall",
+     "lionSkin",
+     "aresBanner",
+     "cinder"
+    ],
+    "variant": "strophe → burntOffering under you while spinning",
+    "defence": "armour + life regen",
+    "tree": [
+     "channel",
+     "fire",
+     "life",
+     "armour"
+    ],
+    "asc": "hecatomb"
+   },
+   {
+    "name": "Hecatomb Pyres",
+    "main": "funeralPyre",
+    "supports": [
+     "magnify",
+     "stoke",
+     "emberOffering",
+     "quickTongue",
+     "overpressure"
+    ],
+    "utility": [
+     "spartoi",
+     "sacrificialBlade",
+     "miasma",
+     "cinder",
+     "aresBanner"
+    ],
+    "variant": "funeralPyre linked by keres on sacrificialBlade",
+    "defence": "life + regen",
+    "tree": [
+     "fire",
+     "corpse/minion",
+     "life"
+    ],
+    "asc": "hecatomb"
+   },
+   {
+    "name": "Venom Priest",
+    "main": "hydraVenom",
+    "supports": [
+     "aconite",
+     "nessosBlood",
+     "tantalos",
+     "magnify",
+     "pyrrhicStep"
+    ],
+    "utility": [
+     "miasma",
+     "stygianVow",
+     "evilEye",
+     "ferryman",
+     "lionSkin"
+    ],
+    "variant": "hydraVenom thrown as a trap (deadfall + scatterSeed)",
+    "defence": "armour + styx res",
+    "tree": [
+     "poison",
+     "styx DoT",
+     "armour"
+    ],
+    "asc": "oathkeeper"
+   },
+   {
+    "name": "Altar of Herms",
+    "main": "hearthHerm",
+    "supports": [
+     "fieldOfHerms",
+     "emberOffering",
+     "stoke",
+     "earthbornVigour",
+     "slowBurn"
+    ],
+    "utility": [
+     "burntOffering",
+     "phlegethonWall",
+     "niobeCurse",
+     "hestiaHearth",
+     "cinder"
+    ],
+    "variant": "hearthHerm with nemesisDue fire nova behind it",
+    "defence": "armour + totems as blockers",
+    "tree": [
+     "totem",
+     "fire",
+     "armour"
+    ],
+    "asc": "nemesis"
+   }
+  ]
+ }
+}

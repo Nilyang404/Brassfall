@@ -15,10 +15,11 @@ import { h, hideTip, withTip } from './dom.js';
 import { compareTip, icon, itemTip } from './itemTip.js';
 import { renderBench, renderLedger } from './benchView.js';
 import { renderStash } from './stashView.js';
+import { statGroups } from './statRows.js';
 
 export { itemTip };
 
-const EQUIP_LAYOUT = [null, 'helm', 'amulet', 'weapon', 'body', 'gloves', 'ring1', 'boots', 'ring2'];
+const EQUIP_LAYOUT = [null, 'helm', 'amulet', 'weapon', 'body', 'offhand', 'ring1', 'belt', 'ring2', 'gloves', 'boots', null];
 const TABS = [['char', 'Attributes'], ['stash', 'Stash'], ['bench', 'Crafting'], ['filter', 'Loot filter']];
 const SCRAP_RARITIES = ['normal', 'magic', 'rare'];
 
@@ -42,22 +43,11 @@ function installDiscard(root) {
   window.addEventListener('drop', ev => { if (outside(ev) && discard) { ev.preventDefault(); discard(); } });
 }
 
-const pct = v => `${Math.round(v)}%`;
-
-function statRows(p) {
-  const s = p.sheet;
-  return [
-    ['Life', s.maxLife], ['Mana', `${p.manaCap} / ${s.maxMana}`],
-    ['Life regen', `${s.lifeRegen.toFixed(1)}/s`], ['Mana regen', `${s.manaRegen.toFixed(1)}/s`],
-    ['Armour', Math.round(s.armour)], ['Elemental resist', pct(s.allRes)],
-    ['Movement speed', Math.round(s.moveSpeed)], ['Skill speed', pct(s.speed * 100)],
-    ['Crit chance', `${s.critChance.toFixed(1)}%`], ['Crit multiplier', pct(s.critMulti * 100)],
-    ['Skill damage (more)', pct(s.damageMore * 100)],
-    ['Physical damage', `+${pct(s.inc.phys)}`], ['Fire damage', `+${pct(s.inc.fire)}`], ['Lightning damage', `+${pct(s.inc.lightning)}`],
-    ['Extra projectiles', `+${s.projectiles}`], ['Extra chains', `+${s.chain}`], ['Area of effect', pct(s.area * 100)],
-    ['Herald damage', `+${pct(s.heraldInc)} × ${s.heraldMore.toFixed(2)}`], ['Item rarity', `+${pct(s.rarity)}`],
-  ];
-}
+/** The attribute list: a heading per group, then its rows. */
+const statList = g => statGroups(g).flatMap(([group, rows]) => [
+  h('h4', {}, t(group)),
+  h('div', { class: 'stats' }, rows.map(([k, v]) => h('div', {}, h('span', {}, t(k)), h('span', {}, String(v))))),
+]);
 
 const HINTS = {
   char: 'Click a bag item to equip it, Shift-click to stash it, right-click to scrap it. ▲ marks a likely upgrade; hover to see exactly what would change.',
@@ -192,8 +182,9 @@ export function renderCharPanel(root, g, close) {
   };
 
   const side = ui.tab === 'stash' ? renderStash(ctx) : ui.tab === 'bench' ? renderBench(ctx) : ui.tab === 'filter' ? renderFilter(ctx)
-    : h('div', {}, h('h3', {}, t('Attributes')), h('div', { class: 'stats' }, statRows(p).map(([k, v]) => h('div', {}, h('span', {}, t(k)), h('span', {}, String(v))))));
+    : h('div', {}, h('h3', {}, t('Attributes')), ...statList(g));
 
+  const scroll = columnScroll(root);
   root.replaceChildren(
     h('button', { class: 'close', onclick: close }, '×'),
     h('h2', {}, t('CHARACTER'), h('small', {}, t('Level {n} Oathsworn', { n: p.level }))),
@@ -209,4 +200,22 @@ export function renderCharPanel(root, g, close) {
         h('div', { class: 'hint' }, `${t(HINTS[ui.tab])}${ui.tab === 'bench' ? '' : t(DRAG_HINT)}`)),
       side),
     renderLedger(p));
+  scroll.restore(root, ui.tab);
+}
+
+/**
+ * The columns scroll on their own (style-ui.css), and every re-render rebuilds them: keep each
+ * column's scroll position while the same tab stays open.
+ */
+function columnScroll(root) {
+  const cols = root && root.querySelectorAll ? [...root.querySelectorAll('.char-grid > div')] : [];
+  const grid = root && root.querySelector ? root.querySelector('.char-grid') : null;
+  const tab = grid ? (grid.className.match(/tab-(\w+)/) || [])[1] : null;
+  const tops = cols.map(c => c.scrollTop);
+  return {
+    restore(el, nowTab) {
+      if (nowTab !== tab || !el.querySelectorAll) return;
+      [...el.querySelectorAll('.char-grid > div')].forEach((c, i) => { if (tops[i]) c.scrollTop = tops[i]; });
+    },
+  };
 }

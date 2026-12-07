@@ -4,8 +4,8 @@
 /* ---------- tabs + status line ---------- */
 .tabs { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
 .tab { padding: 6px 16px; background: #15161c; color: var(--dim); border: 1px solid var(--line); border-radius: 3px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
-.tab:hover { color: var(--brass-hi); border-color: var(--brass); }
-.tab.on { color: var(--brass-hi); border-color: var(--brass); background: linear-gradient(#2a2416, #15120a); box-shadow: inset 0 -2px 0 var(--brass); }
+.tab:hover { color: var(--gold); border-color: var(--bronze); }
+.tab.on { color: var(--gold); border-color: var(--bronze); background: linear-gradient(#2a2416, #15120a); box-shadow: inset 0 -2px 0 var(--bronze); }
 .tabs.small { margin-bottom: 8px; }
 .tabs.small .tab { padding: 4px 10px; letter-spacing: .06em; }
 .tabs.small .tab small { margin-left: 6px; font-size: 10px; color: var(--dim); letter-spacing: 0; }
@@ -41,14 +41,14 @@
 
 /* ---------- currency ledger ---------- */
 .ledger { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
-.ledger-title { color: var(--brass); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin-right: 4px; }
+.ledger-title { color: var(--bronze); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin-right: 4px; }
 .chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 6px; background: #0e0f13; border: 1px solid #2a2c36; border-radius: 10px; color: #fff; font-family: Consolas, monospace; font-size: 12px; }
 .chip i, .cur i { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 6px currentColor, inset 0 0 0 1px rgba(255,255,255,.35); }
 .chip.none { color: var(--dim); opacity: .6; }
 
 /* ---------- crafting bench ---------- */
 .bench-held { min-height: 52px; margin-bottom: 8px; padding: 7px 10px; background: #0e0f13; border: 1px dashed var(--line); border-radius: 4px; font-size: 12px; line-height: 1.45; color: var(--dim); }
-.bench-held.on { border-style: solid; border-color: var(--brass); color: var(--brass-hi); }
+.bench-held.on { border-style: solid; border-color: var(--bronze); color: var(--gold); }
 .cur-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .cur { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; column-gap: 6px; padding: 7px 9px; text-align: left; background: #0e0f13; color: var(--text); border: 1px solid #3a3c4a; border-radius: 4px; }
 .cur i { background: var(--c); color: var(--c); }

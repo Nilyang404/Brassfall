@@ -2,7 +2,7 @@
 .ico { display: block; object-fit: cover; user-select: none; -webkit-user-drag: none; }
 
 /* skill bar */
-.slot.has-icon { background-size: cover; background-position: center; border-color: #8a6a2e; box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), inset 0 0 14px rgba(0,0,0,.55), 0 3px 8px rgba(0,0,0,.7); }
+.slot.has-icon { background-size: cover; background-position: center; border-color: var(--bronze-dark); box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), inset 0 0 14px rgba(0,0,0,.55), 0 3px 8px rgba(0,0,0,.7); }
 .slot.has-icon:not(.flask) .glyph { display: none; }
 .slot.has-icon .nm { background: linear-gradient(transparent, rgba(0,0,0,.85)); color: #e8dcc0; padding-top: 6px; bottom: 0; }
 .slot.has-icon .key { background: rgba(0,0,0,.65); padding: 0 3px; border-radius: 2px; top: 2px; left: 2px; }
@@ -27,7 +27,7 @@
 .chip img.cur-ico { width: 18px; height: 18px; border-radius: 3px; }
 
 /* skills panel */
-.skillrow .slotico { position: relative; width: 52px; height: 52px; border: 1px solid var(--brass); border-radius: 5px; overflow: hidden; background: #0e0f13; display: flex; align-items: center; justify-content: center; }
+.skillrow .slotico { position: relative; width: 52px; height: 52px; border: 1px solid var(--bronze); border-radius: 5px; overflow: hidden; background: #0e0f13; display: flex; align-items: center; justify-content: center; }
 .skillrow .slotico img { width: 100%; height: 100%; }
 .skillrow .slotico span { position: absolute; left: 2px; top: 2px; padding: 0 3px; font: 10px Consolas, monospace; color: #fff; background: rgba(0,0,0,.65); border-radius: 2px; }
 .toggle.has-ico { display: grid; grid-template-columns: 44px 1fr; column-gap: 10px; align-items: start; }
@@ -42,28 +42,52 @@
 #title { background: linear-gradient(rgba(6,5,10,.35), rgba(6,5,10,.55) 45%, rgba(4,3,6,.94)), url(assets/ui/title.jpg) center / cover no-repeat; }
 #title h1 { filter: drop-shadow(0 4px 2px rgba(0,0,0,.9)) drop-shadow(0 8px 30px rgba(255,150,40,.45)); }
 #title .tag, #title .controls { text-shadow: 0 1px 3px #000, 0 0 8px #000; }
-#title .cog { display: none; }
 #class-select { background: linear-gradient(rgba(6,5,10,.82), rgba(4,3,6,.95)), url(assets/ui/title.jpg) center / cover no-repeat; }
 
-/* panel chrome: painted iron under a dark wash, brass heading */
-.panel { background: linear-gradient(rgba(26,27,38,.9), rgba(14,15,21,.95)), url(assets/materials/iron.jpg) center / 420px; border: 2px solid #8a6a2e; box-shadow: 0 0 0 1px #2a1f0c, 0 0 0 4px #0a0a0d, inset 0 0 0 1px rgba(255,213,138,.18), 0 24px 90px rgba(0,0,0,.9); }
-.panel h2 { background: linear-gradient(#fff3c8, #e0b050 55%, #9a7430); -webkit-background-clip: text; background-clip: text; color: transparent; border-bottom: 1px solid #5a4520; }
+/* panel chrome: dark marble, bronze frame corners, gold-leaf meander under the heading */
+.panel {
+  background:
+    url(assets/ui/frame_tl.png) left 3px top 3px / 46px no-repeat, url(assets/ui/frame_tr.png) right 3px top 3px / 46px no-repeat,
+    url(assets/ui/frame_bl.png) left 3px bottom 3px / 46px no-repeat, url(assets/ui/frame_br.png) right 3px bottom 3px / 46px no-repeat,
+    linear-gradient(rgba(14,13,20,.84), rgba(7,8,11,.93)), url(assets/ui/panel_bg.jpg) center / 512px;
+  border: 2px solid var(--bronze-dark);
+  box-shadow: 0 0 0 1px #2a1f0c, 0 0 0 4px var(--styx), inset 0 0 0 1px rgba(255,213,138,.14), 0 24px 90px rgba(0,0,0,.9);
+}
+.panel h2 { background: linear-gradient(#fff3c8, #e0b050 55%, #9a7430); -webkit-background-clip: text; background-clip: text; color: transparent; border-bottom: 0; padding-bottom: 16px; position: relative; }
+.panel h2::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: url(assets/ui/divider.png) center / auto 100% repeat-x; opacity: .85; pointer-events: none; }
 .panel h2 small { color: var(--dim); -webkit-text-fill-color: var(--dim); }
-.globe { border-color: #b8893a; box-shadow: 0 0 0 2px #1a1408, 0 0 0 4px #6a4c1c, 0 0 0 5px #120c04, 0 6px 18px rgba(0,0,0,.8), inset 0 0 18px #000; }
+
+/* globes: a bronze ring with a gold meander laid over the liquid */
+.globe { border: 0; box-shadow: 0 0 0 2px var(--styx), 0 6px 18px rgba(0,0,0,.8), inset 0 0 18px #000; }
+.globe::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: url(assets/ui/globe_frame.png) center / 100% no-repeat; pointer-events: none; }
+.globe span { z-index: 1; }
+
+/* skill slots: square bronze frame with gold palmettes */
+.slot::after { content: ''; position: absolute; inset: -5px; background: url(assets/ui/slot_frame.png) center / 100% 100% no-repeat; pointer-events: none; }
+.slot .key, .slot .nm, .slot.flask .glyph { z-index: 1; }
+
+/* buttons: a bronze plaque under a dark wash */
+.overlay button, #menu button, .btn, .tree-foot button {
+  background: linear-gradient(rgba(12,10,8,.55), rgba(6,5,4,.78)), url(assets/ui/button.jpg) center / 100% 100%;
+  border-color: var(--bronze-dark);
+}
+.overlay button:hover, #menu button:hover, .btn:hover, .tree-foot button:hover {
+  background: linear-gradient(rgba(40,30,12,.35), rgba(12,9,4,.6)), url(assets/ui/button.jpg) center / 100% 100%;
+}
 
 /* drag and drop */
 .cell[draggable="true"] { cursor: grab; }
 body.dragging-item .panel .cell { outline: 1px dashed rgba(255,213,138,.35); outline-offset: -2px; }
-body.dragging-item::after { content: attr(data-drag-hint); position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 80; padding: 8px 18px; font: 14px var(--serif); color: #ffd58a; background: rgba(10,8,6,.92); border: 1px solid #8a6a2e; border-radius: 4px; pointer-events: none; }
+body.dragging-item::after { content: attr(data-drag-hint); position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 80; padding: 8px 18px; font: 14px var(--serif); color: #ffd58a; background: rgba(10,8,6,.92); border: 1px solid var(--bronze-dark); border-radius: 4px; pointer-events: none; }
 
 /* loot filter tab */
 .char-grid.tab-filter { grid-template-columns: 212px 356px 384px; }
-.filter-col .fsummary { padding: 8px 10px; font-size: 13px; color: var(--brass-hi); background: #0e0f13; border: 1px solid var(--line); border-radius: 4px; }
+.filter-col .fsummary { padding: 8px 10px; font-size: 13px; color: var(--gold); background: #0e0f13; border: 1px solid var(--line); border-radius: 4px; }
 .filter-col .frow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.filter-col .frar.on { border-color: var(--brass); color: var(--brass-hi); box-shadow: inset 0 0 12px rgba(255,180,80,.25); }
+.filter-col .frar.on { border-color: var(--bronze); color: var(--gold); box-shadow: inset 0 0 12px rgba(255,180,80,.25); }
 .filter-col .frar.magic { color: var(--magic); } .filter-col .frar.rare { color: var(--rare); } .filter-col .frar.unique { color: var(--unique); }
 .filter-col .fslots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.fslot { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 4px 4px; background: #0e0f13; border: 1px solid var(--brass); border-radius: 4px; color: var(--text); font: 11px var(--serif); text-transform: uppercase; letter-spacing: .05em; }
+.fslot { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 4px 4px; background: #0e0f13; border: 1px solid var(--bronze); border-radius: 4px; color: var(--text); font: 11px var(--serif); text-transform: uppercase; letter-spacing: .05em; }
 .fslot img { width: 44px; height: 44px; border-radius: 3px; }
 .fslot.off { border-color: #3a3c4a; color: var(--dim); }
 .fslot.off img { filter: grayscale(1) brightness(.45); }

@@ -3,11 +3,20 @@
 import * as THREE from 'three';
 import { TAU, clamp, easeOut, lerp } from '../core/util.js';
 import { isDebris } from '../fx/particles.js';
-import { cogPath } from '../render/shapes.js';
-import { Beams, Chunks, Glows, bandGeo, col, fillGeo, gearGeo, hash, prismGeo, spikeGeo, starGeo, toon, unitBeamGeo } from './gfx.js';
+import { rosettePath } from '../render/shapes.js';
+import { Beams, Chunks, Glows, bandGeo, bladeGeo, col, fillGeo, hash, spikeGeo, spoutGeo, starGeo, toon, unitBeamGeo } from './gfx.js';
+import { SKILL_VFX, SKILL_VFX_LAYERS } from './vfxSkills/index.js';
 
 const MAX_DECALS = 220;
 const INK = 0.28; // outline colour = effect colour × INK
+// Crown styles: geometry, thickness and length factors, [min, spread] tilt from vertical, and
+// whether some pieces take the skin's metal colour.
+const CROWN = {
+  shard: { geo: 'blade', thick: 1.5, len: 0.9, tilt: [0.3, 0.85], metal: true }, // torn bronze plate
+  thorn: { geo: 'cone', thick: 0.6, len: 1.15, tilt: [0.35, 0.8], metal: true }, // thorns of dusk
+  ray: { geo: 'cone', thick: 0.42, len: 1.5, tilt: [0.05, 0.45], metal: false }, // shafts of light
+  spout: { geo: 'spout', thick: 1.25, len: 0.85, tilt: [0.02, 0.3], metal: true }, // black water thrown up
+};
 
 function scorchTexture() {
   const c = document.createElement('canvas');
@@ -30,9 +39,11 @@ function imprintTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const x = c.getContext('2d');
-  x.strokeStyle = '#ffffff'; x.lineWidth = 5;
-  cogPath(x, 64, 64, 46, 10, 9); x.stroke();
-  x.beginPath(); x.arc(64, 64, 18, 0, TAU); x.stroke();
+  // a wreath pressed into the floor: a petalled ring around a plain one
+  x.strokeStyle = '#ffffff'; x.lineWidth = 4;
+  rosettePath(x, 64, 64, 50, 14, 7); x.stroke();
+  x.lineWidth = 2;
+  x.beginPath(); x.arc(64, 64, 34, 0, TAU); x.stroke();
   return new THREE.CanvasTexture(c);
 }
 
@@ -40,17 +51,25 @@ export function createVfx(scene) {
   const flat = extra => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, ...extra });
   const beams = new Beams(scene, unitBeamGeo(), new THREE.MeshBasicMaterial(), 5000);
   const ghostBeams = new Beams(scene, unitBeamGeo(), flat({ opacity: 0.4 }), 200);
-  const crystals = new Beams(scene, spikeGeo(), toon(0xffffff, { flatShading: true }), 900);
-  const pistons = new Beams(scene, prismGeo(), toon(0xffffff), 900);
-  crystals.mesh.castShadow = pistons.mesh.castShadow = true;
+  // crown pieces by geometry; CROWN picks one per skin
+  const crowns = {
+    cone: new Beams(scene, spikeGeo(), toon(0xffffff, { flatShading: true }), 900),
+    blade: new Beams(scene, bladeGeo(), toon(0xffffff, { flatShading: true }), 900),
+    spout: new Beams(scene, spoutGeo(), toon(0xffffff), 600),
+  };
+  for (const k of Object.keys(crowns)) crowns[k].mesh.castShadow = true;
   const dots = new Glows(scene, 5000, 'cel');
   const halo = new Glows(scene, 600, 'soft');
   const puffs = new Chunks(scene, new THREE.IcosahedronGeometry(1, 1), toon(0xffffff, { flatShading: true }), 700, true);
   const debrisMat = toon(0xffffff, { flatShading: true });
+  const chunk = (geo, cap = 600) => new Chunks(scene, geo, debrisMat, cap, true);
   const debris = {
-    gear: new Chunks(scene, gearGeo(8, 0.3, 0.3), debrisMat, 900, true),
-    shard: new Chunks(scene, new THREE.TetrahedronGeometry(1).scale(1.3, 0.5, 0.8), debrisMat, 900, true),
-    star: new Chunks(scene, new THREE.OctahedronGeometry(1).scale(1, 0.45, 1), debrisMat, 900, true),
+    shard: chunk(new THREE.TetrahedronGeometry(1).scale(1.3, 0.5, 0.8), 900),
+    bone: chunk(new THREE.CapsuleGeometry(0.22, 1.5, 2, 6).rotateZ(Math.PI / 2)),
+    leaf: chunk(new THREE.OctahedronGeometry(1).scale(1.5, 0.1, 0.6)),
+    feather: chunk(new THREE.ConeGeometry(0.42, 2.4, 4).scale(1, 1, 0.14).rotateZ(Math.PI / 2)),
+    drop: chunk(new THREE.IcosahedronGeometry(0.6, 1).scale(0.8, 1.25, 0.8)),
+    ash: chunk(new THREE.TetrahedronGeometry(0.8).scale(1, 0.18, 1)),
   };
 
   // pooled flat meshes
@@ -158,7 +177,7 @@ export function createVfx(scene) {
         const shade = 0.82 - a * 0.42;
         puffs.add(p.x, p.z + 12 + a * 26, p.y, p.rot, p.rot * 0.6, p.size * 0.5 * s, shade, shade * 0.97, shade * 0.94);
       } else if (isDebris(p.kind)) {
-        debris[p.kind].add(p.x, p.z + p.size * 0.3, p.y, p.rot * 0.7, p.rot, p.size * Math.min(1, k * 3), c.r, c.g, c.b);
+        (debris[p.kind] || debris.shard).add(p.x, p.z + p.size * 0.3, p.y, p.rot * 0.7, p.rot, p.size * Math.min(1, k * 3), c.r, c.g, c.b);
       }
     }
   }
@@ -183,16 +202,6 @@ export function createVfx(scene) {
         b.fill.material.color.copy(c); b.fill.material.opacity = 0.16 * (1 - k);
       } else if (f.kind === 'spikes') {
         drawSpikes(f, k);
-      } else if (f.kind === 'pistons') {
-        const ext = k < 0.22 ? k / 0.22 : 1 - ((k - 0.22) / 0.78) * 0.55, th = k > 0.75 ? (1 - k) / 0.25 : 1;
-        const ac = col(f.accent);
-        for (let i = 0; i < f.n; i++) {
-          const ang = f.rot + (i / f.n) * TAU + k * 0.5, cx = Math.cos(ang), cy = Math.sin(ang);
-          const r0 = f.r * 0.2, r1 = f.r * ext, h1 = 10 + ext * 26;
-          pistons.add(f.x + cx * r0, 6, f.y + cy * r0, f.x + cx * r1, h1, f.y + cy * r1, 7 * th, 7 * th, c.r, c.g, c.b);
-          pistons.add(f.x + cx * r1, h1, f.y + cy * r1, f.x + cx * (r1 + 9), h1 + 2, f.y + cy * (r1 + 9), 17 * th, 17 * th, c.r, c.g, c.b);
-          beams.add(f.x + cx * r0, 15, f.y + cy * r0, f.x + cx * r1 * 0.8, h1 + 8, f.y + cy * r1 * 0.8, 2.4 * th, 2.4 * th, ac.r, ac.g, ac.b);
-        }
       } else if (f.kind === 'bolt') {
         drawBolt(f, k, c);
       } else if (f.kind === 'flash') {
@@ -210,29 +219,28 @@ export function createVfx(scene) {
         disc(f.x, f.y, f.r * (1 - k * 0.5), f.color, 0, 0.85);
       } else if (f.kind === 'ghost') {
         dots.add(f.x, 26, f.y, 44 * (1 - k * 0.5), c.r, c.g, c.b, (1 - k) * 0.4);
+      } else if (SKILL_VFX[f.kind]) {
+        SKILL_VFX[f.kind](kit, f, k, g); // per-skill effects (render3d/vfxSkills)
       }
     }
   }
 
-  // The shatter: a crown of faceted crystals (or brass pistons) erupting from the ground.
+  // The shatter: a crown erupting from the ground. What it is made of comes from the skin.
   function drawSpikes(f, k) {
     const grow = easeOut(Math.min(1, k / 0.14)), shrink = 1 - Math.max(0, (k - 0.5) / 0.5) ** 1.6;
     const c = col(f.color), ac = col(f.accent), mc = col(f.metal);
+    const cr = CROWN[f.crown] || CROWN.thorn, pieces = crowns[cr.geo];
     for (let i = 0; i < f.n; i++) {
       const h1 = hash(f.seed + i), h2 = hash(f.seed + i * 7.3 + 1), h3 = hash(f.seed + i * 3.1 + 2);
       const ang = (i / f.n) * TAU + h1 * 0.6;
-      const tilt = 0.35 + h2 * 0.8; // radians from vertical
-      const base = f.r * (0.1 + h3 * 0.45), len = f.r * (0.5 + h1 * 0.65) * grow;
+      const tilt = cr.tilt[0] + h2 * cr.tilt[1]; // radians from vertical
+      const base = f.r * (0.1 + h3 * 0.45), len = f.r * (0.5 + h1 * 0.65) * grow * cr.len;
       const bx = f.x + Math.cos(ang) * base, by = f.y + Math.sin(ang) * base;
       const dx = Math.cos(ang) * Math.sin(tilt), dy = Math.sin(ang) * Math.sin(tilt), dz = Math.cos(tilt);
-      const th = f.r * (0.13 + h2 * 0.12) * shrink;
+      const th = f.r * (0.13 + h2 * 0.12) * shrink * cr.thick;
       if (th < 0.3) continue;
-      if (f.pistons && i % 2 === 0) {
-        pistons.add(bx, 0, by, bx + dx * len * 0.8, dz * len * 0.8, by + dy * len * 0.8, th * 0.75, th * 0.75, mc.r, mc.g, mc.b);
-      } else {
-        const m = i % 3 === 0 ? ac : c;
-        crystals.add(bx, 0, by, bx + dx * len, dz * len, by + dy * len, th, th, m.r, m.g, m.b);
-      }
+      const m = i % 3 === 0 ? ac : (cr.metal && i % 2 ? mc : c);
+      pieces.add(bx, 0, by, bx + dx * len, dz * len, by + dy * len, th, th, m.r, m.g, m.b);
     }
   }
 
@@ -265,7 +273,9 @@ export function createVfx(scene) {
     if (k < 0.45 && f.r) star(p[p.length - 2], 30, p[p.length - 1], 26 * (1 - k), f.color, 1, p[0]);
   }
 
-  const groups = [beams, ghostBeams, crystals, pistons, puffs, debris.gear, debris.shard, debris.star];
+  const kit = { beams, ghostBeams, dots, halo, puffs, crowns, debris, disc, star };
+  const layers = SKILL_VFX_LAYERS.map(make => make(scene, kit)); // pooled per-area layers (vfxSkills)
+  const groups = [beams, ghostBeams, puffs, ...Object.values(crowns), ...Object.values(debris)];
   return {
     beams, dots, halo, puffs, disc, star,
     begin(camera) {
@@ -273,11 +283,13 @@ export function createVfx(scene) {
       for (const grp of groups) grp.begin();
       dots.begin(); halo.begin();
       bandN = 0; discN = 0; starN = 0;
+      for (const l of layers) l.begin();
     },
-    draw(g) { syncDecals(g); drawParticles(g); drawFx(g); },
+    draw(g) { syncDecals(g); drawParticles(g); drawFx(g); for (const l of layers) l.draw(g); },
     end(pixelScale) {
       for (const grp of groups) grp.end();
       dots.end(pixelScale); halo.end(pixelScale);
+      for (const l of layers) l.end();
       for (let i = bandN; i < bands.length; i++) bands[i].band.visible = bands[i].ink.visible = bands[i].fill.visible = false;
       for (let i = discN; i < discs.length; i++) discs[i].fill.visible = discs[i].inner.visible = discs[i].rim.visible = false;
       for (let i = starN; i < stars.length; i++) stars[i].outer.visible = stars[i].inner.visible = false;

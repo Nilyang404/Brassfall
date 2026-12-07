@@ -2,11 +2,15 @@
 //   ?set=heroes|ch1|ch2|ch3|end   one chapter (default: everything)
 //   ?m=id[,id]                    only these models
 //   ?state=windup|aim|wind|charge|rest|cast|vanish|slam|...   enemy state to pose
-//   ?walk=1  ?spin=0  ?a=radians  ?pitch=degrees  ?cast=1 (heroes mid-cast)  ?phase=n (bosses)
+//   ?walk=1  ?spin=0  ?a=radians  ?pitch=degrees  ?zoom=2  ?cast=1 (heroes mid-cast)  ?phase=n (bosses)
+//   ?sheet=casters|minions|markers|anim   placed casters, minions, markers or hero animation clips
+//                                        (&clip=slam &bones=1 …, see viewer-sheets.js)
+//                                        (panel top right; [ and ] step states / families)
 import * as THREE from 'three';
 import { ENEMIES } from '../data/enemies.js';
 import { enemyModel, heroModel, setEnemyState } from './models.js';
 import { SETS } from './models/index.js';
+import { buildSheet } from './viewer-sheets.js';
 
 const params = new URLSearchParams(location.search);
 const state = params.get('state') || 'idle';
@@ -39,9 +43,25 @@ const only = params.get('m') ? params.get('m').split(',') : null;
 const ids = (params.get('set') ? SETS[params.get('set')] || [] : all).filter(id => !only || only.includes(id));
 for (const id of only || []) if (!ids.includes(id) && (ENEMIES[id] || heroIds.has(id))) ids.push(id);
 
+const sheet = buildSheet(params);
 const actors = [];
 let x = 0, tallest = 60;
-for (const id of ids) {
+function place(model, extra) {
+  const box = new THREE.Box3().setFromObject(model.root);
+  const width = Math.max(50, box.max.x - box.min.x, box.max.z - box.min.z) + 24;
+  tallest = Math.max(tallest, box.max.y);
+  x += width / 2;
+  model.root.position.set(x, 0, 0);
+  scene.add(model.root);
+  actors.push({ model, ...extra });
+  x += width / 2;
+}
+if (sheet) {
+  sheet.update(0);
+  for (const e of sheet.entries) place(e.model, { id: e.id, sheet: true });
+  if (sheet.bones) for (const e of sheet.entries) scene.add(new THREE.SkeletonHelper(e.model.root));
+}
+for (const id of sheet ? [] : ids) {
   const hero = heroIds.has(id);
   const model = hero ? heroModel(id) : enemyModel(id);
   const ent = hero
@@ -49,14 +69,7 @@ for (const id of ids) {
     : { def: ENEMIES[id], rarity: 'normal', flash: 0, anim: 0, state, st: 0.1, life: 1, maxLife: 1, ang: 0, fireT: 0, phase, enraged: phase > 1, speed: ENEMIES[id].speed };
   if (!hero) { model.root.scale.setScalar(1.18); setEnemyState(model, ent); }
   if (hero) model.anim(ent, 0); else model.anim(ent, { move: 0 });
-  const box = new THREE.Box3().setFromObject(model.root);
-  const width = Math.max(50, box.max.x - box.min.x, box.max.z - box.min.z) + 24;
-  tallest = Math.max(tallest, box.max.y);
-  x += width / 2;
-  model.root.position.set(x, 0, 0);
-  scene.add(model.root);
-  actors.push({ id, model, ent, hero });
-  x += width / 2;
+  place(model, { id, ent, hero });
 }
 for (const a of actors) a.model.root.position.x -= x / 2;
 
@@ -66,7 +79,7 @@ const pitch = (Number(params.get('pitch')) || 38) * Math.PI / 180;
 function resize() {
   gl.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
-  const dist = Math.max(span / camera.aspect, tallest * 1.5) / (2 * Math.tan((15 * Math.PI) / 180)) * 1.15;
+  const dist = Math.max(span / camera.aspect, tallest * 1.5) / (2 * Math.tan((15 * Math.PI) / 180)) * 1.15 / (Number(params.get('zoom')) || 1);
   const lookY = tallest * 0.42;
   camera.position.set(0, lookY + Math.sin(pitch) * dist, Math.cos(pitch) * dist);
   camera.lookAt(0, lookY, 0);
@@ -79,8 +92,10 @@ const fixedAngle = params.get('a');
 const clock = new THREE.Clock();
 function frame() {
   const t = clock.getElapsedTime();
+  if (sheet) sheet.update(t);
   for (const a of actors) {
     a.model.root.rotation.y = fixedAngle !== null ? Number(fixedAngle) : spinning ? t * 0.6 : 0.6;
+    if (a.sheet) continue;
     if (a.hero) {
       a.ent.walk = t * 14;
       a.ent.castAnim = casting ? 0.06 + Math.sin(t * 6) * 0.06 : 0;

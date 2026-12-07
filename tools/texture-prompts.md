@@ -18,14 +18,13 @@ stylized hand-painted dungeon floor
 **Wall subject prefix:** Seamless tileable game texture, straight-on orthographic view of a
 stylized hand-painted dungeon wall surface
 
+Two packs from the first setting (a riveted brass foundry and a verdigris copper hall) and the
+brass material swatch were removed in the THEOMACHIA presentation pass.
+
 | Pack | File | Seed | Subject and palette |
 |---|---|---|---|
-| foundry | floor | 4101 | made of large riveted brass and dark iron plates with teal oxidized seams. Saturated warm brass and copper against cool deep teal shadows. |
-| foundry | wall | 4102 | made of heavy dark iron panels framed by riveted brass bands, with a thin teal oxidized patina in the seams. Warm brass and copper against cool deep teal shadows. |
 | ember | floor | 4201 | made of large charcoal basalt slabs split by glowing orange molten cracks, with scorched bronze corner studs. Deep violet shadows, hot orange and gold glow in the cracks. |
 | ember | wall | 4202 | made of big rough dark basalt bricks with thin glowing orange molten seams and blackened bronze brackets. Deep violet shadows, hot orange accents. |
-| verdigris | floor | 4301 | made of worn jade-green stone tiles with oxidized turquoise copper inlay strips and small gold studs, patches of soft moss in the seams. Jade green, turquoise and warm gold. |
-| verdigris | wall | 4302 | made of turquoise oxidized copper plates over mossy green stone blocks with gold rivets. Jade green, turquoise and warm gold. |
 | arcane | floor | 4401 | made of polished indigo and violet stone tiles with thin glowing cyan rune inlays and silver trim between the tiles. Deep indigo, violet, luminous cyan and cool silver. |
 | arcane | wall | 4402 | made of large violet stone bricks with veins of glowing cyan crystal and silver bands. Deep indigo, violet, luminous cyan and cool silver. |
 
@@ -45,7 +44,6 @@ borders. A flat material swatch that fills the entire frame edge to edge.
 
 | Swatch | Seed | Subject |
 |---|---|---|
-| brass | 5101 | polished hammered brass sheet metal with subtle dents and a few fine scratches, warm golden brass with orange shadows and pale yellow highlights. |
 | steel | 5102 | pale grey painted steel plate, smooth with a few paint chips and soft brushed streaks, very light neutral grey with cool blue-grey shadows and white highlights. |
 | iron | 5103 | dark wrought iron, hammered and slightly pitted, deep charcoal blue-black with soft steel-blue highlights. |
 | cloth | 5104 | heavy woven cloth with soft folds painted as broad strokes, very light neutral cream grey with gentle warm shadows. |
@@ -57,7 +55,8 @@ Same model and settings. Icons were generated at 1024×1024 and downscaled (skil
 flasks to 160px, currency to 128px); portraits at 832×1024 → 416×512; the title backdrop at
 1536×864.
 
-- **Icons** (`assets/icons/{skills,items,currency,misc}/`), seeds 6101–6118, 6201–6207,
+- **Icons** (first setting; the item, currency and flask icons and four skill icons have since been
+  replaced, see the comic pass below) (`assets/icons/{skills,items,currency,misc}/`), seeds 6101–6118, 6201–6207,
   6301–6302, 6401–6413. Prompt: `Game icon. <subject>, <background colour> background.` plus:
   *Hand-painted game icon in the style of Torchlight and World of Warcraft ability icons: bold
   simple shapes, thick confident brush strokes, strong rim light, rich saturated colour, a single
@@ -66,8 +65,7 @@ flasks to 160px, currency to 128px); portraits at 832×1024 → 416×512; the ti
   (lightning) or purple (fire) backgrounds; items and currency use dark slate.
 - **Class portraits** (`assets/portraits/`), seeds 6501–6504: a one-sentence character
   description and palette, plus a shared bust-portrait style line.
-- **Title backdrop** (`assets/ui/title.jpg`), seed 6601: a vast descending clockwork foundry
-  cavern with a tiny hooded figure on a ledge.
+- **Title backdrop**: replaced; see the THEOMACHIA section below.
 
 A new skill, item slot or currency needs a matching file named after its id; the UI helpers are
 in `src/ui/icons.js`.
@@ -138,3 +136,104 @@ pack's floor and wall, computed from the saved files.
 The class and ascendancy portraits (`assets/portraits/`), the 24 THEOMACHIA skill icons
 (`assets/icons/skills/`), the bestiary thumbnails (`assets/bestiary/`) and `assets/ui/title.jpg` are
 crops or resizes of the concept paintings in `DesignDoc/artbook/img/`, not new generations.
+
+## v0.4 skill, support and reservation icons (toon emblem family)
+
+Every active skill, aura, herald, curse, warcry and support of the v0.4 roster (`docs/ROSTER.md`)
+has a 256×256 JPEG icon (quality 90): `assets/icons/skills/<id>.jpg` (heralds
+`herald_<id>.jpg`) and `assets/icons/supports/<id>.jpg`. They replace the older crops of concept
+paintings (unreadable at 40 px) and the steampunk leftovers (gear, piston, coil icons).
+
+- **Model and settings:** MOSS-Image int8 + KOOK LoRA 1.0, 25 steps, cfg 3, sampler er_sde,
+  1024×1024, downscaled with Lanczos to 256×256. Queued through ComfyUI's HTTP API
+  (`POST /prompt`, `GET /history`, `GET /view`) with the workflow from
+  `E:\ComfyUI\agent-docs\scripts\build_moss_workflow.py` — the server is never started or restarted
+  by the script. About 10–15 s per icon when the queue is free.
+- **Art direction:** match the in-game American-comic toon rendering (toon shading + ink hulls), not
+  a painting: bold clean ink outlines, flat cel-shaded blocks with 2–3 tone steps, chunky simplified
+  shapes and exaggerated silhouettes, one limited saturated palette per element, minimal texture,
+  light only as a small accent (no glow everywhere). Readable at 40 px.
+- **Prompt (actives, auras, heralds, curses, warcries):**
+  `Game icon. <subject>, <element colours>, on a <backdrop colour> <shape> backdrop. <style>`
+  - *Style:* Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold
+    centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean
+    black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified
+    chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the
+    rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat
+    corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no
+    letters, no border, no UI.
+  - *Shape by kind:* attack = diamond, spell = circular disc, minion/guard = heater shield,
+    movement = upward chevron, warcry = wide fan, curse/mark = pointed almond eye, herald = tall
+    hanging banner, aura = laurel wreath ring.
+- **Prompt (supports — shared frame motif):** `Game icon. <support style> The symbol inside the
+  ring: <glyph>, painted in <element colours>. The background inside and outside the ring is flat
+  <backdrop colour>.` *Support style:* Stylised American comic book toon game icon, dark ancient
+  Greek myth. A thick round ring of dark weathered bronze with a simple meander key band, bold
+  clean black ink outlines, centred and filling most of the square, and inside the ring one simple
+  bold symbol. Flat cel-shaded colour blocks with two or three tone steps, simplified chunky shapes,
+  minimal texture, light only as one small accent. Flat 2D graphic icon, no scene, no people, no
+  text, no letters, no UI.
+- **Element palettes:** fire = ember orange, deep red and charcoal on dark red-brown · cold = pale
+  ice blue, white and deep navy on dark navy · lightning = white and electric violet with deep
+  indigo on dark indigo · physical = warm bronze and bone ivory with dark umber on dark umber ·
+  styx = teal, sickly sea-green and black on dark teal-black · minion = bone white and pale
+  bone-green with dark olive-black on dark green-black.
+- **Negative prompt:** nsfw, worst quality, watermark, jpeg artifact, text, letters, words,
+  signature, numbers, photograph, gears, cogs, clockwork, steampunk, machinery, brass pipes, blurry,
+  photorealistic, realistic, 3d render, hyperdetailed, painterly over-detail, oil painting, lens
+  flare, bloom, glow everywhere.
+- **Seeds:** skills and reservations 9101 upward in roster order, supports 9301 upward; redos use
+  the same prompt with a new seed (recorded per file in the manifests). Every subject, glyph and
+  seed is listed in `assets/icons/skills/manifest.json` and `assets/icons/supports/manifest.json`;
+  the source data for both is the roster (`docs/roster.json`).
+
+## THEOMACHIA comic pass: item, currency and flask icons, UI chrome
+
+Everything here matches the game's American-comic toon rendering, not the earlier painted look.
+Same MOSS-Image model and settings (KOOK LoRA 1.0, 25 steps, cfg 3, 1024×1024 unless noted), queued
+on the running ComfyUI through its HTTP API, then resized with Lanczos and saved as JPEG quality 88.
+Every prompt ends with a comic style line and uses the same negative prompt.
+
+**Icon style line:** American comic book game icon in a cel-shaded cartoon style: bold clean black
+ink outlines, flat colour blocks with only two or three hard-edged tone steps, simplified chunky
+shapes, an exaggerated readable silhouette, a limited palette, almost no surface texture, crisp
+graphic look. Dark retelling of ancient Greek myth. A single large centred object filling most of
+the square frame on a plain flat `<bg>` background with a soft dark vignette. No text, no letters,
+no border, no frame, no UI.
+
+**Negative:** photorealistic, realistic, 3d render, hyperdetailed, photograph, painterly, oil
+painting, soft airbrush, noisy texture, fine detail, glow everywhere, gears, cogs, rivets,
+steampunk, pipes, goggles, clockwork, text, letters, watermark, frame, border, worst quality, jpeg
+artifact.
+
+- **Items** (`assets/icons/items/<key>.jpg`, 160px, slate background), prompt `Game item icon. <subject>.`,
+  seeds 8101–8121 in this order: helm (Corinthian helmet, black crest), body (muscle cuirass over a
+  linen skirt), gloves (bronze-knuckled boxing wraps), boots (sandal-boots with greaves), belt
+  (gorgon buckle), ring (carnelian owl signet), amulet (gold gorgon pendant), shield (lion
+  hoplon), quiver, focus (obsidian mirror), spear (dory), sword (xiphos), axe (labrys), mace
+  (Herakles' club), dagger (bone-handled sacrificial knife), bow (Scythian horn bow), staff
+  (serpent-headed), wand (thyrsus), sceptre (eagle-topped), weapon (generic: xiphos over a spear
+  head), offhand (generic: owl hoplon). Keys are the ones `itemIconKey()` returns, plus the slots.
+- **Flasks** (`assets/icons/misc/flask_{life,mana}.jpg`, 160px), seeds 8211–8212: squat glazed clay
+  flasks, crimson with a pomegranate and bright red liquid / cobalt with a white wave and blue water.
+- **Currency** (`assets/icons/currency/<id>.jpg`, 128px), seeds 8301–8313 and 8331–8343, prompt
+  `Game currency icon. <subject>.`; every subject and seed is recorded in
+  `assets/icons/currency/manifest.json`. A renamed currency id is a file move plus a manifest key.
+  Seeds 8331–8343 (castalia, promethean, the eight tear essences, sealArchon, sealEphor,
+  asphodel) were generated in a second batch with the same style line and negative prompt.
+- **Skill icons replaced** (`assets/icons/skills/`, 160px, same icon line with the skill background
+  colours), seeds 9201–9204: `dash` (winged sandal of Hermes, teal), `herald_bronze` (was `herald_gear`; a hoplon bursting
+  into bronze shards, teal), `herald_storm` (a fist holding a thunderbolt, indigo), `herald_cinder`
+  (a funeral pyre, purple).
+- **UI chrome** (`assets/ui/`), seeds 9101–9106. Prompts end with: *Flat American comic book game
+  interface art, cel-shaded: bold clean black ink outlines, flat colour blocks with two or three
+  hard-edged tone steps, simplified chunky shapes, limited palette, almost no surface texture, crisp
+  graphic look. Ancient Greek style. Straight-on orthographic view, symmetrical, centred, on a plain
+  pure black background.* The black background is keyed to alpha (luminance 18→70 ramps 0→255) for
+  the PNGs.
+  - `panel_bg.jpg` (512px, tiled): dark grey-violet marble slabs with a few bold pale veins.
+  - `button.jpg` (512×128 from 1024×256): a bronze plaque with a darker inner panel and a gold-leaf inset line.
+  - `frame_tl.png` (128px) and its mirrors `frame_tr/bl/br.png`: an L-shaped bronze corner bracket with a gold meander and a palmette.
+  - `globe_frame.png` (256px): a thick bronze ring with a gold meander band and two ram heads.
+  - `slot_frame.png` (128px): a square bronze frame with gold palmettes at the corners.
+  - `divider.png` (512×64 from 1536×192): a gold-leaf meander strip with a bronze rosette.

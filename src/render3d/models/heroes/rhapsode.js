@@ -1,6 +1,16 @@
 // Rhapsode: teal peplos, grey travelling cloak, auburn curls, tortoise-shell lyre.
 import { G, drape, group, lathe, lit, paint, part } from '../../modelkit.js';
-import { HALF, brows, detail, figure, tube, gait, setArm, skirt, swaySkirt, trimMetal } from './common.js';
+import { HALF, brows, detail, figure, tube, skirt, swaySkirt, trimMetal } from './common.js';
+import { heroRig } from './rig.js';
+
+// lyre cradled on the left, plectrum hand resting over the strings
+const STANCE = {
+  hold: {
+    'upperArm.L': [0.1, -0.3, 0.55], 'lowerArm.L': [0, 0, 1.45], 'upperArm.R': [0.62, 0.38, 0.68], 'lowerArm.R': [0, 0, 1.0],
+    head: [-0.12, 0, -0.06],
+  },
+  run: 0.6,
+};
 
 const FOLD = [[4, -3.2], [5.2, -2.4], [5.3, 0], [4.4, 2]];
 const HORN = [[0, 0, 0], [-1.4, 4, 0], [-2.6, 8, 0], [-2, 12, 0], [-0.4, 14.4, 0], [-1.6, 15.8, 0]];
@@ -79,30 +89,20 @@ export function rhapsode() {
   for (let i = 0; i < 7; i++) strings.push(part(lyre, G.cyl, i === 4 ? blackHair : accent, [(i - 3) * 0.78, 7.6, 1.5], [0.2, 18, 0.2]));
   const plectrum = part(armR.end, G.blade, bone, [1.6, -3.6, 0], [1.4, 2.6, 4], [0, 0, 0.3]);
 
+  const rig = heroRig(f, metal, { main: null, off: 'focus', offObj: lyre }, { stance: STANCE, flutter: [cloak, gown.back, ...locks] });
   return {
-    root: f.root, metal, accent,
+    root: f.root, metal, accent, rig,
     anim(p, time) {
-      const k = gait(f, p, time, { stride: 0.55, lean: 0.1 });
-      const play = Math.max(k.ease, p.channel ? 1 : 0), strum = Math.sin(time * (p.channel ? 26 : 34));
-      lyre.rotation.set(0.12 + play * 0.1, 1.05, -0.3 + Math.sin(p.walk) * 0.03 * k.walk);
+      const k = rig.update(p, time);
+      const play = Math.max(k.cast, p.channel ? 1 : 0), strum = Math.sin(time * (p.channel ? 26 : 34));
+      lyre.rotation.set(0.12 + play * 0.1, 1.05, -0.3 + Math.sin(p.walk || 0) * 0.03 * k.walk);
       lyre.position.y = 3.4 + play * 1.6;
-      setArm(armL, 0.55 + play * 0.1, 0.1, 1.45);
-      armL.root.rotation.y = -0.3;
-      // plectrum hand sweeps across the strings
-      const reach = Math.max(play, k.idle * 0.75);
-      setArm(armR, (k.sw * 0.5 * k.walk - k.dash * 0.8) * (1 - reach) + reach * (0.9 + strum * play * 0.16), 0.1 + reach * 0.7, 0.35 + reach * 0.9 + strum * play * 0.2);
-      armR.root.rotation.y = reach * 0.5;
       plectrum.rotation.x = strum * play * 0.6;
-      f.chest.rotation.y += play * 0.12 + (p.channel ? Math.sin(time * 3) * 0.12 : 0);
-      f.chest.rotation.z = play * 0.06;
-      f.head.rotation.x = -0.12 - play * 0.1;
-      f.head.rotation.z += -0.06 + play * 0.14;
-      f.body.position.y += p.channel ? Math.sin(time * 6) * 0.5 : 0;
       for (let i = 0; i < 7; i++) strings[i].position.z = 1.5 + Math.sin(time * 60 + i * 1.9) * 0.22 * play;
       swaySkirt(gown, f, k, time, 0.9);
-      cloak.rotation.z = -0.04 - k.walk * 0.4 - k.dash * 0.6 + Math.sin(time * 5.4 + p.walk) * 0.06 * (k.walk + k.dash) + Math.sin(time * 1.5) * 0.02;
+      cloak.rotation.z = -0.04 - k.walk * 0.4 - k.dash * 0.6 + Math.sin(time * 5.4 + (p.walk || 0)) * 0.06 * (k.walk + k.dash) + Math.sin(time * 1.5) * 0.02;
       for (let i = 0; i < locks.length; i++) {
-        locks[i].rotation.z = -k.walk * 0.3 - k.dash * 0.7 + Math.sin(time * 3.1 + i) * 0.05 + Math.sin(p.walk * 2 + i) * 0.1 * k.walk;
+        locks[i].rotation.z = -k.walk * 0.3 - k.dash * 0.7 + Math.sin(time * 3.1 + i) * 0.05 + Math.sin((p.walk || 0) * 2 + i) * 0.1 * k.walk;
         locks[i].rotation.x = Math.sin(time * 2.3 + i * 1.7) * 0.05;
       }
     },

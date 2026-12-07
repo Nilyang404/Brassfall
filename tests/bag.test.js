@@ -115,9 +115,9 @@ test('the filter survives a save round-trip', () => {
   const g = bootGame(1);
   g.player.filter = sanitizeFilter({ minRarity: 'magic', hideSlots: ['gloves'], upgradesOnly: true });
   const save = parseSave(JSON.parse(JSON.stringify(serializeGame(g))));
-  assert.deepEqual(save.player.filter, { minRarity: 'magic', hideSlots: ['gloves'], upgradesOnly: true });
+  assert.deepEqual(save.player.filter, { minRarity: 'magic', hideSlots: ['gloves'], hideClasses: [], hideFamilies: [], upgradesOnly: true });
   const hostile = parseSave(JSON.parse(JSON.stringify({ ...serializeGame(g), filter: { minRarity: { evil: 1 }, hideSlots: [null, "ring"] } })));
-  assert.deepEqual(hostile.player.filter, { minRarity: 'normal', hideSlots: ['ring'], upgradesOnly: false });
+  assert.deepEqual(hostile.player.filter, { minRarity: 'normal', hideSlots: ['ring'], hideClasses: [], hideFamilies: [], upgradesOnly: false });
 });
 
 /** A game with no monsters, so only loot behaviour is under test. */

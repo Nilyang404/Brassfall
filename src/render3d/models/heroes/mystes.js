@@ -1,6 +1,13 @@
 // Mystes: pale scribe in an indigo himation, brazier staff with a blue-white flame, scroll.
 import { G, drape, group, lathe, lit, paint, part } from '../../modelkit.js';
-import { HALF, brows, detail, figure, gait, grip, setArm, skirt, swaySkirt, trimMetal } from './common.js';
+import { HALF, brows, detail, figure, grip, skirt, swaySkirt, trimMetal } from './common.js';
+import { heroRig } from './rig.js';
+
+// brazier staff planted upright in the right hand, scroll held at the chest
+const STANCE = {
+  hold: { 'upperArm.R': [-0.2, 0, 0.55], 'lowerArm.R': [0, 0, 0.75], 'upperArm.L': [0.15, -0.45, 0.3], 'lowerArm.L': [0, 0, 1.35] },
+  run: 0.6,
+};
 
 const BOWL = [[0.9, 0], [1.3, 0.8], [3.6, 2], [4.6, 3.6], [4.9, 5], [4.3, 5.2], [3.4, 3.6], [0.01, 3]];
 const WRAP = [[4.6, -1.5], [5.2, 1.5], [5.5, 4]];
@@ -59,28 +66,15 @@ export function mystes() {
   part(scroll, G.torus, leather, [0, 0, 0], [2, 2, 2]);
   part(scroll, G.sphere, paint('cloth', 0xa8322a), [1.9, 0, 0], 0.9);
 
+  const rig = heroRig(f, metal, { main: 'staff', grip: staff.rot, mainObj: staff.slide, off: 'focus', offObj: scroll }, { stance: STANCE, flutter: [cape, wrap.back, tunic.back] });
   return {
-    root: f.root, metal, accent,
+    root: f.root, metal, accent, rig,
     anim(p, time) {
-      const k = gait(f, p, time, { stride: 0.55, lean: 0.1 });
-      const e = k.ease, bolt = !p.castType || p.castType === 'projectile' || p.castType === 'arc' || p.castType === 'jet' ? e : 0;
-      const raise = Math.max(e - bolt, p.channel ? 1 : 0);
-      // staff planted upright; thrust forward for bolts, hoisted for rituals
-      const pitch = setArm(armR, 0.55 + k.sw * 0.15 * k.walk + bolt * 0.75 + raise * 1.5 - k.dash * 0.5, -0.2, 0.75 - bolt * 0.5 - raise * 0.4);
-      staff.rot.rotation.z = -pitch - bolt * 0.95 - k.walk * 0.15 - k.dash * 0.9 + raise * 0.1;
-      staff.rot.rotation.x = 0.2 * (1 - raise);
-      staff.slide.position.y = bolt * 6 + raise * 3 + k.walk * 2;
-      setArm(armL, 0.3 - k.sw * 0.25 * k.walk + raise * 0.9 + bolt * 0.2, 0.15, 1.35 + raise * 0.4);
-      armL.root.rotation.y = -0.45;
-      scroll.rotation.x = raise * 0.6;
-      f.chest.rotation.y += bolt * 0.35;
-      f.body.rotation.z += -bolt * 0.12 + raise * 0.08;
-      f.head.rotation.z += raise * 0.25;
-      if (p.channel && p.castType !== 'jet') f.body.rotation.y = -p.spin;
+      const k = rig.update(p, time);
       swaySkirt(tunic, f, k, time, 0.9);
       swaySkirt(wrap, f, k, time, 0.9);
-      cape.rotation.z = -0.03 - k.walk * 0.32 - k.dash * 0.55 + Math.sin(time * 5 + p.walk) * 0.05 * (k.walk + k.dash) + Math.sin(time * 1.6) * 0.015;
-      const hot = 1 + e * 0.7 + (p.channel ? 0.4 : 0);
+      cape.rotation.z = -0.03 - k.walk * 0.32 - k.dash * 0.55 + Math.sin(time * 5 + (p.walk || 0)) * 0.05 * (k.walk + k.dash) + Math.sin(time * 1.6) * 0.015;
+      const hot = 1 + k.cast * 0.7 + (p.channel ? 0.4 : 0);
       for (let i = 0; i < 3; i++) {
         const fl = flames[i], w = Math.sin(time * (11 + i * 3) + i * 2);
         fl.scale.y = (i ? 4.6 : 6.6) * hot * (1 + w * 0.16);

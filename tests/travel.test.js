@@ -29,7 +29,7 @@ function newGame({ opened = true, cleared = CAMPAIGN.length } = {}) {
   const g = createGame(newPlayer());
   g.state = 'play';
   const p = g.player;
-  p.heralds = { gear: false, storm: false, cinder: false };
+  p.heralds = { bronze: false, storm: false, cinder: false };
   p.story = { reached: Math.min(cleared, CAMPAIGN.length - 1), cleared, at: CAMPAIGN[0].id };
   p.loom = { ...p.loom, opened };
   return g;

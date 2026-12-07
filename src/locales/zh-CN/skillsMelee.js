@@ -1,0 +1,28 @@
+// 简体中文: melee skills (data/skills/active/melee.js, plus War Paean) — new names, reworked
+// descriptions and the melee family tags. Unchanged names and descriptions stay in skills.js.
+export default {
+  'strike': '打击',
+  'slam': '猛击',
+  'Drive the spear through everything in a short line ahead of you. Every third thrust hurls them back. Costs nothing.': '向前刺出长矛，贯穿前方直线上的所有敌人。每第三次连刺附带击退。不消耗法力。',
+  'Sweep the shield across a wide arc, stunning and hurling back everything in front of you. Hits harder with a heavier shield.': '以盾面横扫前方扇形，击退并眩晕敌人。盾牌护甲越高伤害越高。',
+  'Crack the earth around you. A moment later it heaves again, harder and wider.': '将矛尾砸入大地使其龟裂；片刻后余震爆发，范围更大、伤害更高。',
+  'A flurry of fists that catches the man beside him too. Every fifth blow is an uppercut. Free.': '极快的连击，可同时打中身边两名敌人；每第五击为上勾拳。不消耗法力。',
+  'Roar the victory hymn: nearby enemies turn on you, and for 6 seconds you attack faster and heal on every hit.': '高唱凯歌：附近敌人被嘲讽，6 秒内攻击速度提高并在击中时回复生命。',
+  'A broad cut with the altar knife. What falls becomes an offering that feeds your next blow. Free.': '以祭刀横斩。倒下的敌人成为祭品，强化你的下一次技能。不消耗法力。',
+  'Harpe Reap': '镰剑割裂',
+  "Perseus' hooked blade. Every cut opens a wound, and every wound opened again runs deeper.": '珀尔修斯的钩刃。每一刀都留下伤口，反复切开的伤口更深。',
+  'Tremor of Enkelados': '恩刻拉多斯震击',
+  'Strike the ground as the giant under Etna does when he turns in his sleep. The earth splits ahead of you.': '如压在埃特纳火山下的巨人翻身般重击大地，前方的大地随之裂开。',
+  'Strike of the Keraunos': '霹雳击',
+  'Strike with borrowed thunder. The blow lands, and the bolt goes on through the crowd.': '借雷霆一击。拳刃落下，雷光继续向前贯穿敌群。',
+  "Hermes' Feint": '赫尔墨斯虚步',
+  'Step as the messenger steps: you are already behind them when they see you. Three uses that recharge.': '如信使般迈步：敌人看到你时你已在其背后。三次充能。',
+  'Dance of the Kouretes': '库瑞忒斯战舞',
+  'The war-dance that hid the infant Zeus: a whirl of clashing bronze that no one can hear past and no one can step through.': '掩护婴孩宙斯的战舞：旋转的青铜铿锵作响，无人能穿过。',
+  'Marathon Charge': '马拉松冲锋',
+  'Run at them behind the shield, as the citizens ran at Marathon. The longer the run, the harder the crash.': '举盾冲锋，如马拉松平原上的公民。冲得越远，撞得越狠。',
+  'Skin of the Nemean Lion': '涅墨亚狮皮',
+  "Throw the lion's hide over your shoulders. For a heartbeat, no blade can find you.": '将狮皮披上肩头，片刻之间，没有刀刃能伤到你。',
+  "Stentor's Cry": '斯滕托尔之吼',
+  'The herald with a bronze voice shouts as loud as fifty men. Your enemies falter, and your next blows land like thunder.': '青铜之声的传令官一声大吼胜过五十人。敌人动摇，你接下来的攻击如雷霆落下。',
+};

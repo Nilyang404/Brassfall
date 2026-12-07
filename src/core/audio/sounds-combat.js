@@ -37,7 +37,7 @@ export const COMBAT = {
     tone(V, 'sawtooth', jit(85), 32, 0.35, 0.4, CRUNCH);
     noise(V, 'lowpass', 700, 60, 0.5, 0.28);
   },
-  // Skin layer: brass clockwork. Struck plate, a smaller gear ring, ratchet ticks.
+  // Skin layer: struck bronze. A beaten plate, a smaller ringing bowl, the ticks of a cooling blade.
   clank(V) {
     fm(V, jit(430, 0.04), 2.76, 3.2, 0.26, 0.12);
     fm(V, jit(1130, 0.04), 1.48, 2, 0.14, 0.07);

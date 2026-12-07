@@ -1,6 +1,13 @@
 // Hierophant: gaunt shaved priest, scale cuirass, oxhide apron, machaira and chained censer.
 import { G, chain, drape, ghost, group, lathe, lit, paint, part } from '../../modelkit.js';
-import { HALF, brows, detail, figure, gait, grip, setArm, skirt, swaySkirt, trimMetal } from './common.js';
+import { HALF, brows, detail, figure, grip, skirt, swaySkirt, trimMetal } from './common.js';
+import { heroRig } from './rig.js';
+
+// machaira held low in the right hand, censer hanging from the left
+const STANCE = {
+  hold: { 'upperArm.R': [-0.15, 0, 0.3], 'lowerArm.R': [0, 0, 0.55], 'upperArm.L': [0.3, 0, 0.4], 'lowerArm.L': [0, 0, 0.5] },
+  run: 0.4,
+};
 
 const CENSER = [[0.01, -4.6], [1.9, -4.4], [1.1, -3.6], [1.3, -2.8], [3.6, -1.8], [4.5, -0.4], [4.6, 0.3], [3.9, 0.5], [0.01, 0.2]];
 const BLADE = [[0.01, 0], [1.1, 0.4], [1.5, 3], [2.6, 6.5], [3, 9.5], [2, 12.6], [0.01, 15]];
@@ -85,26 +92,19 @@ export function hierophant() {
   const puffs = [];
   for (let i = 0; i < PUFFS; i++) { const m = part(pot, G.sphere, smoke, [0, 0, 0], 1); m.castShadow = false; puffs.push(m); }
 
+  const rig = heroRig(f, metal, { main: 'dagger', grip: knife.rot, mainObj: knife.slide, off: 'focus', offObj: hang }, { stance: STANCE, flutter: [ribbon, gown.back] });
   return {
-    root: f.root, metal, accent,
+    root: f.root, metal, accent, rig,
     anim(p, time) {
-      const k = gait(f, p, time, { stride: 0.6, lean: 0.1, spread: 0.05 });
-      const e = k.ease, whirl = p.channel ? 1 : 0, type = p.castType;
-      const fling = type === 'lob' || type === 'nova' || type === 'boomerang' || type === 'orb' ? e : 0, cut = fling ? 0 : e;
-      // knife arm: held low, chopped forward and down
-      const kp = setArm(armR, 0.3 + k.sw * 0.35 * k.walk + cut * 1.15 - k.dash * 0.7, -0.15, 0.55 - cut * 0.3 + k.walk * 0.3);
-      knife.rot.rotation.z = -kp - 1.9 - cut * 0.5 + k.dash * 0.5;
-      f.chest.rotation.y += cut * 0.5 - fling * 0.4;
-      f.body.rotation.z += -cut * 0.16;
-      // censer arm: hangs at the side, flung forward, whirled overhead while channelling
-      const cp = setArm(armL, 0.4 - k.sw * 0.25 * k.walk + fling * 1 + whirl * 2.4, 0.3 * (1 - whirl), 0.5 - whirl * 0.3);
-      hang.rotation.z = -cp;
+      const k = rig.update(p, time);
+      const whirl = p.channel ? 1 : 0, fling = k.clip && !whirl ? k.cast : 0;
+      hang.rotation.z = -(armL.root.rotation.z + armL.joint.rotation.z);
       const sway = Math.sin(time * 2.6) * 0.1 + k.sw * 0.3 * k.walk - k.dash * 0.9 + fling * 1.5;
-      links.root.rotation.y = whirl ? -p.spin : 0;
+      links.root.rotation.y = whirl ? -(p.spin || 0) : 0;
       links.root.rotation.z = whirl ? -0.28 : -HALF + sway;
       for (let i = 1; i < links.joints.length; i++) links.joints[i].rotation.z = whirl ? 0.05 : -sway * 0.16 + Math.sin(time * 2.6 - i * 0.5) * 0.03;
       pot.rotation.z = HALF + (whirl ? 0 : sway * 0.4);
-      ember.scale.y = 1.2 * (1 + Math.sin(time * 9) * 0.2 + whirl * 0.5 + e * 0.4);
+      ember.scale.y = 1.2 * (1 + Math.sin(time * 9) * 0.2 + whirl * 0.5 + k.cast * 0.4);
       for (let i = 0; i < PUFFS; i++) {
         const t = (time * 0.55 + i / PUFFS) % 1, m = puffs[i], drift = whirl ? 9 : 2.5;
         m.position.set(Math.sin(time * 1.3 + i * 2) * 1.2 - (whirl ? 0 : sway * 6) * t, -4 + t * (whirl ? 3 : 15), Math.cos(i * 2.4) * 1.5 * t + (whirl ? -drift * t : 0));

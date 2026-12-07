@@ -17,7 +17,7 @@ export function renderStash(ctx) {
       class: `cell ${item.rarity}`,
       onclick: () => ctx.act(stashToBag(p, tab, idx), 'ui'),
       oncontextmenu: ev => ev.preventDefault(),
-    }, icon(item.slot));
+    }, icon(item));
     return withTip(el, () => [itemTip(item, t('Click to take into your bag'))]);
   };
 

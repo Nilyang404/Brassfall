@@ -208,7 +208,7 @@ export const MONSTERS = {
   oneiros() {
     const root = newRoot(), body = group(root);
     const sky = paint('marble', 0x1c2452), dusk = paint('feather', 0x4a3f6c), tan = paint('feather', 0xb08a5c), ink = paint('feather', 0x23202c);
-    const linen = paint('linen', 0xb8ab90), leather = paint('leather', 0x8a5a44), brass = paint('bronze', 0xffffff), green = paint('cloth', 0x5a7a3a), red = paint('cloth', 0xc23a34);
+    const linen = paint('linen', 0xb8ab90), leather = paint('leather', 0x8a5a44), bronze = paint('bronze', 0xffffff), green = paint('cloth', 0x5a7a3a), red = paint('cloth', 0xc23a34);
     const star = lit(0xcfd8ff), spot = lit(0xd9ad45), pupil = lit(0x15121c), mist = ghost(0xc8c6e6, 0.4);
     const float = group(body, 0, 9, 0);
     const legs = [-1, 1].map(side => {
@@ -233,8 +233,8 @@ export const MONSTERS = {
     });
     // horn cup pouring mist (+Z hand), poppies (-Z hand)
     const horn = group(arms[1].end, 0.5, -2.4, 0);
-    part(horn, G.cone, brass, [0, -3.4, 0], [3.4, 7.4, 3.4]);
-    part(horn, G.torus, brass, [0, -7.1, 0], 3.3, [PI / 2, 0, 0]);
+    part(horn, G.cone, bronze, [0, -3.4, 0], [3.4, 7.4, 3.4]);
+    part(horn, G.torus, bronze, [0, -7.1, 0], 3.3, [PI / 2, 0, 0]);
     part(horn, G.plate, lit(0x1a1420), [0, -7.2, 0], [3, 1, 3]).castShadow = false;
     const mists = [0, 1, 2].map(i => { const m = part(horn, G.sphere, mist, [0, -9 - i * 4, 0], 2.4); m.castShadow = false; return m; });
     const poppy = group(arms[0].end, 0.5, -2, 0);

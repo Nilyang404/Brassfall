@@ -81,7 +81,9 @@ test('six classes, each well-formed with a valid loadout and three ascendancies'
     for (const a of c.ascendancies) assert.equal(ASCENDANCIES[a].class, id);
   }
   assert.equal(new Set(CLASS_IDS.map(id => CLASSES[id].name)).size, CLASS_IDS.length);
-  assert.deepEqual([...starters].sort(), [...SKILL_IDS].sort(), 'every skill is some class\'s starting skill');
+  // any class may learn any skill; a class only chooses what it starts with
+  for (const s of starters) assert.ok(SKILL_IDS.includes(s), s);
+  for (const id of CLASS_IDS) assert.deepEqual(newPlayer(id).known, SLOT_KEYS.map(k => CLASSES[id].slots[k]).filter(Boolean), `${id} knows its starters`);
 });
 
 test('eighteen ascendancies of six nodes: a four-node spine and two capstones', () => {
@@ -350,20 +352,21 @@ test('class and ascendancy survive a save round-trip', () => {
 
 test('a save without a class loads as the default class; older save versions are not read', () => {
   const [a, b, c] = SKILL_IDS.filter(id => !Object.values(CLASSES[DEFAULT_CLASS].slots).includes(id));
-  const old = parseSave({ v: 3, level: 5, xp: 0, slots: { lmb: a, rmb: b, q: c, e: null, r: null } });
+  const old = parseSave({ v: 4, level: 5, xp: 0, slots: { lmb: a, rmb: b, q: c, e: null, r: null } });
   assert.equal(old.player.classId, DEFAULT_CLASS);
   assert.deepEqual(old.player.slots, { lmb: a, rmb: b, q: c, e: null, r: null }, 'the saved loadout wins over the class loadout');
   assert.deepEqual([old.player.ascendancy, old.player.ascNodes, old.player.ascPoints], [null, [], 0]);
   // skills from before the retelling no longer exist: their slots come back empty
-  const stale = parseSave({ v: 3, level: 5, slots: { lmb: 'rivet', rmb: 'mortar', q: 'tesla', e: 'saw', r: 'sentry' } });
+  const stale = parseSave({ v: 4, level: 5, slots: { lmb: 'rivet', rmb: 'mortar', q: 'tesla', e: 'saw', r: 'sentry' } });
   assert.deepEqual(Object.values(stale.player.slots), [null, null, null, null, null]);
+  assert.equal(parseSave({ v: 3, level: 5, classId: DEFAULT_CLASS }), null, 'v3 saves are not migrated');
   assert.equal(parseSave({ v: 2, depth: 3, level: 5, classId: 'slagborn' }), null);
   assert.equal(parseSave({ v: 1, depth: 2, level: 2 }), null);
 });
 
 test('hostile ascendancy data is dropped or clamped by the loader', () => {
   const C = OTHER_CLASS, A = OTHER_ASC;
-  const load = extra => parseSave({ v: 3, level: 3, ...extra }).player;
+  const load = extra => parseSave({ v: 4, level: 3, ...extra }).player;
   assert.equal(load({ classId: 'constructor' }).classId, DEFAULT_CLASS);
   assert.equal(load({ classId: { toString: () => C } }).classId, DEFAULT_CLASS);
 

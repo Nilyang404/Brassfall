@@ -3,14 +3,15 @@
 import * as THREE from 'three';
 import { TAU, clamp } from '../core/util.js';
 import { ENEMIES } from '../data/enemies.js';
-import { HERALDS } from '../data/skills.js';
+import { HERALDS } from '../data/skills/index.js';
 import { HOSTILE, RARITY_COLOR } from '../data/skins.js';
 import { CURRENCY } from '../data/currency.js';
 import { radiusOf } from '../systems/stats.js';
-import { CYCLONE_R } from '../game/skills.js';
-import { Chunks, bandGeo, col, gearGeo, slashGeo, toon } from './gfx.js';
-import { allyModel, enemyModel, heroModel, portalModel, propModel, setEnemyState } from './models.js';
-import { SKILLS } from '../data/skills.js';
+import { CYCLONE_R } from '../game/skills/index.js';
+import { Chunks, bandGeo, col, medallionGeo, slashGeo, toon } from './gfx.js';
+import { enemyModel, heroModel, portalModel, propModel, setEnemyState } from './models.js';
+import { SKILLS } from '../data/skills/index.js';
+import { createPlacedActors } from './placedActors.js';
 
 const VIEW_X = 1050, VIEW_Y = 900;
 const DEATH_TIME = 0.2, SPAWN_TIME = 0.28, LUNGE_TIME = 0.16;
@@ -22,19 +23,22 @@ export const lootPos = l => {
   return { x: l.x0 + (l.x - l.x0) * k, y: l.y0 + (l.y - l.y0) * k, h: 10 + Math.sin(k * Math.PI) * 70 };
 };
 
+/** Strength (0..1) of the release flare at cast progress t: peaks at 0.42, nothing outside 0.3–0.6. */
+const castFlare = t => (t > 0.3 && t < 0.6 ? 1 - Math.abs(t - 0.42) / 0.18 : 0);
+
 export function createActors(scene, vfx) {
   const flat = extra => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, ...extra });
   let player = null, playerClass = null;
   const sigilMat = flat({ opacity: 0.55 });
-  const sigils = [new THREE.Mesh(bandGeo('cog', 0.9), sigilMat), new THREE.Mesh(bandGeo('cog', 0.86), sigilMat)];
+  const sigils = [new THREE.Mesh(bandGeo('rosette', 0.9), sigilMat), new THREE.Mesh(bandGeo('rosette', 0.86), sigilMat)];
   scene.add(...sigils);
-  const heraldGears = Object.keys(HERALDS).map(id => {
-    const m = new THREE.Mesh(gearGeo(8, 0.3, 0.3), toon(HERALDS[id].color, { emissive: HERALDS[id].color, emissiveIntensity: 0.35 }));
+  const heraldTokens = Object.keys(HERALDS).map(id => {
+    const m = new THREE.Mesh(medallionGeo(8, 0.3, 0.3), toon(HERALDS[id].color, { emissive: HERALDS[id].color, emissiveIntensity: 0.35 }));
     m.castShadow = true;
     scene.add(m);
     return { id, mesh: m };
   });
-  // flywheel slashes: a coloured crescent with a white inner edge, three blades
+  // whirl slashes: a coloured crescent with a white inner edge, three blades
   const slashes = [0, 1, 2].map(() => {
     const outer = new THREE.Mesh(slashGeo(1.5), flat()), inner = new THREE.Mesh(slashGeo(1.5), flat({ color: 0xffffff }));
     outer.renderOrder = 4; inner.renderOrder = 5;
@@ -44,10 +48,11 @@ export function createActors(scene, vfx) {
 
   const bullets = new Chunks(scene, new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial(), 400);
   const gems = new Chunks(scene, new THREE.OctahedronGeometry(1), toon(0xffffff, { flatShading: true }), 300, true);
-  const saws = new Chunks(scene, gearGeo(12, 0.16, 0.25), toon(0xffffff), 24, true);
+  const discs = new Chunks(scene, medallionGeo(12, 0.16, 0.25), toon(0xffffff), 24, true);
 
+  const placed = createPlacedActors(scene, vfx);
   const live = new Map(), free = {}, dying = [];
-  const allies = new Map(), props = new Map(); // game sentry → model
+  const props = new Map();
   const spinSkill = p => { for (const k of Object.keys(p.slots)) { const id = p.slots[k]; if (id && SKILLS[id] && SKILLS[id].type === 'spin') return id; } return null; };
   let portal = null, stamp = 0, skinId = '', lastTime = 0;
 
@@ -68,12 +73,12 @@ export function createActors(scene, vfx) {
       skinId = '';
       applySkin(skin, p.skin);
     }
-    player.root.visible = !p.dead;
+    player.root.visible = true; // the hero rig plays its death clip and lies where it fell
     player.root.position.set(p.x, 0, p.y);
     player.root.rotation.y = -p.ang;
     player.anim(p, time);
-    const active = heraldGears.filter(h => p.heralds[h.id] && !p.dead);
-    for (const h of heraldGears) h.mesh.visible = false;
+    const active = heraldTokens.filter(h => p.heralds[h.id] && !p.dead);
+    for (const h of heraldTokens) h.mesh.visible = false;
     active.forEach((h, i) => {
       const a = time * 1.7 + (i / active.length) * TAU;
       h.mesh.visible = true;
@@ -98,9 +103,12 @@ export function createActors(scene, vfx) {
       s.outer.material.color.copy(col(i === 1 ? skin.accent : skin.primary));
     });
     if (p.dead) return;
-    if (p.castAnim > 0.04) {
+    // a brief flare as the skill is released: castAnim is progress 0..1 (game/skills/pose.js),
+    // the hero rigs release around 0.36–0.5 of it
+    const f = castFlare(p.castAnim);
+    if (f > 0) {
       const d = 34 * 1.28;
-      vfx.star(p.x + Math.cos(p.ang) * d, 40, p.y + Math.sin(p.ang) * d, 20 * (p.castAnim / 0.12), skin.primary, 1, time * 40);
+      vfx.star(p.x + Math.cos(p.ang) * d, 40, p.y + Math.sin(p.ang) * d, 20 * f, skin.primary, 1, time * 40);
     }
   }
 
@@ -169,15 +177,15 @@ export function createActors(scene, vfx) {
 
   function syncProjectiles(g, skin, time) {
     const c = col(skin.primary), mc = col(skin.metal), hc = col(HOSTILE.primary);
-    saws.begin(); bullets.begin();
+    discs.begin(); bullets.begin();
     for (const pr of g.proj) {
       if (pr.kind === 'orb') {
         const ac = col(skin.accent), pulse = 1 + Math.sin(time * 18) * 0.12;
         vfx.puffs.add(pr.x, 34, pr.y, time * 3, time * 4, pr.r * pulse, ac.r, ac.g, ac.b);
         vfx.puffs.add(pr.x, 34, pr.y, -time * 5, time * 2, pr.r * 0.55, 1, 1, 1);
         vfx.star(pr.x, 34, pr.y, pr.r * 1.9, skin.primary, 0.55, time * 5);
-      } else if (pr.kind === 'saw') {
-        saws.add(pr.x, 20, pr.y, 0.2, pr.rot, pr.r * 1.3, mc.r, mc.g, mc.b);
+      } else if (pr.kind === 'disc') {
+        discs.add(pr.x, 20, pr.y, 0.2, pr.rot, pr.r * 1.3, mc.r, mc.g, mc.b);
         // motion arcs trailing the blade
         for (let i = 0; i < 2; i++) {
           const a = pr.rot * 0.5 + i * Math.PI, a2 = a + 1.1, r = pr.r * 1.25;
@@ -195,13 +203,7 @@ export function createActors(scene, vfx) {
       bullets.add(b.x, 26, b.y, 0, 0, 6, bc.r, bc.g, bc.b);
       bullets.add(b.x, 28, b.y, 0, 0, 3.2, 1, 0.95, 0.85);
     }
-    for (const m of g.mines || []) {
-      const armed = m.arm <= 0, blink = armed && Math.sin(time * 10 + m.x) > 0;
-      vfx.puffs.add(m.x, 6, m.y, 0, m.x, 9, 0.25, 0.26, 0.34);
-      vfx.puffs.add(m.x, 13, m.y, 0, 0, 3.6, blink ? 1 : c.r, blink ? 1 : c.g, blink ? 1 : c.b);
-      if (armed) vfx.disc(m.x, m.y, 75, skin.primary, 0, 0.3);
-    }
-    saws.end(); bullets.end();
+    discs.end(); bullets.end();
 
     gems.begin();
     for (const l of g.loot) {
@@ -216,35 +218,6 @@ export function createActors(scene, vfx) {
       }
     }
     gems.end();
-  }
-
-  /** Summoned allies borrow monster bodies; a ring in the player's colours marks them as yours. */
-  function syncSentries(g, skin, time, dt) {
-    stamp++;
-    for (const s of g.sentries) {
-      let m = allies.get(s);
-      if (!m) {
-        m = allyModel(s.mode);
-        m.fake = { anim: Math.random() * 5, state: 'idle', st: 0, life: 1, maxLife: 1, phase: 0, enraged: false, ang: 0 };
-        m.rig = { move: 0 }; m.age = 0;
-        scene.add(m.root);
-        allies.set(s, m);
-      }
-      m.stamp = stamp;
-      m.age += dt; m.fake.anim += dt; m.fake.ang = s.ang;
-      m.fake.state = s.biteT > 0 ? 'windup' : 'idle'; m.fake.st = Math.max(0, s.biteT);
-      m.rig.move += ((s.moving ? 1 : 0) - m.rig.move) * Math.min(1, dt * 10);
-      m.root.position.set(s.x, 0, s.y);
-      m.root.rotation.y = -s.ang;
-      m.root.scale.setScalar(m.size * (m.age < 0.3 ? backOut(m.age / 0.3) : s.t < 0.6 ? Math.max(0.05, s.t / 0.6) : 1));
-      m.anim(m.fake, m.rig);
-      vfx.disc(s.x, s.y, 20, skin.accent, 0, 0.55);
-    }
-    for (const [s, m] of allies) {
-      if (m.stamp === stamp) continue;
-      scene.remove(m.root);
-      allies.delete(s);
-    }
   }
 
   function syncProps(g, time) {
@@ -289,7 +262,7 @@ export function createActors(scene, vfx) {
       syncPlayer(g, skin, time);
       syncEnemies(g, g.cam.x, g.cam.y, time, dt);
       syncProjectiles(g, skin, time);
-      syncSentries(g, skin, time, dt);
+      placed.sync(g, skin, dt);
       syncProps(g, time);
       syncPortal(g, time);
     },

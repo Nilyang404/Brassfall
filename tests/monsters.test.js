@@ -37,7 +37,7 @@ function arena(level = 1) {
   releaseInput();
   const g = createGame(newPlayer());
   g.state = 'play';
-  g.player.heralds = { gear: false, storm: false, cinder: false };
+  g.player.heralds = { bronze: false, storm: false, cinder: false };
   recompute(g.player);
   enterZone(g, HUB, { quiet: true });
   g.depth = level;
@@ -196,7 +196,7 @@ test('every boss advances a phase at each life threshold, enrages last, and stay
     releaseInput();
     const g = createGame(newPlayer());
     g.state = 'play';
-    g.player.heralds = { gear: false, storm: false, cinder: false };
+    g.player.heralds = { bronze: false, storm: false, cinder: false };
     enterZone(g, zone, { quiet: true });
     const e = g.boss, script = BOSSES[id], p = g.player;
     assert.equal(e.script, script);
@@ -245,7 +245,7 @@ test('a dying boss takes its summoned adds with it and a respawn resets the figh
   const zone = Object.values(ZONE_BY_ID).find(z => z.boss === 'hades');
   const g = createGame(newPlayer());
   g.state = 'play';
-  g.player.heralds = { gear: false, storm: false, cinder: false };
+  g.player.heralds = { bronze: false, storm: false, cinder: false };
   enterZone(g, zone, { quiet: true });
   const e = g.boss, p = g.player;
   g.enemies = [e];
@@ -266,7 +266,7 @@ test('a dying boss takes its summoned adds with it and a respawn resets the figh
   add.summoner = e;
   const bystander = spawnEnemy(g, 'shade', e.x - 80, e.y);
   const kills = g.kills;
-  hitEnemy(g, e, hit('styx', e.maxLife * 2), { quiet: true });
+  hitEnemy(g, e, hit('styx', e.maxLife * 10), { quiet: true }); // Hades resists Styx
   assert.equal(e.dead, true);
   assert.equal(add.dead, true, 'its retinue falls with it');
   assert.equal(bystander.dead, false);
@@ -314,51 +314,42 @@ test('cold hits Chill: the monster is slowed for a while, bosses less so', () =>
   assert.equal(c.chill, once);
 });
 
-test('styx hits Wither: damage over time, more damage taken, and it can kill', () => {
+test('styx hits Wither: stacks of more Styx and damage-over-time damage taken, refreshed together', () => {
   const g = arena(1);
   const fresh = place(g, 'cyclops', 250), rotting = place(g, 'cyclops', -250);
-  for (const e of [fresh, rotting]) { e.life = e.maxLife = 1e6; }
+  for (const e of [fresh, rotting]) { e.life = e.maxLife = 1e6; e.res = { fire: 0, cold: 0, lightning: 0, styx: 0 }; e.armour = 0; }
   assert.equal(rotting.wither, null);
   hitEnemy(g, rotting, hit('styx', 100), { quiet: true });
-  assert.ok(rotting.wither && rotting.wither.dps > 0 && rotting.wither.t > 0, 'styx withers');
+  assert.ok(rotting.wither && rotting.wither.n === 1 && rotting.wither.t > 0, 'styx withers');
   assert.equal(rotting.life, 1e6 - 100, 'the first hit lands at face value');
   hitEnemy(g, fresh, hit('fire', 100), { quiet: true });
   assert.equal(fresh.wither, null, 'other damage does not wither');
 
-  // the rot ticks on its own in the real loop, then ends
-  const before = rotting.life, dps = rotting.wither.dps;
-  tick(g, 1);
-  const lost = before - rotting.life;
-  assert.ok(lost > 0, 'withered monsters lose life with no further hits');
-  assert.ok(Math.abs(lost - dps) < dps * 0.1, `about one second of rot (${lost} of ${dps})`);
-  assert.equal(fresh.life, 1e6 - 100, 'the fresh monster does not');
-  tick(g, 10);
-  assert.equal(rotting.wither, null, 'the wither runs out');
+  // every further Styx hit adds a stack, up to the cap, and takes more per stack
+  const l1 = rotting.life;
+  hitEnemy(g, rotting, hit('styx', 100), { quiet: true });
+  assert.ok(Math.abs(l1 - rotting.life - 105) < 1e-6, 'one stack: 5% more Styx damage taken');
+  for (let i = 0; i < 20; i++) applyWither(rotting, 1);
+  assert.equal(rotting.wither.n, 10, 'capped at ten stacks');
+  const l2 = rotting.life;
+  hitEnemy(g, rotting, hit('phys', 100), { quiet: true });
+  assert.equal(l2 - rotting.life, 100, 'Wither does not amplify physical hits');
+
+  // Wither has no damage of its own and runs out
   const settled = rotting.life;
   tick(g, 1);
-  assert.equal(rotting.life, settled);
+  assert.equal(rotting.life, settled, 'no damage over time by itself');
+  tick(g, 5);
+  assert.equal(rotting.wither, null, 'the wither runs out');
 
-  // a withered target takes more from every hit; a stronger wither replaces, a weaker one only lingers
-  applyWither(rotting, 5, 4);
-  const l0 = rotting.life, f0 = fresh.life;
-  hitEnemy(g, rotting, hit('phys', 100), { quiet: true });
-  hitEnemy(g, fresh, hit('phys', 100), { quiet: true });
-  assert.equal(f0 - fresh.life, 100);
-  assert.ok(l0 - rotting.life > 100, 'withered targets take more damage');
-  applyWither(rotting, 50, 4);
-  assert.equal(rotting.wither.dps, 50);
-  rotting.wither.t = 0.5;
-  applyWither(rotting, 1, 4);
-  assert.equal(rotting.wither.dps, 50, 'a weaker wither does not overwrite a stronger one');
-  assert.ok(rotting.wither.t > 0.5, 'but it extends it');
-
-  const doomed = place(g, 'satyr', 220);
-  const kills = g.kills;
-  doomed.life = 3;
-  applyWither(doomed, 30, 4);
+  // it amplifies damage over time
+  const burning = place(g, 'satyr', 220);
+  burning.life = burning.maxLife = 1e6; burning.res = { fire: 0, cold: 0, lightning: 0, styx: 0 };
+  burning.burn = { dps: 100, t: 3 };
+  applyWither(burning, 10);
+  const b0 = burning.life;
   tick(g, 1);
-  assert.equal(doomed.dead, true, 'wither finishes what it started');
-  assert.equal(g.kills, kills + 1);
+  assert.ok(b0 - burning.life > 140 && b0 - burning.life < 160, `a fully withered burn deals 50% more (${b0 - burning.life})`);
 
   // invulnerable things neither take the hit nor keep the rot
   const ghost = place(g, 'satyr', 260);
@@ -372,13 +363,13 @@ test('the divine resist everything except Styx damage', () => {
   const g = arena(1);
   const mortal = place(g, 'cyclops', 300), god = place(g, 'cyclops', -300);
   god.divine = true;
-  for (const e of [mortal, god]) { e.life = e.maxLife = 1e6; }
+  for (const e of [mortal, god]) { e.life = e.maxLife = 1e6; e.res = { fire: 0, cold: 0, lightning: 0, styx: 0 }; e.armour = 0; }
   const dealt = (e, h) => { const l = e.life; e.wither = null; e.shock = 0; hitEnemy(g, e, h, { quiet: true }); return l - e.life; };
   let resisted = null;
   for (const type of DAMAGE_TYPES) {
     const m = dealt(mortal, hit(type, 100)), d = dealt(god, hit(type, 100));
-    assert.equal(m, 100, `${type} on a mortal`);
-    if (type === 'styx') { assert.equal(d, 100, 'Styx damage is not resisted'); continue; }
+    assert.ok(Math.abs(m - 100) < 1e-9, `${type} on a mortal`);
+    if (type === 'styx') { assert.ok(Math.abs(d - 100) < 1e-9, 'Styx damage is not resisted'); continue; }
     assert.ok(d < 100 && d > 0, `${type} on a god: ${d}`);
     if (resisted === null) resisted = d;
     assert.ok(Math.abs(d - resisted) < 1e-9, 'every other type is resisted alike');
@@ -386,12 +377,9 @@ test('the divine resist everything except Styx damage', () => {
   // only the non-Styx part of a mixed hit is reduced
   const mixed = dealt(god, { ...hit('phys', 100), styx: 100, total: 200 });
   assert.ok(Math.abs(mixed - (resisted + 100)) < 1e-9, `mixed hit ${mixed}`);
-  // styx still Withers a god, and the wither then amplifies resisted hits as usual
+  // styx still Withers a god
   hitEnemy(g, god, hit('styx', 50), { quiet: true });
   assert.ok(god.wither);
-  const l = god.life;
-  hitEnemy(g, god, hit('phys', 100), { quiet: true });
-  assert.ok(l - god.life > resisted && l - god.life < 100);
 
   // divinity comes from the boss script, and only bosses have one
   for (const id of BOSS_IDS) assert.equal(spawnEnemy(g, id, 0, 0, 'boss').divine, !!BOSSES[id].divine, id);
@@ -403,12 +391,14 @@ test('the divine resist everything except Styx damage', () => {
 
 // ---------- player minions ----------
 
-test('sentry skills declare how their minion moves, and the game honours it', () => {
-  const sentries = SKILL_IDS.filter(id => SKILLS[id].type === 'sentry');
-  assert.ok(sentries.length >= 2);
+test('summon skills declare how their minion moves, and the game honours it', () => {
+  const summons = SKILL_IDS.filter(id => SKILLS[id].type === 'summon');
+  assert.ok(summons.length >= 2);
   for (const id of SKILL_IDS) {
-    if (SKILLS[id].type !== 'sentry') { assert.equal(SKILLS[id].minion, undefined, `${id}: only sentries have minions`); continue; }
-    assert.ok([undefined, 'chase', 'follow'].includes(SKILLS[id].minion), `${id}: minion ${SKILLS[id].minion}`);
+    if (SKILLS[id].type !== 'summon') { assert.equal(SKILLS[id].minion, undefined, `${id}: only summons have minions`); continue; }
+    assert.equal(SKILLS[id].kind, 'minion', id);
+    assert.ok(['post', 'chase', 'follow'].includes(SKILLS[id].minion.mode), `${id}: minion mode ${SKILLS[id].minion.mode}`);
   }
-  assert.ok(sentries.some(id => SKILLS[id].minion === 'chase') && sentries.some(id => SKILLS[id].minion === 'follow'));
+  const modes = summons.map(id => SKILLS[id].minion.mode);
+  assert.ok(modes.includes('chase') && modes.includes('follow') && modes.includes('post'));
 });

@@ -99,3 +99,11 @@ test('every t() literal and data-i18n attribute has a zh-CN translation', () => 
   }
   assert.deepEqual(missing, [], `untranslated strings:\n${missing.join('\n')}`);
 });
+
+test('every context-keyed source (ctx|id) has English display text', async () => {
+  const { default: EN } = await import('../src/locales/en.js');
+  const { default: ZH } = await import('../src/locales/zh-CN/index.js');
+  const keyed = Object.keys(ZH).filter(k => /^[a-z]+\|/.test(k));
+  const missing = keyed.filter(k => !Object.hasOwn(EN, k));
+  assert.deepEqual(missing, [], 'English labels missing for keyed sources');
+});

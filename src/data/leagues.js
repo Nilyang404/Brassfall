@@ -14,8 +14,8 @@ export const REWARD = {
   uniqueScore: 0.75,     // minimum performance for a shot at the league unique
   uniqueChance: 0.06,
   basics: [
-    { id: 'flux', w: 10 }, { id: 'solvent', w: 6 }, { id: 'prism', w: 5 },
-    { id: 'gilding', w: 4 }, { id: 'catalyst', w: 4 }, { id: 'rivet', w: 2 },
+    { id: 'castalia', w: 10 }, { id: 'lethe', w: 6 }, { id: 'themis', w: 5 },
+    { id: 'laurel', w: 4 }, { id: 'knucklebone', w: 4 }, { id: 'ambrosia', w: 2 },
   ],
 };
 

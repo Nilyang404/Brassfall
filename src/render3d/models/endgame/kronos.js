@@ -8,7 +8,7 @@ const TEETH = 14;
 export function kronos() {
   const root = newRoot(), body = group(root);
   const skin = paint('bronze', 0xe6d2b4), skinD = paint('bronze', 0xb89a78), gilt = paint('gold', 0xffffff), hairM = paint('fur', 0xcfcabd);
-  const hairD = paint('fur', 0xa29c90), adamant = paint('steel', 0xdfe6ec), shackle = paint('brass', 0xffffff), bone = paint('bone', 0xf4ead2);
+  const hairD = paint('fur', 0xa29c90), adamant = paint('steel', 0xdfe6ec), shackle = paint('bronze', 0xffffff), bone = paint('bone', 0xf4ead2);
   const linen = paint('linen', 0xc8bc9e), rag = paint('cloth', 0x6e5038), wood = paint('wood', 0xffffff);
   const eye = lit(0xffe27a), voidM = lit(0x0c1024), star = lit(0xdfe6ff), sandM = lit(0xffe9a8);
 

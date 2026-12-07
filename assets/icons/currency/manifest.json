@@ -1,0 +1,161 @@
+{
+  "_about": "Currency icons keyed by current currency id (file <id>.jpg, 128x128). Generated with MOSS-Image in ComfyUI in the comic cel-shaded style, see tools/texture-prompts.md. A renamed currency id is a file move plus a key rename here.",
+  "icons": {
+    "ambrosia": {
+      "file": "ambrosia.jpg",
+      "name": "Ambrosia",
+      "object": "a small gold cup of ambrosia with a soft gold shine",
+      "seed": 8304
+    },
+    "asphodel": {
+      "file": "asphodel.jpg",
+      "name": "Asphodel Seed",
+      "object": "a pale white asphodel flower with a grey seed pod and a few small black seeds",
+      "seed": 8343
+    },
+    "castalia": {
+      "file": "castalia.jpg",
+      "name": "Castalian Spring Water",
+      "object": "a small pale terracotta hydria water jug with clear light blue spring water splashing over its rim",
+      "seed": 8331
+    },
+    "contagion": {
+      "file": "contagion.jpg",
+      "name": "Spore Oil",
+      "object": "a small clay oil lamp spilling green spore oil",
+      "seed": 8313
+    },
+    "demolition": {
+      "file": "demolition.jpg",
+      "name": "Relic Dust",
+      "object": "a small heap of golden relic dust with a broken marble fragment",
+      "seed": 8312
+    },
+    "gauntlet": {
+      "file": "gauntlet.jpg",
+      "name": "Victor's Obol",
+      "object": "a single silver obol coin stamped with an owl",
+      "seed": 8311
+    },
+    "knucklebone": {
+      "file": "knucklebone.jpg",
+      "name": "Tyche's Knucklebone",
+      "object": "a single knucklebone die of yellowed bone with carved pips",
+      "seed": 8303
+    },
+    "laurel": {
+      "file": "laurel.jpg",
+      "name": "Golden Laurel",
+      "object": "a golden laurel wreath",
+      "seed": 8302
+    },
+    "lethe": {
+      "file": "lethe.jpg",
+      "name": "Draught of Lethe",
+      "object": "a small pale grey clay cup of the milky water of Lethe",
+      "seed": 8305
+    },
+    "promethean": {
+      "file": "promethean.jpg",
+      "name": "Promethean Ember",
+      "object": "a single glowing orange ember coal smouldering inside the end of a hollow green fennel stalk",
+      "seed": 8332
+    },
+    "rift": {
+      "file": "rift.jpg",
+      "name": "Rift Sliver",
+      "object": "a jagged violet shard of torn night sky",
+      "seed": 8309
+    },
+    "rite": {
+      "file": "rite.jpg",
+      "name": "Rite Tithe",
+      "object": "a red wax votive offering seal stamped with a flame",
+      "seed": 8307
+    },
+    "sealArchon": {
+      "file": "sealArchon.jpg",
+      "name": "Archon's Seal",
+      "object": "a round gold seal disc stamped with a royal crown of laurel leaves",
+      "seed": 8341
+    },
+    "sealEphor": {
+      "file": "sealEphor.jpg",
+      "name": "Ephor's Seal",
+      "object": "a round silver-blue seal disc stamped with a single watchful eye",
+      "seed": 8342
+    },
+    "stasis": {
+      "file": "stasis.jpg",
+      "name": "Sand of Kronos",
+      "object": "a tiny bronze hourglass with violet sand",
+      "seed": 8308
+    },
+    "styxPhial": {
+      "file": "styxPhial.jpg",
+      "name": "Phial of the Styx",
+      "object": "a small round black-glazed clay phial stoppered with a lump of wax, a drop of dark Styx water with a teal shimmer running down its side",
+      "seed": 8301
+    },
+    "tearAres": {
+      "file": "tearAres.jpg",
+      "name": "Tear of Ares",
+      "object": "a teardrop-shaped faceted crystal of dark crimson with a small bronze spear head drawn inside it",
+      "seed": 8337
+    },
+    "tearAsclepius": {
+      "file": "tearAsclepius.jpg",
+      "name": "Tear of Asclepius",
+      "object": "a teardrop-shaped faceted crystal of deep blood red with a small staff with one coiled serpent drawn inside it",
+      "seed": 8333
+    },
+    "tearAthena": {
+      "file": "tearAthena.jpg",
+      "name": "Tear of Athena",
+      "object": "a teardrop-shaped faceted crystal of silvery white with a small owl drawn inside it",
+      "seed": 8340
+    },
+    "tearBoreas": {
+      "file": "tearBoreas.jpg",
+      "name": "Tear of Boreas",
+      "object": "a teardrop-shaped faceted crystal of icy pale blue with a white swirl of north wind drawn inside it",
+      "seed": 8335
+    },
+    "tearHecate": {
+      "file": "tearHecate.jpg",
+      "name": "Tear of Hecate",
+      "object": "a teardrop-shaped faceted crystal of violet purple with a small burning torch drawn inside it",
+      "seed": 8339
+    },
+    "tearHephaestus": {
+      "file": "tearHephaestus.jpg",
+      "name": "Tear of Hephaestus",
+      "object": "a teardrop-shaped faceted crystal of fiery orange with a small blacksmith hammer drawn inside it",
+      "seed": 8334
+    },
+    "tearHermes": {
+      "file": "tearHermes.jpg",
+      "name": "Tear of Hermes",
+      "object": "a teardrop-shaped faceted crystal of aquamarine green with a small white wing drawn inside it",
+      "seed": 8338
+    },
+    "tearZeus": {
+      "file": "tearZeus.jpg",
+      "name": "Tear of Zeus",
+      "object": "a teardrop-shaped faceted crystal of bright lemon yellow with a small lightning bolt drawn inside it",
+      "seed": 8336
+    },
+    "themis": {
+      "file": "themis.jpg",
+      "name": "Scale of Themis",
+      "object": "a small bronze balance scale with two pans",
+      "seed": 8306
+    },
+    "undercroft": {
+      "file": "undercroft.jpg",
+      "name": "Chthonic Ichor",
+      "object": "a small black stone vial dripping green chthonic ichor",
+      "seed": 8310
+    }
+  }
+}

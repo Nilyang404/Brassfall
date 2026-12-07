@@ -1,7 +1,7 @@
 // Pre-renders a level's floor and walls into one canvas (decals are stamped onto it later).
 import { TAU, mulberry32 } from '../core/util.js';
 import { TILE } from '../game/world.js';
-import { cogPath, hexA } from './shapes.js';
+import { hexA, rosettePath, spikePath } from './shapes.js';
 
 const THEMES = [
   { floor: [118, 122, 156], wall: '#9a7a4e', hi: '#d8b070', face: '#1c1915', glow: '#ff8a2a', inlay: '#c9963c' },
@@ -62,7 +62,7 @@ export function buildLevelCanvas(L, pack = null) {
       } else if (roll < 0.09 && !bare) {
         c.strokeStyle = hexA(theme.inlay, 0.22);
         c.lineWidth = 2;
-        cogPath(c, px + T / 2, py + T / 2, 15, 8, 4, rng() * TAU);
+        rosettePath(c, px + T / 2, py + T / 2, 15, 8, 4, rng() * TAU);
         c.stroke();
       } else if (roll < 0.16 && !bare) {
         c.fillStyle = 'rgba(0,0,0,0.16)';
@@ -73,22 +73,16 @@ export function buildLevelCanvas(L, pack = null) {
     }
   }
 
-  // great cog inlays in each chamber
+  // a mosaic medallion in each chamber: a petalled border around a sixteen-pointed sun
   for (const room of L.rooms) {
-    const cx = (room.x + 0.5) * T, cy = (room.y + 0.5) * T, r = room.r * T * 0.62;
+    const cx = (room.x + 0.5) * T, cy = (room.y + 0.5) * T, r = room.r * T * 0.62, rot = rng() * TAU;
     c.strokeStyle = hexA(theme.inlay, bare ? 0.34 : 0.2);
     c.lineWidth = bare ? 4 : 3;
-    cogPath(c, cx, cy, r, Math.round(r / 11), 9, rng() * TAU); c.stroke();
+    rosettePath(c, cx, cy, r, Math.max(8, Math.round(r / 14)), 9, rot); c.stroke();
     c.lineWidth = 1.5;
     c.beginPath(); c.arc(cx, cy, r * 0.72, 0, TAU); c.stroke();
-    c.beginPath(); c.arc(cx, cy, r * 0.25, 0, TAU); c.stroke();
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * TAU;
-      c.beginPath();
-      c.moveTo(cx + Math.cos(a) * r * 0.25, cy + Math.sin(a) * r * 0.25);
-      c.lineTo(cx + Math.cos(a) * r * 0.72, cy + Math.sin(a) * r * 0.72);
-      c.stroke();
-    }
+    spikePath(c, cx, cy, r * 0.66, r * 0.3, 16, rot); c.stroke();
+    c.beginPath(); c.arc(cx, cy, r * 0.2, 0, TAU); c.stroke();
   }
 
   // walls (drawn over any inlay overflow)

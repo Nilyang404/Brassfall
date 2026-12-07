@@ -59,12 +59,6 @@
     "floorAvg": "#241c15",
     "wallAvg": "#402e1a"
   },
-  "foundry": {
-    "floorLum": 0.276,
-    "wallLum": 0.201,
-    "floorAvg": "#594429",
-    "wallAvg": "#3d3224"
-  },
   "kadmeia": {
     "floorLum": 0.51,
     "wallLum": 0.557,
@@ -124,12 +118,6 @@
     "wallLum": 0.272,
     "floorAvg": "#7e3c15",
     "wallAvg": "#6a3e1c"
-  },
-  "verdigris": {
-    "floorLum": 0.536,
-    "wallLum": 0.439,
-    "floorAvg": "#5f9967",
-    "wallAvg": "#448053"
   },
   "void": {
     "floorLum": 0.586,

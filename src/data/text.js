@@ -2,6 +2,8 @@
 // Every line is an English template passed through t(); the zh-CN wording lives in
 // locales/zh-CN/stats.js, keyed by the templates and labels written here.
 import { t } from '../core/i18n.js';
+import { COMBAT_TEXT } from './textCombat.js';
+import { ITEM_TEXT } from './items/textItems.js';
 
 const signed = v => `${v >= 0 ? '+' : ''}${v}`;
 // `key` is the untranslated label, for locales that word a label differently per sentence.
@@ -89,11 +91,14 @@ export const STAT_TEXT = {
   maxSentries: flat('to maximum Sentries'),
   maxMines: flat('to maximum Mines'),
   moreReserve: more('Mana Reserved by Heralds'),
+  ...COMBAT_TEXT,
+  ...ITEM_TEXT,
 };
 
 import { CONDITIONS, COUNTERS, flattenSources } from '../systems/stats.js';
 
-const TAG_LABEL = { projectile: 'Projectile', area: 'Area', melee: 'Melee', chain: 'Chaining', channel: 'Channelled', construct: 'Construct', movement: 'Movement', buff: 'Buff', physical: 'Physical', fire: 'Fire', lightning: 'Lightning', duration: 'Duration' };
+const TAG_LABEL = { projectile: 'Projectile', area: 'Area', melee: 'Melee', chain: 'Chaining', channel: 'Channelled', construct: 'Construct', movement: 'Movement', buff: 'Buff', physical: 'Physical', fire: 'Fire', lightning: 'Lightning', duration: 'Duration', strike: 'Strike', slam: 'Slam',
+  attack: 'Attack', minion: 'Minion', totem: 'Totem', trap: 'Trap', mine: 'Mine', bow: 'Bow', curse: 'Curse', trigger: 'Triggered', guard: 'Guard', aura: 'Aura' };
 
 /** Lines for any source shape (plain, scoped, or nested arrays), with scope phrases appended. */
 export function describeSources(def) {

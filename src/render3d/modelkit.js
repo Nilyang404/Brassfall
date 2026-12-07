@@ -30,7 +30,7 @@ export const G = {
   plate: new THREE.CylinderGeometry(1, 1, 1, 28).scale(1, 0.12, 1), // thin disc: shields, coins, discus
 };
 
-const GAIN = { iron: 2.4, leather: 1.25, brass: 1.1, obsidian: 2.2, wood: 1.3, rock: 1.2 };
+const GAIN = { iron: 2.4, leather: 1.25, obsidian: 2.2, wood: 1.3, rock: 1.2 };
 const loader = new THREE.TextureLoader();
 const swatches = {};
 function swatch(name) {
@@ -45,12 +45,12 @@ function swatch(name) {
 
 /**
  * Toon material over a hand-painted swatch, tinted by `color`. Kinds:
- *   metals   'bronze' 'gold' 'brass' 'steel' 'iron'
+ *   metals   'bronze' 'gold' 'steel' 'iron'
  *   stone    'marble' 'rock' 'obsidian' 'bone'
  *   organic  'skin' 'fur' 'scales' 'feather' 'leather' 'wood'
  *   fabric   'linen' 'cloth'
  * Light swatches (skin, fur, scales, feather, linen, cloth, marble, steel) take any tint;
- * bronze, gold, brass, wood, obsidian carry their own colour, so tint them with near-white.
+ * bronze, gold, wood, obsidian carry their own colour, so tint them with near-white.
  */
 export function paint(kind, color = 0xffffff, extra) {
   const m = new THREE.MeshToonMaterial({ map: swatch(kind), color, gradientMap: toonRamp(), ...extra });

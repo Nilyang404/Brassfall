@@ -8,7 +8,7 @@ test('a depth can be fought through headlessly without errors', () => {
   const g = bootGame(1);
   assert.ok(g.enemies.length > 30);
   const p = g.player;
-  p.heralds = { gear: true, storm: true, cinder: true };
+  p.heralds = { bronze: true, storm: true, cinder: true };
   const { kills } = fightFor(g, 40); // counted across zones: the bot may clear this one and walk on
   assert.ok(kills > 8, `kills: ${kills}`);
   assert.ok(p.level > 1);

@@ -46,8 +46,12 @@ export function rollCurrencyStacks(rarity, rng = Math.random) {
   return n;
 }
 
-/** Monsters shed basic currency only; league currencies come from league content. */
+/**
+ * Monsters shed crafting currency (basic orbs, essences, seals, the Styx phial, Asphodel seeds),
+ * gated by the zone level; league currencies come from league content.
+ */
 export function dropMonsterCurrency(g, e, rng = Math.random) {
   const stacks = rollCurrencyStacks(e.rarity, rng);
-  for (let i = 0; i < stacks; i++) dropCurrency(g, e.x, e.y, rollBasicCurrency(rng), 1);
+  const level = Number.isFinite(e.level) ? e.level : g.depth;
+  for (let i = 0; i < stacks; i++) dropCurrency(g, e.x, e.y, rollBasicCurrency(rng, level), 1);
 }

@@ -38,12 +38,12 @@ export function init(g, m) {
   m.hp = 100; m.oil = D.oilStart; m.cost = D.cost; m.kills = 0;
   m.spawnT = 1; m.bruteT = D.bruteEvery;
   m.pads = []; m.towers = [];
-  m.pump = addProp(g, m, { kind: 'pump', x: m.x, y: m.y, r: 0, color: D.color, active: false, progress: 1, label: D.prompt });
+  m.urn = addProp(g, m, { kind: 'urn', x: m.x, y: m.y, r: 0, color: D.color, active: false, progress: 1, label: D.prompt });
 }
 
 function start(g, m) {
   begin(g, m, t('{name} — the rot is coming. Guard the urn; [F] on a pad lights a brazier.', { name: t(D.name) }));
-  m.pump.active = true;
+  m.urn.active = true;
   const base = m.lanes[0].a;
   for (let i = 0; i < D.pads; i++) {
     const a = base + ((i + 0.5) / D.pads) * TAU;
@@ -66,7 +66,7 @@ function raise(g, m, pad) {
   killProp(m, pad);
   const prop = addProp(g, m, { kind: 'tower', x: pad.x, y: pad.y, r: 0, h: 46, color: D.color, active: true });
   m.towers.push({ prop, cd: 0.2 });
-  addFx(g, { kind: 'ring', dur: 0.5, x: pad.x, y: pad.y, r0: 8, r1: D.towerRange, color: D.color, width: 3, style: 'cog', rot: 0, spin: 2 });
+  addFx(g, { kind: 'ring', dur: 0.5, x: pad.x, y: pad.y, r0: 8, r1: D.towerRange, color: D.color, width: 3, style: 'rosette', rot: 0, spin: 2 });
   floatText(g, pad.x, pad.y - 40, t('BRAZIER LIT'), D.color, 15);
   sfx('thump');
 }
@@ -129,8 +129,8 @@ export function update(g, m, dt) {
   gnaw(g, m, dt);
 
   const hp = Math.max(0, Math.round(m.hp));
-  m.pump.progress = Math.max(0, m.hp / 100);
-  m.pump.label = t('Urn {hp}% · {time}', { hp, time: secs(D.duration - m.t) });
+  m.urn.progress = Math.max(0, m.hp / 100);
+  m.urn.label = t('Urn {hp}% · {time}', { hp, time: secs(D.duration - m.t) });
   m.hud.progress = k;
   m.hud.hint = t('Oil {oil} · Urn {hp}%', { oil: m.oil, hp });
   if (m.hp <= 0) {

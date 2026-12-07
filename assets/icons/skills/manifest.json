@@ -1,0 +1,419 @@
+{
+ "settings": "MOSS-Image int8 + KOOK LoRA 1.0, 25 steps, cfg 3, er_sde, 1024x1024 -> 256x256 JPEG q90; see tools/texture-prompts.md",
+ "icons": {
+  "aegisHymn": {
+   "file": "aegisHymn.jpg",
+   "seed": 9164,
+   "prompt": "Game icon. the aegis shield of Athena with a stylised gorgon face and snake rim, warm bronze and bone ivory with dark umber, on a dark umber brown laurel wreath ring backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "aresBanner": {
+   "file": "aresBanner.jpg",
+   "seed": 9163,
+   "prompt": "Game icon. a tattered blood-red war banner with a spear-head and a boar crest, ember orange, deep red and charcoal, on a dark red-brown laurel wreath ring backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "arrowRain": {
+   "file": "arrowRain.jpg",
+   "seed": 10126,
+   "prompt": "Game icon. a dense volley of seven bronze arrows falling straight down point first, small silver crescent moon above them, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": true
+  },
+  "boltStrike": {
+   "file": "boltStrike.jpg",
+   "seed": 9132,
+   "prompt": "Game icon. a clenched fist gripping a jagged thunderbolt with four forked lightning darts shooting forward, white and electric violet with deep indigo, on a dark indigo diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "burntOffering": {
+   "file": "burntOffering.jpg",
+   "seed": 9123,
+   "prompt": "Game icon. a small stone altar with a bull skull on it engulfed in stylised flames, ember orange, deep red and charcoal, on a dark red-brown circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "censer": {
+   "file": "censer.jpg",
+   "seed": 9122,
+   "prompt": "Game icon. a bronze censer on a chain whirling in a circle trailing smoke and embers, ember orange, deep red and charcoal, on a dark red-brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "crossroads": {
+   "file": "crossroads.jpg",
+   "seed": 9111,
+   "prompt": "Game icon. three black roads meeting in a Y crossroads with a small teal torch flame at each end, teal, sickly sea-green and black, on a dark teal-black circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "dash": {
+   "file": "dash.jpg",
+   "seed": null,
+   "prompt": null,
+   "note": "generated by another agent in the same toon style; kept as is"
+  },
+  "demeterGrief": {
+   "file": "demeterGrief.jpg",
+   "seed": 9138,
+   "prompt": "Game icon. a wilting wheat sheaf frozen inside a burst ring of ice spikes, pale ice blue, white and deep navy, on a dark navy blue circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "dirge": {
+   "file": "dirge.jpg",
+   "seed": 9118,
+   "prompt": "Game icon. a singing mourner mask with teal tears and a dark ring of sound around it, teal, sickly sea-green and black, on a dark teal-black circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "discus": {
+   "file": "discus.jpg",
+   "seed": 9114,
+   "prompt": "Game icon. a spinning bronze discus with curved speed lines, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "dissonance": {
+   "file": "dissonance.jpg",
+   "seed": 9117,
+   "prompt": "Game icon. a lyre with one snapped string sending jagged icy sound waves outward, pale ice blue, white and deep navy, on a dark navy blue circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "earthshaker": {
+   "file": "earthshaker.jpg",
+   "seed": 9104,
+   "prompt": "Game icon. a spear butt slamming into cracked earth with chunky rock shards bursting up in a ring, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "erisApple": {
+   "file": "erisApple.jpg",
+   "seed": 9151,
+   "prompt": "Game icon. a golden apple cracked open with fire and seeds bursting out, ember orange, deep red and charcoal, on a dark red-brown circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "evilEye": {
+   "file": "evilEye.jpg",
+   "seed": 9125,
+   "prompt": "Game icon. a staring painted evil eye charm with dark rays, black and teal, teal, sickly sea-green and black, on a dark teal-black pointed almond-eye-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "feint": {
+   "file": "feint.jpg",
+   "seed": 9133,
+   "prompt": "Game icon. a winged sandal in mid-step with a dagger slash behind it, warm bronze and bone ivory with dark umber, on a dark umber brown upward chevron-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "frenzySong": {
+   "file": "frenzySong.jpg",
+   "seed": 9120,
+   "prompt": "Game icon. a thyrsus staff topped with a pine cone wrapped in ivy, wine splashing, warm bronze and bone ivory with dark umber, on a dark umber brown wide fan-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "funeralPyre": {
+   "file": "funeralPyre.jpg",
+   "seed": 9149,
+   "prompt": "Game icon. a funeral pyre of stacked logs bursting into stylised flame with a bronze helmet on top, ember orange, deep red and charcoal, on a dark red-brown circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "fuseArrow": {
+   "file": "fuseArrow.jpg",
+   "seed": 9129,
+   "prompt": "Game icon. a cluster of arrows with smoking burning fuses stuck into a cracked shield about to explode, ember orange, deep red and charcoal, on a dark red-brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "gegenes": {
+   "file": "gegenes.jpg",
+   "seed": 9148,
+   "prompt": "Game icon. a hulking six-armed stone giant raising its fists, bone white and pale bone-green with dark olive-black, on a dark green-black heater-shield-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "harpeCut": {
+   "file": "harpeCut.jpg",
+   "seed": 9131,
+   "prompt": "Game icon. a curved hooked bronze sickle-sword dripping red with a crescent slash streak, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "hearthHerm": {
+   "file": "hearthHerm.jpg",
+   "seed": 9150,
+   "prompt": "Game icon. a stone herm pillar with a carved bearded face breathing a cone of fire, ember orange, deep red and charcoal, on a dark red-brown circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "helmOfHades": {
+   "file": "helmOfHades.jpg",
+   "seed": 9152,
+   "prompt": "Game icon. a dark bronze helmet half dissolving into black smoke, teal, sickly sea-green and black, on a dark teal-black upward chevron-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "herald_bronze": {
+   "file": "herald_bronze.jpg",
+   "seed": null,
+   "prompt": null,
+   "note": "generated by another agent in the same toon style; kept as is"
+  },
+  "herald_cinder": {
+   "file": "herald_cinder.jpg",
+   "seed": null,
+   "prompt": null,
+   "note": "generated by another agent in the same toon style; kept as is"
+  },
+  "herald_ferryman": {
+   "file": "herald_ferryman.jpg",
+   "seed": 9162,
+   "prompt": "Game icon. a herald staff hung with a single silver obol coin and a dark oar, teal, sickly sea-green and black, on a dark teal-black tall hanging banner-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "herald_rime": {
+   "file": "herald_rime.jpg",
+   "seed": 9161,
+   "prompt": "Game icon. a herald staff topped with a winged north wind face blowing ice shards, pale ice blue, white and deep navy, on a dark navy blue tall hanging banner-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "herald_storm": {
+   "file": "herald_storm.jpg",
+   "seed": null,
+   "prompt": null,
+   "note": "generated by another agent in the same toon style; kept as is"
+  },
+  "hestiaHearth": {
+   "file": "hestiaHearth.jpg",
+   "seed": 9166,
+   "prompt": "Game icon. a round stone hearth with a calm small fire in the centre ringed by three colours, ember orange, deep red and charcoal, on a dark red-brown laurel wreath ring backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "houndCall": {
+   "file": "houndCall.jpg",
+   "seed": 9108,
+   "prompt": "Game icon. the head of a snarling lean hunting hound with bared teeth and a bone whistle, bone white and pale bone-green with dark olive-black, on a dark green-black heater-shield-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "hydraVenom": {
+   "file": "hydraVenom.jpg",
+   "seed": 9146,
+   "prompt": "Game icon. a clay jar with a hydra head painted on it shattering in a splash of dark green venom, teal, sickly sea-green and black, on a dark teal-black diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "hyperboreanMist": {
+   "file": "hyperboreanMist.jpg",
+   "seed": 9143,
+   "prompt": "Game icon. a creeping cloud of icy mist with sharp ice crystals forming inside it, pale ice blue, white and deep navy, on a dark navy blue circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "kastalia": {
+   "file": "kastalia.jpg",
+   "seed": 9167,
+   "prompt": "Game icon. a stone spring fountain mouth pouring clear water with a laurel leaf, pale ice blue, white and deep navy, on a dark navy blue laurel wreath ring backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "kerykeionBolt": {
+   "file": "kerykeionBolt.jpg",
+   "seed": 9140,
+   "prompt": "Game icon. a winged caduceus staff with two serpents whose heads release a zigzag bolt, warm bronze and bone ivory with dark umber, on a dark umber brown circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "khioneNeedle": {
+   "file": "khioneNeedle.jpg",
+   "seed": 9137,
+   "prompt": "Game icon. a long sharp crystal ice needle flying horizontally with a trail of snowflakes, pale ice blue, white and deep navy, on a dark navy blue circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "kouretes": {
+   "file": "kouretes.jpg",
+   "seed": 9135,
+   "prompt": "Game icon. two crossed bronze swords whirling in a circular motion smear with clash sparks, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "leap": {
+   "file": "leap.jpg",
+   "seed": 10892,
+   "prompt": "Game icon. a bronze greek warrior's leg and sandal kicking off from cracked ground, a tall arcing dash-line jump trajectory curving up and over to a dust burst landing spot, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": true
+  },
+  "lionSkin": {
+   "file": "lionSkin.jpg",
+   "seed": 9154,
+   "prompt": "Game icon. a snarling golden lion head pelt worn as a hood, warm bronze and bone ivory with dark umber, on a dark umber brown heater-shield-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "marathonCharge": {
+   "file": "marathonCharge.jpg",
+   "seed": 9153,
+   "prompt": "Game icon. a charging round bronze shield with speed lines and dust trailing behind, warm bronze and bone ivory with dark umber, on a dark umber brown upward chevron-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "miasma": {
+   "file": "miasma.jpg",
+   "seed": 9145,
+   "prompt": "Game icon. a cracked black urn spilling sickly teal miasma smoke, teal, sickly sea-green and black, on a dark teal-black circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "moonBlade": {
+   "file": "moonBlade.jpg",
+   "seed": 9110,
+   "prompt": "Game icon. three silver crescent moon blades spinning in a triangle, pale ice blue, white and deep navy, on a dark navy blue circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "niobeCurse": {
+   "file": "niobeCurse.jpg",
+   "seed": 9156,
+   "prompt": "Game icon. a weeping grey stone face with tears and cracks, white and electric violet with deep indigo, on a dark indigo pointed almond-eye-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "oxybeles": {
+   "file": "oxybeles.jpg",
+   "seed": 9130,
+   "prompt": "Game icon. an ancient Greek wooden bolt-throwing catapult on a tripod loaded with a heavy bolt, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "pankration": {
+   "file": "pankration.jpg",
+   "seed": 9113,
+   "prompt": "Game icon. a clenched fist bound in leather boxing straps striking with impact lines, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "persephoneWinter": {
+   "file": "persephoneWinter.jpg",
+   "seed": 9157,
+   "prompt": "Game icon. a split pomegranate with frozen icy seeds and frost crystals, pale ice blue, white and deep navy, on a dark navy blue pointed almond-eye-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "phalanx": {
+   "file": "phalanx.jpg",
+   "seed": 9103,
+   "prompt": "Game icon. three overlapping ghostly round bronze shields with spears standing in a row like a shield wall, bone white and pale bone-green with dark olive-black, on a dark green-black heater-shield-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "phlegethonWall": {
+   "file": "phlegethonWall.jpg",
+   "seed": 9141,
+   "prompt": "Game icon. a straight wall of tall stylised flames rising from a crack in black rock, ember orange, deep red and charcoal, on a dark red-brown circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "piercingArrow": {
+   "file": "piercingArrow.jpg",
+   "seed": 9106,
+   "prompt": "Game icon. a single long arrow with a star-shaped head piercing straight through a dark disc, motion streak behind, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "plagueArrows": {
+   "file": "plagueArrows.jpg",
+   "seed": 10127,
+   "prompt": "Game icon. three black arrows stuck point-down in a cluster, each oozing a thick puff of sickly green plague smoke, teal, sickly sea-green and black, on a dark teal-black diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": true
+  },
+  "prometheanFire": {
+   "file": "prometheanFire.jpg",
+   "seed": 9136,
+   "prompt": "Game icon. a round fireball bursting out of the end of a hollow fennel stalk, ember orange, deep red and charcoal, on a dark red-brown circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "prophecy": {
+   "file": "prophecy.jpg",
+   "seed": 9112,
+   "prompt": "Game icon. a falling star with a flaming tail plunging onto a rune circle, ember orange, deep red and charcoal, on a dark red-brown circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "sacrificialBlade": {
+   "file": "sacrificialBlade.jpg",
+   "seed": 9121,
+   "prompt": "Game icon. a curved bronze altar knife cutting an arc with ember sparks, ember orange, deep red and charcoal, on a dark red-brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "shadeChorus": {
+   "file": "shadeChorus.jpg",
+   "seed": 9119,
+   "prompt": "Game icon. two hollow-eyed ghostly singers with open mouths in a pale teal haze, teal, sickly sea-green and black, on a dark teal-black heater-shield-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "shieldBash": {
+   "file": "shieldBash.jpg",
+   "seed": 9102,
+   "prompt": "Game icon. a round bronze hoplite shield with a meander rim smashing sideways, a fan of shock lines and flying shards, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "snare": {
+   "file": "snare.jpg",
+   "seed": 10107,
+   "prompt": "Game icon. an open round steel-jawed hunting snare trap with jagged bronze teeth seen from above, jaws snapping, a few red drops, no animals, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": true
+  },
+  "spartoi": {
+   "file": "spartoi.jpg",
+   "seed": 9147,
+   "prompt": "Game icon. a skeletal warrior skull in a crested bronze helmet rising from a cracked furrow with dragon teeth, bone white and pale bone-green with dark olive-black, on a dark green-black heater-shield-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "spearThrust": {
+   "file": "spearThrust.jpg",
+   "seed": 10101,
+   "prompt": "Game icon. a single long bronze spear pointing diagonally up-right with a leaf-shaped spearhead and a straight thrust motion streak behind it, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": true
+  },
+  "splitShot": {
+   "file": "splitShot.jpg",
+   "seed": 9105,
+   "prompt": "Game icon. three bronze-tipped arrows fanning outward from a single bowstring point, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "stentorCry": {
+   "file": "stentorCry.jpg",
+   "seed": 9155,
+   "prompt": "Game icon. a bronze herald trumpet blasting huge curved sound waves, warm bronze and bone ivory with dark umber, on a dark umber brown wide fan-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "stolenSpark": {
+   "file": "stolenSpark.jpg",
+   "seed": 9109,
+   "prompt": "Game icon. a jagged forked spark leaping out of a small bronze brazier bowl, white and electric violet with deep indigo, on a dark indigo circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "stygianVow": {
+   "file": "stygianVow.jpg",
+   "seed": 9124,
+   "prompt": "Game icon. a teal-black oath ring with a dark river flowing through it hovering over a target sigil, teal, sickly sea-green and black, on a dark teal-black pointed almond-eye-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "stymphalianFeathers": {
+   "file": "stymphalianFeathers.jpg",
+   "seed": 9142,
+   "prompt": "Game icon. sharp bronze blade feathers circling in a ring around an empty centre, warm bronze and bone ivory with dark umber, on a dark umber brown circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "talaria": {
+   "file": "talaria.jpg",
+   "seed": 10165,
+   "prompt": "Game icon. a single ancient Greek flat leather strap sandal with laced thongs, a pair of white feathered wings sprouting from its heel, no modern shoes, white and electric violet with deep indigo, on a dark indigo laurel wreath ring backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": true
+  },
+  "thanatosKiss": {
+   "file": "thanatosKiss.jpg",
+   "seed": 9144,
+   "prompt": "Game icon. a pale winged death spirit drawing a teal wisp of breath from a skull, teal, sickly sea-green and black, on a dark teal-black circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "thunderArrow": {
+   "file": "thunderArrow.jpg",
+   "seed": 10128,
+   "prompt": "Game icon. a straight arrow flying right whose shaft is a jagged white-violet lightning bolt, forked lightning crackling from its head, white and electric violet with deep indigo, on a dark indigo diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": true
+  },
+  "thunderAura": {
+   "file": "thunderAura.jpg",
+   "seed": 9168,
+   "prompt": "Game icon. an eagle with spread wings clutching a thunderbolt, white and electric violet with deep indigo, on a dark indigo laurel wreath ring backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "thunderOmen": {
+   "file": "thunderOmen.jpg",
+   "seed": 9139,
+   "prompt": "Game icon. a dark storm cloud with a single thick lightning bolt striking a sigil circle, white and electric violet with deep indigo, on a dark indigo circular disc backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  },
+  "tremor": {
+   "file": "tremor.jpg",
+   "seed": 10134,
+   "prompt": "Game icon. a big round-headed bronze war mace slammed head-down into the ground, a wedge-shaped line of jagged rock spikes bursting out in front of it, warm bronze and bone ivory with dark umber, on a dark umber brown diamond-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": true
+  },
+  "warPaean": {
+   "file": "warPaean.jpg",
+   "seed": 9116,
+   "prompt": "Game icon. a roaring bronze helmeted head with a laurel crown and curved sound rings, warm bronze and bone ivory with dark umber, on a dark umber brown wide fan-shaped backdrop. Stylised American comic book toon game ability icon, dark ancient Greek myth. One bold centred emblem with a strong exaggerated silhouette that fills most of the square, bold clean black ink outlines, flat cel-shaded colour blocks with only two or three tone steps, simplified chunky shapes, limited saturated palette, minimal texture, light only as one small accent, the rest in flat dark shadow tones. Behind the emblem a simple flat shaped backdrop and dark flat corners. Flat 2D graphic icon, no scene, no ground, no perspective, no people, no text, no letters, no border, no UI.",
+   "regenerated": false
+  }
+ }
+}

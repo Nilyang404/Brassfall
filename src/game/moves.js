@@ -5,10 +5,10 @@ import { HOSTILE } from '../data/skins.js';
 import { addFx, explode, shake } from '../fx/effects.js';
 import { emit } from '../fx/particles.js';
 import { flowDir, moveCircle } from './world.js';
-import { hurtPlayer, schedule } from './combat.js';
+import { chillFactor, hurtPlayer, schedule } from './combat.js';
 
-/** Monsters slowed by Chill move and act at this fraction of their speed. */
-export const chillOf = e => (e.chill > 0 ? (e.def.ai === 'boss' ? 0.85 : 0.7) : 1);
+/** Monsters slowed by Chill (and curses that slow) move and act at this fraction of their speed. */
+export const chillOf = e => chillFactor(e) * (1 - (e.slowed || 0));
 
 /** A hostile effect palette in a monster's own colour. */
 export const hostileSkin = color => (color ? { ...HOSTILE, primary: color, secondary: color } : HOSTILE);
@@ -49,7 +49,7 @@ export const cooldown = e => { e.atkT = e.def.atkCd * e.atkMul; };
 export function shoot(g, e, ang, speed = 340, dmgMul = 1) {
   g.eproj.push({
     x: e.x + Math.cos(ang) * e.r, y: e.y + Math.sin(ang) * e.r, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
-    r: 7, life: 4, dmg: e.dmg * dmgMul, el: e.el, color: boltOf(e),
+    r: 7, life: 4, dmg: e.dmg * dmgMul, el: e.el, color: boltOf(e), kind: 'attack', src: e,
   });
 }
 
@@ -59,16 +59,16 @@ export function fan(g, e, ang, n, spread, speed, dmgMul = 1) {
 }
 
 /** A telegraphed blast: a warning circle, then damage to the player if still inside. */
-export function strikeAt(g, x, y, R, delay, dmg, el, color = HOSTILE.primary, power = 1) {
+export function strikeAt(g, x, y, R, delay, dmg, el, color = HOSTILE.primary, power = 1, attacker = null) {
   addFx(g, { kind: 'tele', dur: delay, x, y, r: R, color });
   schedule(g, delay, () => {
     explode(g, x, y, R, hostileSkin(color), power);
-    if (Math.hypot(g.player.x - x, g.player.y - y) < R + g.player.r * 0.5) hurtPlayer(g, dmg, el);
+    if (Math.hypot(g.player.x - x, g.player.y - y) < R + g.player.r * 0.5) hurtPlayer(g, dmg, el, 'spell', attacker);
   });
 }
 
 /** A telegraphed line from (x, y) along `ang`: warning, then damage to the player if inside it. */
-export function lineAt(g, x, y, ang, len, width, delay, dmg, el, color = HOSTILE.primary) {
+export function lineAt(g, x, y, ang, len, width, delay, dmg, el, color = HOSTILE.primary, attacker = null) {
   const x1 = x + Math.cos(ang) * len, y1 = y + Math.sin(ang) * len;
   addFx(g, { kind: 'line', dur: delay, x, y, x1, y1, width, color });
   schedule(g, delay, () => {
@@ -77,7 +77,7 @@ export function lineAt(g, x, y, ang, len, width, delay, dmg, el, color = HOSTILE
     sfx('zap', { vol: 0.5 });
     const p = g.player, px = p.x - x, py = p.y - y;
     const along = px * Math.cos(ang) + py * Math.sin(ang), across = Math.abs(-px * Math.sin(ang) + py * Math.cos(ang));
-    if (along > -p.r && along < len + p.r && across < width / 2 + p.r * 0.5) hurtPlayer(g, dmg, el);
+    if (along > -p.r && along < len + p.r && across < width / 2 + p.r * 0.5) hurtPlayer(g, dmg, el, 'spell', attacker);
   });
 }
 
@@ -88,7 +88,7 @@ export function melee(g, e, dt, d, o = {}) {
     if (e.st <= 0) {
       e.state = 'idle';
       cooldown(e);
-      if (d < reach + 18 + (o.extra || 0)) hurtPlayer(g, e.dmg * (o.mul || 1), 'phys');
+      if (d < reach + 18 + (o.extra || 0)) hurtPlayer(g, e.dmg * (o.mul || 1), e.mix || 'phys', 'attack', e);
     }
     return true;
   }
@@ -116,7 +116,7 @@ export function runCharge(g, e, dt, d, speed = 600, dmgMul = 1.5) {
     e.st -= dt;
     const blocked = moveCircle(g.level, e, e.cx * speed * dt, e.cy * speed * dt);
     if (Math.random() < 0.6) emit(g.ps, { x: e.x, y: e.y, vx: rand(-60, 60), vy: rand(-60, 60), life: 0.3, size: 5, kind: 'spark', color: '#ffb070', drag: 2, rot: 0, vr: 0 });
-    if (!e.hitP && d < e.r + g.player.r + 4) { e.hitP = true; hurtPlayer(g, e.dmg * dmgMul, 'phys'); }
+    if (!e.hitP && d < e.r + g.player.r + 4) { e.hitP = true; hurtPlayer(g, e.dmg * dmgMul, e.mix || 'phys', 'attack', e); }
     if (blocked) { shake(g, 0.25); sfx('thump'); e.state = 'rest'; e.st = 0.8; } else if (e.st <= 0) { e.state = 'rest'; e.st = 0.45; }
   } else if (e.state === 'rest') {
     e.st -= dt;

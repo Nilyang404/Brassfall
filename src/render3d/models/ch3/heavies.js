@@ -10,38 +10,38 @@ const COLOSSUS = {
 };
 
 export const MODELS = {
-  // Riveted bronze bull: furnace belly, glowing seams, exhaust valves down the spine.
+  // Hephaestus' fire-breathing bronze bull: a belly full of coals, glowing seams, flame vents down the spine.
   khalkotauros() {
     const root = newRoot(), body = group(root), bulk = group(body, 0, 5, 0);
-    const hull = paint('bronze', 0xd09a7c), pale = paint('steel', 0xc9c0b4), brass = paint('brass', 0xffffff), gold = paint('gold', 0xffffff);
+    const hull = paint('bronze', 0xd09a7c), pale = paint('steel', 0xc9c0b4), trim = paint('bronze', 0xf2d9a0), gold = paint('gold', 0xffffff);
     const iron = paint('iron', 0x8a8494), blue = paint('steel', 0x5a8ab8), fire = lit(0xff7a2a), hoofMat = lit(0xff5a2a), soot = lit(0x1a0f0a);
     const legs = [];
     for (const [x, front] of [[17, 1], [-19, 0]]) for (const s of [-1, 1]) {
       const l = limb(body, [x, 36, s * 11], { mat: pale, len: 16.5, r: front ? 7.4 : 8 }, { mat: pale, len: 14, r: 5.4 });
       part(l.root, G.plate, blue, [0, -2, s * 7], [7.5, 7.5, 7.5], [PI / 2, 0, 0]);
-      part(l.root, G.torus, brass, [0, -2, s * 7.4], 7.6);
-      part(l.joint, G.torus, brass, [0, 0, 0], 6, [PI / 2, 0, 0]);
-      part(l.end, G.cyl, brass, [0, 0.6, 0], [5.8, 2.4, 5.8]);
+      part(l.root, G.torus, trim, [0, -2, s * 7.4], 7.6);
+      part(l.joint, G.torus, trim, [0, 0, 0], 6, [PI / 2, 0, 0]);
+      part(l.end, G.cyl, trim, [0, 0.6, 0], [5.8, 2.4, 5.8]);
       part(l.end, G.taper, hoofMat, [0.8, -3, 0], [6.6, 4.6, 6.6]);
       legs.push({ l, phase: (front ? 0 : PI) + (s > 0 ? 0 : PI), front });
     }
-    // boiler body in three plated sections with furnace light in the seams
+    // barrel body in three plated sections with firelight in the seams
     part(bulk, G.sphere, hull, [15, 37, 0], [19, 19.5, 17.5]);
     part(bulk, G.cyl, hull, [-2, 35, 0], [16.6, 22, 16.6], [0, 0, PI / 2]);
     part(bulk, G.sphere, hull, [-18, 35, 0], [17, 17.5, 16.5]);
     const seams = [7, -11].map(x => part(bulk, G.cyl, fire, [x, 35.4, 0], [17.4, 3.4, 17.4], [0, 0, PI / 2]));
     for (const x of [9.6, 4.4, -8.4, -13.6]) {
-      part(bulk, G.torus, brass, [x, 35.4, 0], 17.6, [0, PI / 2, 0]);
+      part(bulk, G.torus, trim, [x, 35.4, 0], 17.6, [0, PI / 2, 0]);
       for (let i = -2; i <= 2; i++) part(bulk, G.sphere, gold, [x, 35.4 + Math.cos(i * 0.55) * 18, Math.sin(i * 0.55) * 18], 1.5);
     }
     for (const s of [-1, 1]) part(bulk, G.dome, hull, [17, 45, s * 8], [13, 11, 10], [s * 0.5, 0, -0.2]);
-    const valves = [14, 6, -3, -12, -21].map((x, i) => {
+    const vents = [14, 6, -3, -12, -21].map((x, i) => {
       part(bulk, G.cyl, hull, [x, 53.5 - Math.abs(i - 1.5) * 1.1, 0], [3.2, 7, 3.2], [0, 0, (i - 2) * -0.1]);
-      part(bulk, G.torus, brass, [x - (i - 2) * 0.3, 57 - Math.abs(i - 1.5) * 1.1, 0], 3.4, [PI / 2, 0, 0]);
+      part(bulk, G.torus, trim, [x - (i - 2) * 0.3, 57 - Math.abs(i - 1.5) * 1.1, 0], 3.4, [PI / 2, 0, 0]);
       return part(bulk, G.cyl, fire, [x - (i - 2) * 0.35, 57.3 - Math.abs(i - 1.5) * 1.1, 0], [2.5, 0.8, 2.5]);
     });
-    // caged furnace slung under the belly
-    const furnace = part(bulk, G.sphere, fire, [-2, 19, 0], [9.4, 8.2, 9.4]);
+    // caged fire-pot slung under the belly
+    const firepot = part(bulk, G.sphere, fire, [-2, 19, 0], [9.4, 8.2, 9.4]);
     for (let i = 0; i < 4; i++) part(bulk, G.torus, iron, [-2, 19, 0], [10.2, 9, 10.2], [0, (i / 4) * PI, 0]);
     part(bulk, G.torus, iron, [-2, 19, 0], 10.2, [PI / 2, 0, 0]);
     part(bulk, G.dome, iron, [-2, 15, 0], [9, 6, 9], [PI, 0, 0]);
@@ -57,13 +57,13 @@ export const MODELS = {
     part(head, G.box, pale, [15, -6.5, 0], [12, 9, 9.5]);
     part(head, G.box, soot, [20.8, -7, 0], [1.2, 4.4, 7.4]);
     const nostrils = [-1, 1].map(s => part(head, G.sphere, fire, [21.2, -6.6, s * 2.3], 1.8));
-    part(head, G.dome, brass, [6, 4.6, 0], [9.5, 5, 8.4], [0, 0, -0.25]);
-    part(head, G.slab, brass, [13.5, 0.5, 0], [10, 2.4, 6], [0, 0, -0.75]);
-    part(head, G.torus, brass, [17, -6.5, 0], [5.6, 5.4, 5.6], [0, PI / 2, 0]);
+    part(head, G.dome, trim, [6, 4.6, 0], [9.5, 5, 8.4], [0, 0, -0.25]);
+    part(head, G.slab, trim, [13.5, 0.5, 0], [10, 2.4, 6], [0, 0, -0.75]);
+    part(head, G.torus, trim, [17, -6.5, 0], [5.6, 5.4, 5.6], [0, PI / 2, 0]);
     part(bulk, G.sphere, hull, [10, 49, 0], [12, 8, 11]);
     const look = eyes(head, [11.4, 1.2, 0], 0xff8a2a, 2, 6.9);
     for (const s of [-1, 1]) {
-      part(head, tube(`c3bullHorn${s}`, [[0, 0, 0], [-1, 3, s * 6], [0, 8, s * 10], [4, 13, s * 9.5]], [2.9, 2.4, 1.5, 0.3]), brass, [3, 4, s * 6]);
+      part(head, tube(`c3bullHorn${s}`, [[0, 0, 0], [-1, 3, s * 6], [0, 8, s * 10], [4, 13, s * 9.5]], [2.9, 2.4, 1.5, 0.3]), trim, [3, 4, s * 6]);
       part(head, G.torus, gold, [2.8, 4.8, s * 7.5], 3.9, [0.3 * s, 0, 0]);
       part(head, G.blade, pale, [-1, 1, s * 9.5], [3, 2.4, 14], [0, 0, 0.3]);
     }
@@ -91,8 +91,8 @@ export const MODELS = {
       fire.color.setRGB(1, 0.22 + heat * 0.5, heat * heat * 0.3);
       hoofMat.color.setRGB(0.7 + heat * 0.3, 0.2 + heat * 0.25, 0.1);
       seams.forEach(s => s.scale.set(17.1 + heat * 0.6, 3.4, 17.1 + heat * 0.6));
-      furnace.scale.set(9.4 + Math.sin(t * 11) * 0.3 * heat, 8.2, 9.4 + Math.cos(t * 9) * 0.3 * heat);
-      valves.forEach((v, i) => { v.scale.y = 0.8 + Math.max(0, Math.sin(t * (wind || charge ? 22 : 6) - i * 1.3)) * heat * 5; });
+      firepot.scale.set(9.4 + Math.sin(t * 11) * 0.3 * heat, 8.2, 9.4 + Math.cos(t * 9) * 0.3 * heat);
+      vents.forEach((v, i) => { v.scale.y = 0.8 + Math.max(0, Math.sin(t * (wind || charge ? 22 : 6) - i * 1.3)) * heat * 5; });
       nostrils.forEach(n => n.scale.setScalar(0.8 + heat * 0.8 + (wind ? Math.sin(t * 30) * 0.4 : 0)));
       look.forEach(m => m.scale.setScalar(1.6 + heat * 0.8));
       tail.joints.forEach((j, i) => { j.rotation.z = i ? 0.35 - (charge ? 0.5 : 0) : 0.5 - (charge ? 0.8 : 0); j.rotation.y = Math.sin(t * (wind ? 12 : 3) + i) * 0.25; });
